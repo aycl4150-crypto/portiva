@@ -21,6 +21,7 @@
 <link rel="apple-touch-icon" href="./assets/portiva/customer/icon-180.png" sizes="180x180">
 <link rel="mask-icon" href="./assets/portiva/pinned-tab.svg" color="#091E35">
 
+<script src="./portiva-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -911,9 +912,15 @@ async function loadShipPaymentTracking(requestNo,phone){
 
 // SUPABASE BAĞLANTISI
 
-const SUPABASE_URL = "https://qekzwhksgoutmmnczakw.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_AK08nS3iW3LeSf627IyNBQ_C8GZcO1z";
+const SUPABASE_URL = window.PORTIVA?.url?.trim().replace(/[/]+$/, "");
+const SUPABASE_KEY = window.PORTIVA?.publishableKey?.trim();
+if (!SUPABASE_URL?.startsWith('https://') || !SUPABASE_KEY?.startsWith('sb_publishable_')) {
+  const notice=document.createElement('p');
+  notice.style.cssText='padding:24px;font:16px system-ui;color:#091e35';
+  notice.textContent='PORTIVA bağlantısı henüz kurulmadı. portiva-config.js içinde yeni proje URL ve Publishable Key alanlarını doldurun.';
+  document.body.replaceChildren(notice);
+  throw new Error('PORTIVA configuration missing');
+}
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -1897,7 +1904,7 @@ async function shipVesselSearch(event){
   let response;
   try{
    response=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/shipshop-vessel-position',{
-    method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},
+    method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
     body:JSON.stringify(isMMSI?{mmsi:query}:{vessel_name:query}),signal:controller.signal
    });
   }finally{clearTimeout(timeout)}
@@ -1908,7 +1915,8 @@ async function shipVesselSearch(event){
   }
   if(!result.found){
    wrap.style.display='none';
-   if(result.error==='ambiguous_name')shipVesselSetStatus('Bu isimde birden fazla gemi bulundu. Daha uzun veya tam gemi adı yaz.','Multiple vessels match. Enter a more specific or full vessel name.');
+   if(result.error==='no_feed')shipVesselSetStatus('Gemi konum verisi henüz yüklenmedi.','Vessel data is not available yet.');
+   else if(result.error==='ambiguous_name')shipVesselSetStatus('Bu isimde birden fazla gemi bulundu. Daha uzun veya tam gemi adı yaz.','Multiple vessels match. Enter a more specific or full vessel name.');
    else shipVesselSetStatus('Bu gemi henüz kayıtlarımızda bulunamadı. Başka bir ad deneyebilir veya daha sonra tekrar arayabilirsin.','Vessel not found in our collected records. Try another name or check again later.');
    return;
   }

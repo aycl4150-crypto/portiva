@@ -25,6 +25,7 @@
 <link rel="apple-touch-icon" href="./assets/portiva/admin/icon-180.png" sizes="180x180">
 <link rel="mask-icon" href="./assets/portiva/pinned-tab.svg" color="#FF531B">
 
+<script src="./portiva-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -556,9 +557,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #e9a43b;outline-offset:2p
 
 <script>
 
-const SUPABASE_URL = "https://qekzwhksgoutmmnczakw.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_AK08nS3iW3LeSf627IyNBQ_C8GZcO1z";
+const SUPABASE_URL = window.PORTIVA?.url?.trim().replace(/[/]+$/, "");
+const SUPABASE_KEY = window.PORTIVA?.publishableKey?.trim();
+if (!SUPABASE_URL?.startsWith('https://') || !SUPABASE_KEY?.startsWith('sb_publishable_')) {
+  const notice=document.createElement('p');
+  notice.style.cssText='padding:24px;font:16px system-ui;color:#091e35';
+  notice.textContent='PORTIVA bağlantısı henüz kurulmadı. portiva-config.js içinde yeni proje URL ve Publishable Key alanlarını doldurun.';
+  document.body.replaceChildren(notice);
+  throw new Error('PORTIVA configuration missing');
+}
 
 const db = window.supabase.createClient(
 
