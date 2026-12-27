@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>PORTIVA</title><rect width="512" height="512" fill="#091E35"/>
+<g transform="translate(64 96) scale(1)"><g id="portiva-symbol"><path fill="#FFFFFF" d="M0 80Q0 76 4 76H29Q33 76 34 81C43 143 93 192 162 192H224C268.18 192 304 227.82 304 272V306Q304 320 290 320H88C39.399 320 0 280.601 0 232Z"/><path fill="#FF531B" transform="rotate(180 192 160)" d="M0 80Q0 76 4 76H29Q33 76 34 81C43 143 93 192 162 192H224C268.18 192 304 227.82 304 272V306Q304 320 290 320H88C39.399 320 0 280.601 0 232Z"/></g></g>
+</svg>
