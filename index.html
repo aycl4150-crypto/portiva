@@ -1474,7 +1474,7 @@ main .submit-button:not(:disabled):hover,main .ship-auth-action:hover,main .main
   </form>
   <div class="pv-actions">
    <button type="button" id="accountNavButton" class="pv-action" onclick="showShipAccount()"><svg class="i i-me" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg><span id="accountLabel" data-no-translate>Giriş Yap</span></button>
-   <button type="button" class="pv-action pv-track" onclick="showTracking()"><svg class="i i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.8 12 2l9 4.8v10.4L12 22l-9-4.8zM3.3 7l8.7 4.6L20.7 7M12 11.6v10M7.5 4.6l9 4.7v4"/></svg><span>Sipariş Takibi</span></button>
+   <button type="button" class="pv-action pv-track" onclick="pvOrderNavigation()"><svg class="i i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.8 12 2l9 4.8v10.4L12 22l-9-4.8zM3.3 7l8.7 4.6L20.7 7M12 11.6v10M7.5 4.6l9 4.7v4"/></svg><span data-pv-order-nav data-no-translate>Sipariş Takibi</span></button>
    <button type="button" class="pv-action pv-cart" onclick="showCart()"><span class="pv-basket"><svg class="i i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h2.8l2.5 12.1a1.6 1.6 0 0 0 1.6 1.3h9.6a1.6 1.6 0 0 0 1.6-1.3L22 7H6"/><circle cx="9" cy="20.4" r="1.1"/><circle cx="18" cy="20.4" r="1.1"/></svg><b id="cartCount" data-no-translate>0</b></span><span>Sepetim</span></button>
   </div>
   <div class="pv-languages" data-no-translate>
@@ -1487,7 +1487,7 @@ main .submit-button:not(:disabled):hover,main .ship-auth-action:hover,main .main
    <button type="button" class="pv-cats-link" onclick="showCategories()"><svg class="i i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.25"/><rect x="14" y="3" width="7" height="7" rx="1.25"/><rect x="3" y="14" width="7" height="7" rx="1.25"/><rect x="14" y="14" width="7" height="7" rx="1.25"/></svg>Tüm Kategoriler</button>
    <button type="button" onclick="selectCategory('Elektronik')">Elektronik</button><button type="button" onclick="selectCategory('Giyim')">Giyim</button><button type="button" onclick="selectCategory('Kişisel İhtiyaçlar')">Kişisel İhtiyaçlar</button><button type="button" onclick="selectCategory('Teknik Malzemeler')">Teknik Malzemeler</button><button type="button" onclick="selectCategory('Yiyecek ve İçecek')">Yiyecek ve İçecek</button><button type="button" onclick="selectCategory('Diğer')">Diğer</button>
    <button type="button" class="pv-guide" onclick="pvGo('how')"><svg class="i i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3.1 3.1 0 1 1 4.4 2.8c-1 .6-1.4 1-1.4 2.2M12 17h.01"/></svg>Nasıl Çalışır?</button>
-   <button type="button" class="pv-menu-track" onclick="showTracking()"><svg class="i i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.8 12 2l9 4.8v10.4L12 22l-9-4.8zM3.3 7l8.7 4.6L20.7 7M12 11.6v10M7.5 4.6l9 4.7v4"/></svg>Sipariş Takibi</button>
+   <button type="button" class="pv-menu-track" onclick="pvOrderNavigation()"><svg class="i i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.8 12 2l9 4.8v10.4L12 22l-9-4.8zM3.3 7l8.7 4.6L20.7 7M12 11.6v10M7.5 4.6l9 4.7v4"/></svg><span data-pv-order-nav data-no-translate>Sipariş Takibi</span></button>
   </div>
  </nav>
 </header>
@@ -1519,7 +1519,7 @@ main .submit-button:not(:disabled):hover,main .ship-auth-action:hover,main .main
     <div class="pv-kicker">SİPARİŞ TAKİBİ</div>
     <h2>Tekliften teslimata,<br>her adım yanında.</h2>
     <p>Talep numaran ve telefonunla teklifini incele, teslimat durumunu takip et.</p>
-    <button class="pv-cta" type="button" onclick="showTracking()">Siparişimi Sorgula <svg class="i i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+    <button class="pv-cta" type="button" onclick="pvOrderNavigation()"><span data-pv-order-cta data-no-translate>Siparişimi Sorgula</span> <svg class="i i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
    </div>
   </div>
 
@@ -1758,7 +1758,7 @@ main .submit-button:not(:disabled):hover,main .ship-auth-action:hover,main .main
      <div id="trackingMessage" class="message" role="status"></div>
      <button type="submit" class="pm-btn pm-main" id="trackingButton"><span>Siparişimi sorgula</span><svg aria-hidden="true" class="pm-i pm-i-right" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
     </form>
-    <div class="pm-cross"><svg aria-hidden="true" class="pm-i pm-i-user" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2.2c0-7.2 16-7.2 16 0V21"/></svg> <span id="pmCrossLabel" data-no-translate></span><button onclick="showShipAccount()"><span id="pmCrossCTA" data-no-translate></span><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
+    <div class="pm-cross"><svg aria-hidden="true" class="pm-i pm-i-user" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2.2c0-7.2 16-7.2 16 0V21"/></svg> <span id="pmCrossLabel" data-no-translate></span><button onclick="pvCrossNavigation()"><span id="pmCrossCTA" data-no-translate></span><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
    </div>
    <div class="pm-photo" aria-hidden="true"></div>
   </div>
@@ -1801,7 +1801,7 @@ main .submit-button:not(:disabled):hover,main .ship-auth-action:hover,main .main
     <div class="pm-links">
      <button id="pmListBtn" aria-controls="pmOrderPane" onclick="pmSwitch(false)"><svg aria-hidden="true" class="pm-i pm-i-package" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4"/></svg> <span>Siparişlerim</span><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
      <button id="pmLinkBtn" aria-controls="pmClaimPane" onclick="pmSwitch(true)"><svg aria-hidden="true" class="pm-i pm-i-link" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 13 4-4m-4-1 4-4a4.3 4.3 0 0 1 6 6l-4 4m-2 2-4 4a4.3 4.3 0 0 1-6-6l4-4m2 3-2 2"/></svg> <span>Sipariş bağla</span><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-     <button onclick="showTracking()"><svg aria-hidden="true" class="pm-i pm-i-scan" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M15 11a4 4 0 1 1-8 0 4 4 0 1 1 8 0m-1 3 3.5 3.5"/></svg> <span class="pm-wideLabel">Sipariş sorgula</span><span class="pm-compactLabel">Sorgula</span><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+     <button onclick="showTracking()"><svg aria-hidden="true" class="pm-i pm-i-scan" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M15 11a4 4 0 1 1-8 0 4 4 0 1 1 8 0m-1 3 3.5 3.5"/></svg> <span class="pm-wideLabel" data-no-translate data-pv-manual-label>Sipariş no ile takip</span><span class="pm-compactLabel" data-no-translate data-pv-manual-label>Sipariş no ile takip</span><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
      <button onclick="shipSignOut()" id="shipLogout"><svg aria-hidden="true" class="pm-i pm-i-exit" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M10 12h11m-5-5 5 5-5 5"/></svg> <span>Çıkış yap</span></button>
     </div>
    </aside>
@@ -1809,6 +1809,7 @@ main .submit-button:not(:disabled):hover,main .ship-auth-action:hover,main .main
     <div id="pmMemberMsg" class="pm-notice" role="status" data-no-translate></div>
     <div id="pmOrderPane">
      <div class="pm-title"><h1 id="shipOrderTitle">Siparişlerim</h1><button class="pm-btn pm-accent" onclick="showCategories()"><svg aria-hidden="true" class="pm-i pm-i-plus" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg> Yeni talep</button></div>
+     <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button type="button" class="pm-btn pm-secondary" onclick="showTracking()" data-no-translate data-pv-manual-label>Sipariş no ile takip</button></div>
      <div class="pm-tools">
       <div class="pm-filters" id="pmFilters" data-no-translate></div>
       <div class="pm-field pm-search"><svg aria-hidden="true" class="pm-i pm-i-search" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M16 16l5 5"/></svg><input id="pmSearch" type="search" aria-label="Siparişlerde ara" placeholder="Talep no, gemi veya liman ara" autocomplete="off" oninput="pmDraw()"></div>
@@ -1856,7 +1857,7 @@ main .submit-button:not(:disabled):hover,main .ship-auth-action:hover,main .main
 <footer class="site-footer">
   <div class="footer-inner pv-wrap">
    <div class="pv-brand-info"><button type="button" class="footer-brand" onclick="showHome()" title="Ana Sayfa"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDQ4IiBoZWlnaHQ9IjQzMiIgdmlld0JveD0iMCAwIDIwNDggNDMyIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlBPUlRJVkEiPjx0aXRsZT5QT1JUSVZBPC90aXRsZT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTguNSA1Nikgc2NhbGUoMSkiPjxnIGlkPSJwb3J0aXZhLXN5bWJvbCI+PHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTAgODBRMCA3NiA0IDc2SDI5UTMzIDc2IDM0IDgxQzQzIDE0MyA5MyAxOTIgMTYyIDE5MkgyMjRDMjY4LjE4IDE5MiAzMDQgMjI3LjgyIDMwNCAyNzJWMzA2UTMwNCAzMjAgMjkwIDMyMEg4OEMzOS4zOTkgMzIwIDAgMjgwLjYwMSAwIDIzMloiLz48cGF0aCBmaWxsPSIjRkY1MzFCIiB0cmFuc2Zvcm09InJvdGF0ZSgxODAgMTkyIDE2MCkiIGQ9Ik0wIDgwUTAgNzYgNCA3NkgyOVEzMyA3NiAzNCA4MUM0MyAxNDMgOTMgMTkyIDE2MiAxOTJIMjI0QzI2OC4xOCAxOTIgMzA0IDIyNy44MiAzMDQgMjcyVjMwNlEzMDQgMzIwIDI5MCAzMjBIODhDMzkuMzk5IDMyMCAwIDI4MC42MDEgMCAyMzJaIi8+PC9nPjxnIGlkPSJwb3J0aXZhLXdvcmRtYXJrIiBmaWxsPSIjRkZGRkZGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ1NiA0OCkiPjxwYXRoIGlkPSJQIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDApIiBkPSJNMCA1UTAgMCA1IDBIMTE4QzE3NyAwIDIwOSAyNiAyMDkgNzlDMjA5IDEzMSAxNzcgMTU4IDExOCAxNThINjRWMjIxUTY0IDIyNCA2MSAyMjRIM1EwIDIyNCAwIDIyMVpNNjQgNTFWMTA3SDExNEMxMzQgMTA3IDE0NSA5OCAxNDUgNzlDMTQ1IDYwIDEzNCA1MSAxMTQgNTFaIi8+CjxwYXRoIGlkPSJPIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMzMgMCkiIGQ9Ik0wIDEwNkMwIDMxIDMyIC0zIDEwOCAtM0gxMzBDMjA2IC0zIDIzOCAzMSAyMzggMTA2VjExOEMyMzggMTkzIDIwNiAyMjcgMTMwIDIyN0gxMDhDMzIgMjI3IDAgMTkzIDAgMTE4Wk02NCAxMDNWMTIxQzY0IDE2MiA3NyAxNzMgMTExIDE3M0gxMjdDMTYxIDE3MyAxNzQgMTYyIDE3NCAxMjFWMTAzQzE3NCA2MiAxNjEgNTEgMTI3IDUxSDExMUM3NyA1MSA2NCA2MiA2NCAxMDNaIi8+CjxwYXRoIGlkPSJSIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0OTcgMCkiIGQ9Ik0wIDVRMCAwIDUgMEgxMThDMTc3IDAgMjA3IDI2IDIwNyA3OUMyMDcgMTE1IDE5MyAxMzkgMTY0IDE1MEwyMTMgMjIwUTIxNiAyMjQgMjExIDIyNEgxNDRRMTQwIDIyNCAxMzggMjIxTDk2IDE1OEg2NFYyMjFRNjQgMjI0IDYxIDIyNEgzUTAgMjI0IDAgMjIxWk02NCA1MVYxMDdIMTE0QzEzNCAxMDcgMTQzIDk4IDE0MyA3OUMxNDMgNjAgMTM0IDUxIDExNCA1MVoiLz4KPHBhdGggaWQ9IlQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcxMyAwKSIgZD0iTTAgNFEwIDAgNCAwSDE5MlExOTYgMCAxOTYgNFY0OVExOTYgNTIgMTkzIDUySDEzMFYyMjFRMTMwIDIyNCAxMjcgMjI0SDY5UTY2IDIyNCA2NiAyMjFWNTJIM1EwIDUyIDAgNDlaIi8+CjxwYXRoIGlkPSJJIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5MzQgMCkiIGQ9Ik0wIDRRMCAwIDQgMEg2MFE2NCAwIDY0IDRWMjIxUTY0IDIyNCA2MSAyMjRIM1EwIDIyNCAwIDIyMVoiLz4KPHBhdGggaWQ9IlYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwMTUgMCkiIGQ9Ik0wIDRRLTIgMCAzIDBINjRRNjggMCA2OSAzTDEzMyAxNThMMTk3IDNRMTk4IDAgMjAyIDBIMjYzUTI2OCAwIDI2NiA0TDE3MCAyMjFRMTY5IDIyNCAxNjUgMjI0SDEwMVE5NyAyMjQgOTYgMjIxWiIvPgo8cGF0aCBpZD0iQSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIwOSAwKSIgZD0iTTAgMjIwTDk2IDRROTggMCAxMDIgMEgxNjJRMTY2IDAgMTY4IDRMMjY2IDIyMFEyNjggMjI0IDI2MyAyMjRIMjAyUTE5OCAyMjQgMTk3IDIyMUwxODIgMTg2SDgyTDY3IDIyMVE2NiAyMjQgNjIgMjI0SDNRLTIgMjI0IDAgMjIwWk0xMDEgMTM3SDE2M0wxMzIgNjVaIi8+PC9nPjwvZz48L3N2Zz4K" width="2048" height="432" alt="PORTIVA"></button><p>Denizciler için ürün tedariki ve limanda teslimat.</p></div>
-   <div><h4>Alışveriş</h4><button type="button" onclick="showCategories()">Talep Oluştur</button><button type="button" onclick="showCart()">Sepetim</button><button type="button" onclick="showTracking()">Sipariş Takibi</button></div>
+   <div><h4>Alışveriş</h4><button type="button" onclick="showCategories()">Talep Oluştur</button><button type="button" onclick="showCart()">Sepetim</button><button type="button" onclick="pvOrderNavigation()" data-pv-order-nav data-no-translate>Sipariş Takibi</button></div>
    <div><h4>Yardım</h4><button type="button" onclick="pvGo('how')">Nasıl Çalışır?</button><button type="button" onclick="pvGo('faq')">Sık sorulan sorular</button><button type="button" onclick="showShipAccount()">Hesabım</button></div>
    <div class="pv-portnote"><h4>Teslimat bilgisi</h4><p>Fiyat ve teslimat koşulları, ürün ve liman bilgileri incelendikten sonra netleştirilir.</p></div>
   </div>
@@ -2346,6 +2347,14 @@ function pmResetLookup(){
  pmBy('pmLookup').hidden=false;pmBy('trackingMessage').textContent='';pmBy('trackingMessage').className='message';
  pmBy('pmHintText').hidden=true;pmBy('pmHint').setAttribute('aria-expanded','false');pmTrackBtn(false);
 }
+function pvOrderNavigation(){
+ if(shipAccountUser)return showShipAccount();
+ return showTracking();
+}
+function pvCrossNavigation(){
+ if(shipAccountUser){pmBy("trackingNumber").focus();return;}
+ return showShipAccount();
+}
 function showTracking(){
  hideAll();pmResetLookup();pmBy('tracking').style.display='block';window.scrollTo(0,0);
 }
@@ -2512,6 +2521,7 @@ async function copyRequestNumber(){
 }
 function openSuccessTracking(){
   const no=document.getElementById("successRequestNo").textContent.trim();
+  if(shipAccountUser){void showShipAccount();return;}
   showTracking();document.getElementById("trackingNumber").value=no;
   document.getElementById("trackingPhone").focus();
 }
@@ -2606,8 +2616,11 @@ function shipAccountRender(){
  pmBy('shipAuthSubmit').querySelector('span').textContent=register?pmText('Hesap oluştur','Create account'):pmText('Giriş yap','Log in');
  pmBy('shipMemberEmail').textContent=shipAccountUser?.email||'';
  pmBy('pmInitial').textContent=Array.from(shipAccountUser?.email||'P')[0].toLocaleUpperCase('tr-TR');
- pmBy('pmCrossLabel').textContent=logged?pmText('Hesabına bağlı bir sipariş mi?','Linked to your account?'):pmText('PORTIVA hesabın var mı?','Have a PORTIVA account?');
- pmBy('pmCrossCTA').textContent=logged?pmText('Siparişlerim','My orders'):pmText('Giriş yap','Log in');
+ for(const el of document.querySelectorAll('[data-pv-manual-label]'))el.textContent=pmText('Sipariş no ile takip','Track by order number');
+ for(const el of document.querySelectorAll('[data-pv-order-nav]'))el.textContent=logged?pmText('Siparişlerim','My orders'):pmText('Sipariş Takibi','Order Tracking');
+ for(const el of document.querySelectorAll('[data-pv-order-cta]'))el.textContent=logged?pmText('Siparişlerim','My orders'):pmText('Siparişimi Sorgula','Track my order');
+ pmBy('pmCrossLabel').textContent=logged?pmText('Başka bir siparişi mi arıyorsun?','Looking for another order?'):pmText('PORTIVA hesabın var mı?','Have a PORTIVA account?');
+ pmBy('pmCrossCTA').textContent=logged?pmText('Sipariş no ile takip','Track by order number'):pmText('Giriş yap','Log in');
  pmTab();
  pmTrackBtn(pmBy('trackingButton').disabled);
  if(logged){
