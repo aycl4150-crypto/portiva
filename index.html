@@ -1774,6 +1774,12 @@ main .submit-button:not(:disabled):hover,main .ship-auth-action:hover,main .main
     <h1 id="shipAuthTitle" data-no-translate></h1><p id="shipAuthIntro" class="pm-lead" data-no-translate></p>
     <div class="pm-toggles"><button type="button" class="active" id="shipLoginTab" onclick="shipAuthMode('login')">Giriş yap</button><button type="button" id="shipRegisterTab" onclick="shipAuthMode('register')">Kayıt ol</button></div>
     <form id="shipAuthForm">
+     <div id="pvRegisterContact" hidden>
+      <label for="pvRegisterName">Ad soyad</label>
+      <div class="pm-field"><input id="pvRegisterName" type="text" autocomplete="name" maxlength="120" disabled></div>
+      <label for="pvRegisterPhone">Telefon numarası</label>
+      <div class="pm-field"><input id="pvRegisterPhone" type="tel" autocomplete="tel" maxlength="30" disabled></div>
+     </div>
      <label for="shipEmail">E-posta adresi</label>
      <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-mail" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3ZM3 6l9 7 9-7"/></svg><input id="shipEmail" type="email" autocomplete="email" placeholder="E-posta adresini gir" maxlength="254" required></div>
      <label for="shipPassword">Şifre</label>
@@ -2090,6 +2096,7 @@ function showCheckout() {
   if (!cart.length) return showCart();
   hideAll();
   document.getElementById("checkoutSection").style.display = "block";
+  pvFillContact();
   window.pvReviewCart();
   document.getElementById("checkoutSummary").textContent = cart.length + " ürün çeşidi · " + cart.reduce((sum,item)=>sum+item.quantity,0) + " adet · Tek talep numarası";
   window.scrollTo(0,0);
@@ -2166,10 +2173,12 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
       delivery_note:valueFrom(this,"delivery_note"),
       items:uploaded
     };
+    const contactUser=shipAccountUser;
     const {data,error} = await supabaseClient.rpc("create_shipshop_cart_request", {p_payload:payload});
     if (error) throw new Error("Talep kaydedilemedi: " + error.message);
     const requestNo = typeof data === "string" ? data : data?.request_no;
     if (!requestNo) throw new Error("Talep numarası alınamadı. Yöneticiyle iletişime geç.");
+    void pvSaveContact(contactUser,payload);
     const completedItemTypes = cart.length;
     const completedQuantity = cart.reduce((sum,item)=>sum+item.quantity,0);
     cart.length = 0;
@@ -2509,6 +2518,27 @@ function openSuccessTracking(){
 
 // Customer account, independent of existing guest checkout
 let shipAccountUser=null;
+let pvContactOwner=null;
+function pvFillContact(){
+ const form=document.getElementById('checkoutForm'), user=shipAccountUser;
+ const owner=user?.id||null;
+ if(pvContactOwner!==owner){
+  form.elements.customer_name.value='';form.elements.phone.value='';
+  pvContactOwner=owner;
+ }
+ if(!user)return;
+ const m=user.user_metadata||{};
+ if(!form.elements.customer_name.value)form.elements.customer_name.value=m.full_name||m.customer_name||m.name||'';
+ if(!form.elements.phone.value)form.elements.phone.value=m.phone||m.phone_number||user.phone||'';
+}
+async function pvSaveContact(user,payload){
+ if(!user||shipAccountUser?.id!==user.id)return;
+ const m=user.user_metadata||{}, data={};
+ if(!(m.full_name||m.customer_name||m.name))data.full_name=payload.customer_name;
+ if(!(m.phone||m.phone_number||user.phone))data.phone=payload.phone;
+ if(!Object.keys(data).length)return;
+ try{const {error}=await supabaseClient.auth.updateUser({data});if(error)throw error;}catch(e){console.warn('PORTIVA contact save failed',e);}
+}
 let shipAccountMode='login';
 const shipAccountText={
  tr:{login:'Giriş Yap',register:'Kayıt Ol',account:'Hesabım',intro:'Hesabına giriş yaparak siparişlerini takip edebilirsin.',registerIntro:'Sipariş geçmişin için ücretsiz hesap oluştur.',history:'Sipariş Geçmişim',claim:'Eski Siparişimi Hesabıma Ekle',claimIntro:'Talep numarası ve siparişte kullandığın telefonla eski siparişini bağlayabilirsin.',number:'Talep Numarası',phone:'Siparişteki Telefon',add:'Siparişi Ekle',logout:'Çıkış Yap',back:'← Ana sayfaya dön',empty:'Hesabına bağlı sipariş bulunmuyor.',track:'Siparişi Gör',loading:'Yükleniyor...',email:'E-posta',password:'Şifre',guest:'Hesap oluşturmadan da sipariş verebilir ve talep numaranla sorgulama yapabilirsin.',verify:'Kayıt alındı. E-posta doğrulaması açıksa gelen kutundan doğrulama bağlantısını aç, ardından giriş yap.',created:'Hesabın oluşturuldu.',signed:'Giriş yapıldı.',linked:'Sipariş hesabına bağlandı.',linkerror:'Sipariş eşleştirilemedi. Talep numarası ve telefonu kontrol et.',error:'İşlem başarısız: ',out:'Çıkış yapıldı.',order:'Sipariş',status:'Durum',date:'Tarih'},
@@ -2549,6 +2579,7 @@ function pmSwitch(link){
  if(!link)pmDraw();
 }
 function shipAccountRender(){
+ pvFillContact();
  const logged=!!shipAccountUser,id=shipAccountUser?.id||null;
  const changed=pmOwner!==id;
  if(changed){
@@ -2569,6 +2600,8 @@ function shipAccountRender(){
  for(const [btn,on] of [['shipLoginTab',!register],['shipRegisterTab',register]]){
   pmBy(btn).classList.toggle('active',on);pmBy(btn).setAttribute('aria-pressed',String(on));
  }
+ pmBy('pvRegisterContact').hidden=!register;
+ for(const field of ['pvRegisterName','pvRegisterPhone']){pmBy(field).disabled=!register;pmBy(field).required=register;}
  pmBy('shipPassword').autocomplete=register?'new-password':'current-password';
  pmBy('shipAuthSubmit').querySelector('span').textContent=register?pmText('Hesap oluştur','Create account'):pmText('Giriş yap','Log in');
  pmBy('shipMemberEmail').textContent=shipAccountUser?.email||'';
@@ -2685,7 +2718,7 @@ pmBy('shipAuthForm').addEventListener('submit',async e=>{
  btn.disabled=true;shipAuthMsg('');
  try{
   const email=pmBy('shipEmail').value.trim(),password=pmBy('shipPassword').value;
-  const {data,error}=register?await supabaseClient.auth.signUp({email,password}):await supabaseClient.auth.signInWithPassword({email,password});
+  const {data,error}=register?await supabaseClient.auth.signUp({email,password,options:{data:{full_name:pmBy('pvRegisterName').value.trim(),phone:pmBy('pvRegisterPhone').value.trim()}}}):await supabaseClient.auth.signInWithPassword({email,password});
   if(error)throw error;
   if(register&&!data.session){shipAuthMode('login');shipAuthMsg(shipT('verify'));pmBy('shipPassword').value='';return}
   shipAccountUser=data.session?.user||data.user||null;
