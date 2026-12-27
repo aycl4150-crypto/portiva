@@ -2815,7 +2815,7 @@ pmBy('shipAuthForm').addEventListener('submit',async e=>{
  btn.disabled=true;shipAuthMsg('');
  try{
   const email=pmBy('shipEmail').value.trim(),password=pmBy('shipPassword').value;
-  const {data,error}=register?await supabaseClient.auth.signUp({email,password,options:{data:{full_name:pmBy('pvRegisterName').value.trim(),phone:pmBy('pvRegisterPhone').value.trim()}}}):await supabaseClient.auth.signInWithPassword({email,password});
+  const {data,error}=register?await supabaseClient.auth.signUp({email,password,options:{data:{full_name:pvNormalizeRegisterName(pmBy('pvRegisterName').value).trim(),phone:pmBy('pvRegisterPhone').value.trim()}}}):await supabaseClient.auth.signInWithPassword({email,password});
   if(error)throw error;
   if(register&&!data.session){shipAuthMode('login');shipAuthMsg(shipT('verify'));pmBy('shipPassword').value='';return}
   shipAccountUser=data.session?.user||data.user||null;
@@ -3440,6 +3440,28 @@ pmBy('pvAvatar').addEventListener('change',async function(){
 pmBy('pvAvatarRemove').onclick=()=>{pvAvatarSeq++;pvAvatarValue='';pmBy('pvAvatar').value='';pvPreview();};
 pmBy('pvProfileForm').addEventListener('submit',async e=>{e.preventDefault();const owner=shipAccountUser?.id;if(!owner)return;const btn=pmBy('pvProfileSave'),status=pmBy('pvProfileStatus');btn.disabled=true;try{const {data,error}=await supabaseClient.auth.updateUser({data:{portiva_vessel:pmBy('pvVessel').value.trim(),portiva_imo:pmBy('pvIMO').value.trim(),portiva_job:pmBy('pvJob').value.trim(),portiva_avatar:pvAvatarValue}});if(error)throw error;if(shipAccountUser?.id!==owner)return;shipAccountUser=data.user;shipAccountRender();status.textContent=pmText('Profilin kaydedildi.','Profile saved.');}catch(e){if(shipAccountUser?.id===owner)status.textContent=pmText('Profil kaydedilemedi. Tekrar dene.','Could not save profile. Try again.');}finally{btn.disabled=false;}});
 Object.assign(shipTranslations,{'Profilim':'My profile','Profil resmi':'Profile photo','Resmi kaldır':'Remove photo','Meslek / görev':'Occupation / rank','Değişiklikleri kaydet':'Save changes'});
+</script>
+<script>
+function pvNormalizeRegisterName(value) {
+  return value.toLocaleLowerCase('tr-TR').replace(/(^|[\s'’\-])(\p{L})/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase('tr-TR'));
+}
+(function () {
+  const field = document.getElementById('pvRegisterName');
+  if (!field) return;
+  function normalize(event) {
+    if (event.isComposing) return;
+    const start = field.selectionStart, end = field.selectionEnd;
+    const direction = field.selectionDirection;
+    const value = pvNormalizeRegisterName(field.value);
+    if (value !== field.value) {
+      field.value = value;
+      if (start !== null && end !== null) field.setSelectionRange(start, end, direction);
+    }
+  }
+  field.addEventListener('input', normalize);
+  field.addEventListener('compositionend', normalize);
+  field.addEventListener('blur', normalize);
+})();
 </script>
 </body>
 </html>
