@@ -1467,6 +1467,25 @@ main .submit-button:not(:disabled):hover,main .ship-auth-action:hover,main .main
 #shipAuthGuest #pvRegisterContact{margin-bottom:12px}
 @media(max-width:940px){#shipAuthGuest .pm-login .pv-auth-art:before{background-position:80% 45%}#shipAuthGuest .pv-auth-caption{padding:20px}}
 </style>
+<style id="pvCompactAuth">
+#shipAuthGuest{max-width:820px}
+#shipAuthGuest .pm-login{border-radius:16px}
+#shipAuthGuest .pm-login .pm-inner{padding:22px 30px;min-height:var(--pv-auth-height,480px);align-content:center}
+#shipAuthGuest .pm-inner h1{font-size:27px;line-height:1.15;margin:0}
+#shipAuthGuest .pm-lead{font-size:13px;margin:6px 0 14px;line-height:1.45}
+#shipAuthGuest .pm-toggles{margin:12px 0 14px;padding:3px}
+#shipAuthGuest .pm-toggles button{min-height:32px;font-size:13px}
+#shipAuthGuest label{font-size:12px;margin:0 0 4px;line-height:1.35}
+#shipAuthGuest .pm-field{min-height:38px;padding:0 11px;gap:8px;border-radius:8px}
+#shipAuthGuest .pm-field input{font-size:14px;padding:8px 0;line-height:1.35}
+#shipAuthGuest .pm-field+label{margin-top:10px}
+#shipAuthGuest #pvRegisterContact{margin-bottom:10px!important}
+#shipAuthGuest .pm-main{min-height:40px;margin-top:14px;font-size:13px;padding:8px 12px}
+#shipAuthGuest .pm-cross{margin-top:13px;padding-top:11px;font-size:11px;gap:5px}
+#shipAuthGuest .pm-crumb{margin-bottom:12px;min-height:20px}
+@media(max-width:940px){#shipAuthGuest{max-width:555px}#shipAuthGuest .pm-login .pm-inner{padding:20px 24px}#shipAuthGuest .pm-field input{font-size:16px}}
+@media(max-width:480px){#shipAuthGuest .pm-login .pm-inner{padding:18px}#shipAuthGuest .pm-inner h1{font-size:24px}}
+</style>
 </head>
 
 <body>
@@ -2623,9 +2642,9 @@ function pvSizeAuth(){
  const clone=panel.cloneNode(true);clone.style.cssText=`position:absolute;visibility:hidden;pointer-events:none;width:${panel.getBoundingClientRect().width}px;min-height:0;height:auto;box-sizing:border-box;`;
  const contact=clone.querySelector('#pvRegisterContact');contact.hidden=false;
 
- contact.style.display='block';contact.style.marginBottom='12px';
+ contact.style.display='block';contact.style.marginBottom='10px';
  panel.parentElement.append(clone);const h=Math.ceil(clone.getBoundingClientRect().height);clone.remove();
- panel.style.setProperty('--pv-auth-height',h+24+'px');
+ panel.style.setProperty('--pv-auth-height',h+4+'px');
 }
 window.addEventListener('resize',pvSizeAuth);
 window.addEventListener('load',pvSizeAuth);
