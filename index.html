@@ -21,8 +21,11 @@
 <link rel="apple-touch-icon" href="./assets/portiva/customer/icon-180.png" sizes="180x180">
 <link rel="mask-icon" href="./assets/portiva/pinned-tab.svg" color="#091E35">
 
+<meta name="description" content="Denizciler için elektronik, giyim ve kişisel ihtiyaçlarını tek talepte topla. PORTIVA’dan teklif al, siparişini limanda teslim al.">
+<link rel="preload" as="image" href="./assets/shop/voyage.webp">
+<link rel="preload" as="font" type="font/woff" href="./assets/shop/700Bold.woff" crossorigin>
 <script src="./portiva-config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 
 <style>
 * {
@@ -400,47 +403,6 @@ footer {
 @media(max-width:650px) { .categories .category-grid { grid-template-columns: 1fr; } .categories .category { min-height: 84px; padding: 16px; } }
 
 
-/* PORTIVA ana sayfa - diger bolumlerden bagimsiz */
-main:has(.ship-home) {max-width:1120px;}
-.ship-home {background:transparent;color:#172a40;padding:0;border-radius:0;text-align:left;}
-.ship-home-hero {display:grid;grid-template-columns:1.03fr .97fr;min-height:405px;background:#172b43;border-radius:16px;overflow:hidden;}
-.ship-home-copy {padding:52px 43px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;}
-.ship-home-eyebrow {font-size:11px;letter-spacing:1.5px;color:#f2a83b;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:19px;}
-.ship-home-dot {display:inline-block;width:7px;height:7px;border-radius:50%;background:#f2a83b;}
-.ship-home h1 {font-size:clamp(28px,3vw,40px);line-height:1.19;color:#fff;margin:0 0 20px;letter-spacing:-.6px;}
-.ship-home h1 span {color:#f2a83b;}
-.ship-home-copy>p {font-size:15px;line-height:1.8;color:#cbd5e1;max-width:475px;margin:0 0 27px;}
-.ship-home-buttons {display:flex;align-items:center;gap:11px;flex-wrap:wrap;}
-.ship-home .main-button {font-size:14px;padding:14px 19px;}
-.ship-home-secondary {padding:13px 17px;background:transparent;color:#fff;border:1px solid #708096;border-radius:9px;font-weight:700;cursor:pointer;}
-.ship-home-secondary:hover {border-color:#f2a83b;color:#f2a83b;}
-.ship-home-caption {font-size:11px;color:#aebed0;margin-top:23px;line-height:1.8;}
-.ship-home-caption>span {color:#f2a83b;}.ship-home-caption .ship-home-sep {padding:0 8px;color:#63758b;}
-.ship-home-visual {position:relative;min-height:405px;background:linear-gradient(135deg,#0a2239,#245a78);overflow:hidden;}
-.ship-home-visual img {width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center;display:block;}
-.ship-home-visual:after {content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(23,43,67,.28),transparent 38%);}
-.ship-home-photo-tag {position:absolute;z-index:1;bottom:22px;right:22px;background:rgba(12,30,48,.82);backdrop-filter:blur(5px);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:10px 12px;font-size:10px;color:#fff;letter-spacing:1.4px;}
-.ship-home-photo-line {display:inline-block;width:14px;height:2px;background:#f2a83b;vertical-align:middle;margin-right:7px;}
-.ship-home-image-fallback:before {content:'';position:absolute;inset:0;background:url('./assets/portiva/logo-on-navy.svg') center / min(61%, 292px) auto no-repeat;}
-.ship-home-process-heading {display:flex;justify-content:space-between;align-items:end;gap:20px;margin:42px 0 18px;}
-.ship-home-section-kicker {color:#b77a23;font-weight:700;letter-spacing:1.5px;font-size:10px;}
-.ship-home-process-heading h2 {font-size:24px;color:#172b43;margin:8px 0 0;}
-.ship-home-process-heading p {font-size:13px;color:#758194;margin:0;}
-.ship-home-process {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
-.ship-home-process-card {background:white;border:1px solid #e2e7ed;border-radius:11px;padding:23px 21px;min-height:175px;}
-.ship-home-process-icon {display:flex;align-items:center;justify-content:center;width:37px;height:37px;border-radius:8px;background:#f0f4f8;color:#345a85;font-weight:700;font-size:14px;margin-bottom:18px;}
-.ship-home-process-card h3 {font-size:16px;color:#172b43;margin:0 0 9px;}
-.ship-home-process-card p {font-size:13px;line-height:1.65;color:#657386;margin:0;}
-.ship-home-track-cta {display:flex;justify-content:space-between;align-items:center;gap:22px;background:#fff;border:1px solid #e2e7ed;border-radius:11px;padding:25px 27px;margin-top:18px;}
-.ship-home-track-cta h3 {font-size:17px;margin:7px 0;color:#172b43;}
-.ship-home-track-cta p {font-size:13px;color:#657386;margin:0;}
-.ship-home-track-cta button {flex-shrink:0;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:13px 17px;font-weight:700;color:#172b43;cursor:pointer;}
-.ship-home-track-cta button:hover {border-color:#f2a83b;background:#fffaf0;}
-.ship-home-credit {font-size:10px;color:#8290a0;margin-top:10px;text-align:right;}
-@media(max-width:800px) {.ship-home-hero {grid-template-columns:1fr;}.ship-home-visual {min-height:280px;}.ship-home-copy {padding:36px 26px;}.ship-home-process {grid-template-columns:1fr;}.ship-home-process-card {min-height:0;}.ship-home-process-heading {align-items:flex-start;flex-direction:column;gap:5px;}.ship-home-track-cta {align-items:flex-start;flex-direction:column;}}
-@media(max-width:480px) {.ship-home-copy {padding:30px 20px;}.ship-home-visual {min-height:230px;}.ship-home-caption .ship-home-sep {padding:0 3px;}.ship-home-track-cta {padding:20px;}}
-
-
 /* PORTIVA 2026 — unified commerce experience */
 :root{--navy:#172b43;--ink:#172a40;--amber:#f2a83b;--line:#e2e7ed;--muted:#657386}
 html{scroll-behavior:smooth}body{line-height:1.5}button,input,textarea{font:inherit}button{transition:background .18s,border-color .18s,transform .18s}button:focus-visible,[role="button"]:focus-visible{outline:3px solid rgba(242,168,59,.6);outline-offset:3px}
@@ -468,43 +430,6 @@ main{min-height:55vh}.request-form>h2,.categories>h2{font-size:clamp(25px,3vw,32
 .track-panel .track-step{min-width:0;max-width:100%;font-size:11px;line-height:1.4;overflow-wrap:break-word}
 .track-panel .track-circle{width:40px;height:40px;margin-bottom:8px}
 @media(max-width:650px){.track-panel .track-steps{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:4px;row-gap:18px}.track-panel .track-step{font-size:10px}.track-panel .track-circle{width:34px;height:34px}}
-/* Customer language selector */
-.ship-language{display:flex;align-items:center;gap:5px;margin-left:auto;margin-right:14px;white-space:nowrap}
-.ship-language button{border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:800;cursor:pointer}
-.ship-language button.active{background:#f2a83b;color:#152940;border-color:#f2a83b}
-.ship-language span{opacity:.65}
-.mobile-menu-toggle svg { display:none }
-@media (max-width:1199px) {
-  header { padding:16px 3.5%; gap:16px }
-  .ship-language { margin-right:0 }
-  .header-nav { gap:6px }
-  .header-nav button { font-size:14px; padding:11px 10px }
-}
-@media (max-width:979px) {
-  header { flex-wrap:wrap; padding:14px 4%; gap:12px }
-  .portiva-identity { width:185px }
-  .header-text { font-size:12px }
-  .mobile-menu-toggle { display:flex; align-items:center; justify-content:center; min-height:42px; margin:0 }
-  .header-nav { display:none; width:100%; flex-direction:column; align-items:stretch; gap:7px; padding-top:6px }
-  .header-nav.is-open { display:flex }
-  .header-nav button { width:100%; font-size:14px; text-align:left; padding:12px 13px }
-}
-@media (max-width:480px) {
-  header { padding:12px 14px; gap:9px }
-  .portiva-identity { width:clamp(135px,44vw,184px) }
-  .header-text { font-size:clamp(10px,2.9vw,12px) }
-  .ship-language { gap:3px }
-  .ship-language button { min-width:36px; min-height:38px; padding:6px }
-  .mobile-menu-toggle { width:42px; padding:0 }
-  .mobile-menu-toggle svg { display:block }
-  .mobile-menu-toggle span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
-}
-@media (max-width:339px) {
-  header { padding-inline:10px; gap:6px }
-  .header-text { display:none }
-}
-
-
 /* PORTIVA customer accounts */
 .ship-auth-nav{border:1px solid #8393a9!important;background:transparent!important;color:#fff!important}
 .ship-auth-nav:hover{border-color:#f5a936!important}
@@ -582,58 +507,111 @@ main{min-height:55vh}.request-form>h2,.categories>h2{font-size:clamp(25px,3vw,32
 .ship-home-anchor{color:#bf7619!important;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",sans-serif;font-variant-emoji:text;}
 
 </style>
+<link href="./assets/shop/shop.css" rel="stylesheet">
 </head>
 
 <body>
 
-<header>
-  <div class="portiva-identity">
-    <button type="button" class="logo" onclick="showHome()" title="Ana Sayfa"><img src="./assets/portiva/logo-on-navy.svg" width="2048" height="432" alt="PORTIVA"></button>
-    <div class="header-text">Denizcilerin alışveriş noktası</div>
+
+<header class="pv-header" id="pageTop">
+ <div class="pv-top pv-wrap">
+  <button class="pv-menu" type="button" id="mobileMenuToggle" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="siteNav" aria-label="Kategoriler ve menü" data-en-label="Categories and menu" data-tr-label="Kategoriler ve menü"><svg class="i i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg><svg class="i i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  <button class="pv-logo logo" type="button" onclick="showHome()" title="Ana Sayfa"><img src="./assets/portiva/logo-on-navy.svg" width="2048" height="432" alt="PORTIVA"></button>
+  <form class="pv-find" role="search" id="quickForm">
+   <div class="pv-searchbar">
+    <input type="search" autocomplete="off" enterkeyhint="search" id="quickItem" maxlength="1800" spellcheck="false" placeholder="Ürün veya kategori ara, ürün linki yapıştır" aria-label="Ürün, kategori veya bağlantı" data-en-label="Product, category or link" data-tr-label="Ürün, kategori veya bağlantı" aria-expanded="false" role="combobox" aria-controls="quickList" aria-autocomplete="list">
+    <button type="submit" aria-label="Ara" data-en-label="Search" data-tr-label="Ara"><svg class="i i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></button>
+   </div>
+   <div class="pv-results" id="quickList" role="listbox" aria-label="Öneriler" data-en-label="Suggestions" data-tr-label="Öneriler" hidden></div>
+  </form>
+  <div class="pv-actions">
+   <button type="button" id="accountNavButton" class="pv-action" onclick="showShipAccount()"><svg class="i i-me" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg><span id="accountLabel" data-no-translate>Giriş Yap</span></button>
+   <button type="button" class="pv-action pv-track" onclick="showTracking()"><svg class="i i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.8 12 2l9 4.8v10.4L12 22l-9-4.8zM3.3 7l8.7 4.6L20.7 7M12 11.6v10M7.5 4.6l9 4.7v4"/></svg><span>Sipariş Takibi</span></button>
+   <button type="button" class="pv-action pv-cart" onclick="showCart()"><span class="pv-basket"><svg class="i i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h2.8l2.5 12.1a1.6 1.6 0 0 0 1.6 1.3h9.6a1.6 1.6 0 0 0 1.6-1.3L22 7H6"/><circle cx="9" cy="20.4" r="1.1"/><circle cx="18" cy="20.4" r="1.1"/></svg><b id="cartCount" data-no-translate>0</b></span><span>Sepetim</span></button>
   </div>
-  <div class="ship-language" aria-label="Language selection"><button type="button" id="langTR" onclick="setShipLanguage('tr')">TR</button><span>/</span><button type="button" id="langEN" onclick="setShipLanguage('en')">EN</button></div>
-  <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-controls="siteNav" aria-expanded="false" onclick="toggleMobileMenu()"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>☰ Menü</span></button>
-  <nav class="header-nav" id="siteNav">
-    <button type="button" onclick="showHome()">Ana Sayfa</button>
-    <button type="button" class="nav-primary" onclick="showCategories()">Sipariş Oluştur</button>
-    <button type="button" onclick="showTracking()">Sipariş Sorgula</button>
-    <button type="button" onclick="showCart()">Sepetim <span id="cartCount" class="cart-counter">(0)</span></button>
-    <button type="button" class="ship-auth-nav" id="accountNavButton" onclick="showShipAccount()">Giriş Yap</button>
-  </nav>
+  <div class="pv-languages" data-no-translate>
+    <button type="button" class="pv-lang" id="chooseLang" aria-expanded="false" aria-controls="langOptions" aria-label="Dil seçimi" data-en-label="Choose language" data-tr-label="Dil seçimi"><svg class="i i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.7"/><ellipse cx="12" cy="12" rx="4.2" ry="9.7"/><path d="M2.5 12h19"/></svg><b id="langName">TR</b><svg class="i i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="langOptions" hidden><button type="button" id="langTR" onclick="setShipLanguage('tr')">Türkçe</button><button type="button" id="langEN" onclick="setShipLanguage('en')">English</button></div>
+  </div>
+ </div>
+ <nav id="siteNav" aria-label="Kategoriler ve yardım" data-en-label="Categories and help" data-tr-label="Kategoriler ve yardım">
+  <div class="pv-nav pv-wrap">
+   <button type="button" class="pv-cats-link" onclick="showCategories()"><svg class="i i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.25"/><rect x="14" y="3" width="7" height="7" rx="1.25"/><rect x="3" y="14" width="7" height="7" rx="1.25"/><rect x="14" y="14" width="7" height="7" rx="1.25"/></svg>Tüm Kategoriler</button>
+   <button type="button" onclick="selectCategory('Elektronik')">Elektronik</button><button type="button" onclick="selectCategory('Giyim')">Giyim</button><button type="button" onclick="selectCategory('Kişisel İhtiyaçlar')">Kişisel İhtiyaçlar</button><button type="button" onclick="selectCategory('Teknik Malzemeler')">Teknik Malzemeler</button><button type="button" onclick="selectCategory('Yiyecek ve İçecek')">Yiyecek ve İçecek</button><button type="button" onclick="selectCategory('Diğer')">Diğer</button>
+   <button type="button" class="pv-guide" onclick="pvGo('how')"><svg class="i i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3.1 3.1 0 1 1 4.4 2.8c-1 .6-1.4 1-1.4 2.2M12 17h.01"/></svg>Nasıl Çalışır?</button>
+   <button type="button" class="pv-menu-track" onclick="showTracking()"><svg class="i i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.8 12 2l9 4.8v10.4L12 22l-9-4.8zM3.3 7l8.7 4.6L20.7 7M12 11.6v10M7.5 4.6l9 4.7v4"/></svg>Sipariş Takibi</button>
+  </div>
+ </nav>
 </header>
-
-<main>
-
-<section class="hero ship-home" id="home">
-  <div class="ship-home-hero">
-    <div class="ship-home-copy">
-      <div class="ship-home-eyebrow"><span class="ship-home-dot"></span> DENİZCİLERE ÖZEL ÜRÜN TEDARİĞİ</div>
-      <h1>İhtiyacın olan ürün,<br><span>gemine ulaşsın.</span></h1>
-      <p>Elektronikten kişisel ihtiyaçlara, aradığın ürünleri tek bir talepte topla. PORTIVA ekibi ürünlerini araştırsın, fiyat teklifini hazırlasın.</p>
-      <div class="ship-home-buttons">
-        <button type="button" class="main-button" onclick="showCategories()">Talep Oluştur <span aria-hidden="true">→</span></button>
-        <button type="button" class="ship-home-secondary" onclick="showTracking()">Talebimi Sorgula <span aria-hidden="true">↗</span></button>
-      </div>
-      <div class="ship-home-caption"><span>✓</span> Tek talepte birden fazla ürün <span class="ship-home-sep">·</span> <span>✓</span> Talep numarasıyla takip</div>
-    </div>
-    <div class="ship-home-visual">
-      <img src="https://unsplash.com/photos/0A7YwYhZhWw/download?force=true&amp;w=1200" alt="Açık denizde ilerleyen konteyner gemisinin havadan görünümü" loading="eager" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('ship-home-image-fallback')">
-      <div class="ship-home-photo-tag"><span class="ship-home-photo-line"></span> MARITIME PROCUREMENT</div>
-    </div>
+<main class="pv-wrap">
+<div hidden id="pvOffline" role="status">Sipariş hizmetine bağlanılamadı. İnternet bağlantını kontrol edip sayfayı yenile.</div>
+<section id="home">
+ <div class="pv-showcase" role="region" aria-label="Öne çıkanlar" data-en-label="Highlights" data-tr-label="Öne çıkanlar">
+  <div class="pv-slide scene-0" >
+   <div class="pv-scene" aria-hidden="true"></div>
+   <div class="pv-copy">
+    <div class="pv-kicker">DENİZCİLERE ÖZEL ALIŞVERİŞ</div>
+    <h1>Sen denizdeyken,<br>biz limandayız.</h1>
+    <p>İhtiyaçlarını listele, sana özel fiyat teklifi al. Siparişini uğrayacağın limanda teslim edelim.</p>
+    <button class="pv-cta" type="button" onclick="showCategories()">Talep Oluştur <svg class="i i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+   </div>
   </div>
-  <div class="ship-home-process-heading">
-    <div><span class="ship-home-section-kicker">PORTIVA NASIL ÇALIŞIR?</span><h2>İhtiyacın olan her şey, limanda yanında.</h2></div>
-    <p>Ürününü seç, teklifini incele, limanda teslim al.</p>
+  <div class="pv-slide scene-1" hidden>
+   <div class="pv-scene" aria-hidden="true"></div>
+   <div class="pv-copy">
+    <div class="pv-kicker">ELEKTRONİK</div>
+    <h2>Teknolojin de<br>seninle gelsin.</h2>
+    <p>Modeli, rengi ve istediğin özellikleri paylaş. Ekibimiz ürünü araştırıp sana teklif sunsun.</p>
+    <button class="pv-cta" type="button" onclick="selectCategory('Elektronik')">Elektronik Talebi <svg class="i i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+   </div>
   </div>
-  <div class="ship-home-process">
-    <div class="ship-home-process-card"><div class="ship-home-process-top"><span class="ship-home-process-symbol" aria-hidden="true">▣</span><span class="ship-home-process-num">01</span></div><h3>Talep Et</h3><p>Ürününü seç, detaylarını yaz veya ürün bağlantısını gönder.</p></div>
-    <div class="ship-home-process-card"><div class="ship-home-process-top"><span class="ship-home-process-symbol" aria-hidden="true">⌕</span><span class="ship-home-process-num">02</span></div><h3>Teklif Al</h3><p>Ekibimiz ürünü araştırsın, fiyat teklifini hazırlasın.</p></div>
-    <div class="ship-home-process-card"><div class="ship-home-process-top"><span class="ship-home-process-symbol ship-home-anchor" aria-hidden="true">⚓︎</span><span class="ship-home-process-num">03</span></div><h3>Teslim Al</h3><p>Onaylanan siparişini planlanan liman teslimatında al.</p></div>
+  <div class="pv-slide scene-2" hidden>
+   <div class="pv-scene" aria-hidden="true"></div>
+   <div class="pv-copy">
+    <div class="pv-kicker">SİPARİŞ TAKİBİ</div>
+    <h2>Tekliften teslimata,<br>her adım yanında.</h2>
+    <p>Talep numaran ve telefonunla teklifini incele, teslimat durumunu takip et.</p>
+    <button class="pv-cta" type="button" onclick="showTracking()">Siparişimi Sorgula <svg class="i i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+   </div>
   </div>
 
-  <div class="ship-home-credit">Fotoğraf: Bent Van Aeken / Unsplash</div>
+  <div class="pv-dots"><button type="button" aria-label="DENİZCİLERE ÖZEL ALIŞVERİŞ" data-en-label="SHOPPING FOR SEAFARERS" data-tr-label="DENİZCİLERE ÖZEL ALIŞVERİŞ" data-slide="0" aria-pressed="true"></button><button type="button" aria-label="ELEKTRONİK" data-en-label="ELECTRONICS" data-tr-label="ELEKTRONİK" data-slide="1" aria-pressed="false"></button><button type="button" aria-label="SİPARİŞ TAKİBİ" data-en-label="ORDER TRACKING" data-tr-label="SİPARİŞ TAKİBİ" data-slide="2" aria-pressed="false"></button></div>
+  <div class="pv-arrows">
+   <button type="button" data-turn="-1" aria-label="Önceki görsel" data-en-label="Previous slide" data-tr-label="Önceki görsel"><svg class="i i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+   <button type="button" data-turn="1" aria-label="Sonraki görsel" data-en-label="Next slide" data-tr-label="Sonraki görsel"><svg class="i i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+ </div>
+ <section class="pv-block" id="explore">
+  <div class="pv-section-head"><h2>Kategoriler</h2><button type="button" class="pv-text" onclick="showCategories()">Tümünü gör<svg class="i i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
+  <div class="pv-categories"><button type="button" class="pv-category" onclick="selectCategory('Elektronik')"><span aria-hidden="true" class="pv-photo cat-photo p0"></span><span class="pv-label">Elektronik</span></button><button type="button" class="pv-category" onclick="selectCategory('Giyim')"><span aria-hidden="true" class="pv-photo cat-photo p1"></span><span class="pv-label">Giyim</span></button><button type="button" class="pv-category" onclick="selectCategory('Kişisel İhtiyaçlar')"><span aria-hidden="true" class="pv-photo cat-photo p2"></span><span class="pv-label">Kişisel İhtiyaçlar</span></button><button type="button" class="pv-category" onclick="selectCategory('Teknik Malzemeler')"><span aria-hidden="true" class="pv-photo cat-photo p3"></span><span class="pv-label">Teknik Malzemeler</span></button><button type="button" class="pv-category" onclick="selectCategory('Yiyecek ve İçecek')"><span aria-hidden="true" class="pv-photo cat-photo p4"></span><span class="pv-label">Yiyecek ve İçecek</span></button><button type="button" class="pv-category" onclick="selectCategory('Diğer')"><span aria-hidden="true" class="pv-photo cat-photo p5"></span><span class="pv-label">Diğer</span></button></div>
+ </section>
+ <section class="pv-block pv-picks">
+   <div class="pv-section-head"><h2>Seyir için öneriler</h2>
+    <div class="pv-scroll"><button type="button" data-scroll="-1" aria-label="Önceki ürünler" data-en-label="Previous products" data-tr-label="Önceki ürünler"><svg class="i i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" data-scroll="1" aria-label="Sonraki ürünler" data-en-label="Next products" data-tr-label="Sonraki ürünler"><svg class="i i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+   </div>
+   <div class="pv-rail" id="productRail">
+    <button class="pv-product" type="button" data-prod="0"><span aria-hidden="true" class="pv-photo prod-photo p0"></span><span class="pv-pinfo"><small>Elektronik</small><strong>Taşınabilir şarj cihazı</strong><span class="pv-paction">Talep et<svg class="i i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></span></span></button>
+    <button class="pv-product" type="button" data-prod="1"><span aria-hidden="true" class="pv-photo prod-photo p1"></span><span class="pv-pinfo"><small>Elektronik</small><strong>Kablosuz kulaklık</strong><span class="pv-paction">Talep et<svg class="i i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></span></span></button>
+    <button class="pv-product" type="button" data-prod="2"><span aria-hidden="true" class="pv-photo prod-photo p2"></span><span class="pv-pinfo"><small>Kişisel İhtiyaçlar</small><strong>Çelik termos</strong><span class="pv-paction">Talep et<svg class="i i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></span></span></button>
+    <button class="pv-product" type="button" data-prod="3"><span aria-hidden="true" class="pv-photo prod-photo p3"></span><span class="pv-pinfo"><small>Giyim</small><strong>Güneş gözlüğü</strong><span class="pv-paction">Talep et<svg class="i i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></span></span></button>
+    <button class="pv-product" type="button" data-prod="4"><span aria-hidden="true" class="pv-photo prod-photo p4"></span><span class="pv-pinfo"><small>Teknik Malzemeler</small><strong>Dijital multimetre</strong><span class="pv-paction">Talep et<svg class="i i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></span></span></button>
+    <button class="pv-product" type="button" data-prod="5"><span aria-hidden="true" class="pv-photo prod-photo p5"></span><span class="pv-pinfo"><small>Elektronik</small><strong>Bluetooth hoparlör</strong><span class="pv-paction">Talep et<svg class="i i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></span></span></button>
+    <button class="pv-product" type="button" data-prod="6"><span aria-hidden="true" class="pv-photo prod-photo p6"></span><span class="pv-pinfo"><small>Giyim</small><strong>Seyahat sırt çantası</strong><span class="pv-paction">Talep et<svg class="i i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></span></span></button>
+    <button class="pv-product" type="button" data-prod="7"><span aria-hidden="true" class="pv-photo prod-photo p7"></span><span class="pv-pinfo"><small>Kişisel İhtiyaçlar</small><strong>Tıraş makinesi</strong><span class="pv-paction">Talep et<svg class="i i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></span></span></button>
+
+   </div>
+ </section>
+ <section class="pv-how pv-block" id="how">
+  <div class="pv-portrait" aria-hidden="true"></div>
+  <div class="pv-steps">
+   <h2>PORTIVA nasıl çalışır?</h2>
+<div class="pv-step"><svg class="i i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="M8 12h8M8 17h5"/></svg><div><h3>İhtiyaçlarını ekle</h3><p>Ürün adını yaz, bağlantı ya da fotoğraf ekle. Birden fazla ürünü tek talepte topla.</p></div></div><div class="pv-step"><svg class="i i-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6l-6 5zM7 10l3 3 6-6"/></svg><div><h3>Teklifini değerlendir</h3><p>Ekibimiz ürünleri araştırsın. Fiyatı incele, değişiklik iste veya teklifi onayla.</p></div></div><div class="pv-step"><svg class="i i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><div><h3>Limanda teslim al</h3><p>Gemi programına göre ekibimizle buluşma yerini ve teslimat saatini netleştir.</p></div></div><button class="pv-cta" type="button" onclick="showCategories()">Talep Oluştur <svg class="i i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+  </div>
+ </section>
+ <section class="pv-block pv-questions" id="faq">
+  <h2>Sık sorulan sorular</h2>
+  <div><details><summary>Üye olmadan talep oluşturabilir miyim?<svg class="i i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>Evet. Talep numaranı sakla. Bu numara ve siparişteki telefonunla teklifini ve teslimat durumunu görebilirsin.</p></details><details><summary>Fiyatı ne zaman öğrenirim?<svg class="i i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>Ürünleri ve teslimat limanını inceledikten sonra sana bir teklif sunarız. Teklifi onaylamadan önce ürünleri ve toplam tutarı kontrol edebilirsin.</p></details><details><summary>İstediğim ürünü nasıl tarif edebilirim?<svg class="i i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>Ürün adını ve istediğin özellikleri yaz. Varsa ürün linkini açıklamaya yapıştır veya fotoğraf yükle. Uygun bir kategori bulamazsan Diğer’i seç.</p></details><details><summary>Hangi limanlarda teslimat yapılıyor?<svg class="i i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>Talebine uğrayacağın limanı ve varsa tahmini varış tarihini ekle. Teslimatın mümkün olup olmadığını liman koşullarına ve geminin programına göre teyit ederiz.</p></details></div></section>
 </section>
-
 <section class="categories" id="categories">
   <div class="journey" data-step="1" aria-label="Sipariş oluşturma aşamaları"></div>
   <h2>Ürün Kategorileri</h2>
@@ -675,24 +653,30 @@ main{min-height:55vh}.request-form>h2,.categories>h2{font-size:clamp(25px,3vw,32
 
 <section class="request-form" id="requestForm">
   <div class="journey" data-step="1" aria-label="Sipariş oluşturma aşamaları"></div>
-  <h2 id="formTitle">Ürün Talep Formu</h2>
-  <p style="color:#657386; margin-top:10px;">
-    İstediğin ürünü bize detaylıca anlat.
-  </p>
-
-  <form class="form-card" id="productForm">
-
+  <h2 id="formTitle">Ürün talebi</h2>
+  <div class="pv-order-grid">
+   <aside class="pv-product-panel">
+    <div id="pvActiveImage" aria-hidden="true"></div>
+    <div class="pv-category-info">
+     <label for="pvCategory">Ürün kategorisi</label>
+     <div class="pv-select">
+      <select id="pvCategory" data-no-translate></select>
+      <svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+     </div>
+     <p>Ürün ve liman bilgilerini inceledikten sonra fiyat teklifini hazırlayacağız.</p>
+    </div>
+   </aside>
+   <form class="form-card" id="productForm">
     <div class="field-section">
       <div class="field-section-title">Ürün bilgileri</div>
-      <p class="field-section-help">Aradığın ürünü tanımla. * işaretli alanlar zorunludur.</p>
+      <p class="field-section-help">Yıldızlı alanları doldur. Marka ve diğer özellikleri istersen ekle.</p>
       <div id="categoryFields" class="field-grid"></div>
     </div>
 
     <div class="field-section">
       <div class="field-section-title">Ek detaylar</div>
-      <p class="field-section-help">Doğru ürünü bulmamıza yardımcı olacak bilgiler ekleyebilirsin.</p>
-      <label for="productDescription">Ürün hakkında ek açıklama</label>
-      <textarea id="productDescription" name="description" maxlength="2000" placeholder="Ürünle ilgili belirtmek istediğin diğer detaylar..."></textarea>
+      <label for="productDescription">Ürün bağlantısı veya açıklama</label>
+      <textarea id="productDescription" name="description" maxlength="2000" placeholder="Ürün bağlantısını veya eklemek istediğin detayları yaz."></textarea>
       <label for="productPhoto">Ürün fotoğrafı (isteğe bağlı)</label>
       <div class="photo-drop" id="photoDrop">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
@@ -701,24 +685,23 @@ main{min-height:55vh}.request-form>h2,.categories>h2{font-size:clamp(25px,3vw,32
         <input id="productPhoto" type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-label="Ürün fotoğrafı yükle">
       </div>
       <div id="photoPreview" class="photo-preview" aria-live="polite"></div>
-      <label for="productQuantity">İstenen adet *</label>
-      <input id="productQuantity" type="number" name="quantity" min="1" step="1" placeholder="Örn: 2" required>
     </div>
-
-    <button type="submit" class="submit-button" id="submitButton">Ürünü Onayla →</button>
-
+    <div class="pv-buy">
+     <div class="pv-amount">
+      <label for="productQuantity">Adet *</label>
+      <div class="pv-qty">
+       <button type="button" data-step-qty="-1" aria-label="Adedi azalt" data-tr-label="Adedi azalt" data-en-label="Decrease quantity">−</button>
+       <input id="productQuantity" name="quantity" type="number" value="1" min="1" max="10000" inputmode="numeric" required>
+       <button type="button" data-step-qty="1" aria-label="Adedi artır" data-tr-label="Adedi artır" data-en-label="Increase quantity">+</button>
+      </div>
+     </div>
+     <button type="submit" class="submit-button" id="submitButton">Sepete Ekle →</button>
+    </div>
     <div id="formMessage" class="message" role="status"></div>
 
-    <p class="form-note">
-      Talebin PORTIVA sistemine güvenli şekilde gönderilecektir.
-      Ekibimiz seninle iletişime geçecektir.
-    </p>
-
-  </form>
-
-  <button class="back-button" onclick="backToCategories()">
-    ← Kategorilere dön
-  </button>
+   </form>
+  </div>
+  <button class="back-button" id="pvReturn" type="button" onclick="pvBackFromProduct()">← Kategorilere dön</button>
 </section>
 
 
@@ -747,15 +730,20 @@ main{min-height:55vh}.request-form>h2,.categories>h2{font-size:clamp(25px,3vw,32
   <div class="journey" data-step="3" aria-label="Sipariş oluşturma aşamaları"></div>
   <h2>Talebi Tamamla</h2>
   <p style="color:#657386;margin-top:10px">Müşteri ve gemi bilgilerini yalnızca bir kez gir.</p>
+  <div class="pv-checkout-grid">
+  <aside class="pv-review">
+   <div class="pv-review-top"><h3>Sepet özeti</h3><button type="button" onclick="showCart()">Düzenle</button></div>
+   <div id="checkoutSummary" class="checkout-summary"></div>
+   <div id="pvCheckoutItems"></div>
+  </aside>
   <form id="checkoutForm" class="form-card">
-    <div id="checkoutSummary" class="checkout-summary"></div>
     <div class="field-section"><div class="field-section-title">İletişim bilgileri</div><p class="field-section-help">Talebinle ilgili sana ulaşabilmemiz için.</p><div class="field-grid">
-    <label>Ad Soyad</label>
+    <label>Ad soyad *</label>
     <input type="text" name="customer_name"
       placeholder="Adınız soyadınız" maxlength="120" required>
 
-    <label>Telefon numarası</label>
-    <input type="tel" name="phone"
+    <label>Telefon numarası *</label>
+    <input type="tel" name="phone" autocomplete="tel"
       placeholder="05XX XXX XX XX" maxlength="30" required>
 
     </div></div>
@@ -776,10 +764,11 @@ main{min-height:55vh}.request-form>h2,.categories>h2{font-size:clamp(25px,3vw,32
     <textarea name="delivery_note" maxlength="1000" placeholder="Teslimatla ilgili ek bilgiler..."></textarea>
 
     </div></div>
-    <button type="submit" class="submit-button" id="checkoutButton">Tüm Taleplerimi Gönder →</button>
+    <button type="submit" class="submit-button" id="checkoutButton">Talebimi Gönder →</button>
     <div id="checkoutMessage" class="message" role="status"></div>
-    <p class="form-note">Talep, tüm ürünlerle birlikte tek kayıt olarak gönderilir.</p>
+    <p class="form-note">Bu adımda ödeme alınmaz. Fiyat teklifini daha sonra inceleyebilirsin.</p>
   </form>
+  </div>
   <button class="back-button" onclick="showCart()">← Sepete dön</button>
 </section>
 
@@ -798,14 +787,14 @@ main{min-height:55vh}.request-form>h2,.categories>h2{font-size:clamp(25px,3vw,32
   <div class="success-actions"><button type="button" class="main-button" onclick="openSuccessTracking()">Siparişimi Sorgula →</button><button type="button" class="copy-button" onclick="showHome()">Ana Sayfaya Dön</button></div>
 </section>
 
-<section id="tracking" class="request-form">
+<section id="tracking" class="request-form"><div class="pv-trackpic"><svg class="i i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.8 12 2l9 4.8v10.4L12 22l-9-4.8zM3.3 7l8.7 4.6L20.7 7M12 11.6v10M7.5 4.6l9 4.7v4"/></svg></div>
   <h2>Sipariş Sorgula</h2>
   <p style="color:#657386;margin:10px 0 20px;">
-    Talep numaranı girerek ürün talebinin güncel durumunu görüntüleyebilirsin.
+    Talep numaranı ve siparişte kullandığın telefonu gir.
   </p>
   <form class="tracking-card" id="trackingForm">
     <label for="trackingNumber">Talep numarası</label>
-    <input id="trackingNumber" type="text" placeholder="Örn: SSEL211126001" maxlength="20" autocomplete="off" required>
+    <input id="trackingNumber" type="text" placeholder="Örn: PV1243ABCD1234EF5678" maxlength="20" autocomplete="off" required>
     <label for="trackingPhone">Siparişte kullandığın telefon numarası</label>
     <input id="trackingPhone" type="tel" placeholder="05XX XXX XX XX" required>
     <button type="submit" class="submit-button" id="trackingButton">Siparişimi Sorgula →</button>
@@ -818,7 +807,7 @@ main{min-height:55vh}.request-form>h2,.categories>h2{font-size:clamp(25px,3vw,32
 
 
 <section id="shipAccount" class="ship-auth-section" style="display:none">
-  <div class="ship-auth-card">
+  <div class="ship-auth-card"><div class="pv-auth-art" aria-hidden="true"></div><div class="pv-auth-body">
     <h2 id="shipAuthTitle">Giriş Yap</h2>
     <p id="shipAuthIntro">Hesabına giriş yaparak siparişlerini takip edebilirsin.</p>
     <div id="shipAuthGuest">
@@ -845,7 +834,7 @@ main{min-height:55vh}.request-form>h2,.categories>h2{font-size:clamp(25px,3vw,32
         </form>
       </div>
     </div>
-    <div id="shipAuthMessage" class="ship-auth-message" role="status" aria-live="polite"></div>
+    <div id="shipAuthMessage" class="ship-auth-message" role="status" aria-live="polite"></div></div>
   </div>
   <button type="button" class="back-button" onclick="showHome()" id="shipAuthBack">← Ana sayfaya dön</button>
 </section>
@@ -867,13 +856,16 @@ main{min-height:55vh}.request-form>h2,.categories>h2{font-size:clamp(25px,3vw,32
 </div>
 
 <footer class="site-footer">
-  <div class="footer-inner">
-    <div><button type="button" class="footer-brand" onclick="showHome()" title="Ana Sayfa"><img src="./assets/portiva/logo-on-navy.svg" width="2048" height="432" alt="PORTIVA"></button><p>Denizcilerin ürün ihtiyaçlarını tek talepte birleştiren, gemi ve liman bilgilerine göre tedarik sürecini planlamaya yardımcı platform.</p></div>
-    <div><h4>Hızlı bağlantılar</h4><button type="button" onclick="showHome()">Ana Sayfa</button><button type="button" onclick="showCategories()">Talep Oluştur</button><button type="button" onclick="showCart()">Sepetim</button><button type="button" onclick="showTracking()">Sipariş Sorgula</button></div>
-    <div><h4>Bilgilendirme</h4><div class="footer-note">Fiyat ve teslimat koşulları, ürün ve liman bilgileri incelendikten sonra netleştirilir.<p>İletişim ve yasal bilgilendirme sayfaları yayımlanmadan önce doğrulanmış bilgilerle eklenecektir.</p></div></div>
-  </div><div class="footer-bottom">© 2026 PORTIVA · <span>Denizciler için ürün talep platformu</span></div>
+  <div class="footer-inner pv-wrap">
+   <div class="pv-brand-info"><button type="button" class="footer-brand" onclick="showHome()" title="Ana Sayfa"><img src="./assets/portiva/logo-on-navy.svg" width="2048" height="432" alt="PORTIVA"></button><p>Denizciler için ürün tedariki ve limanda teslimat.</p></div>
+   <div><h4>Alışveriş</h4><button type="button" onclick="showCategories()">Talep Oluştur</button><button type="button" onclick="showCart()">Sepetim</button><button type="button" onclick="showTracking()">Sipariş Takibi</button></div>
+   <div><h4>Yardım</h4><button type="button" onclick="pvGo('how')">Nasıl Çalışır?</button><button type="button" onclick="pvGo('faq')">Sık sorulan sorular</button><button type="button" onclick="showShipAccount()">Hesabım</button></div>
+   <div class="pv-portnote"><h4>Teslimat bilgisi</h4><p>Fiyat ve teslimat koşulları, ürün ve liman bilgileri incelendikten sonra netleştirilir.</p></div>
+  </div>
+  <div class="footer-bottom pv-wrap"><span>© 2026 PORTIVA</span><button type="button" onclick="window.scrollTo(0,0)">Başa dön<svg class="i i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V3M5 10l7-7 7 7"/></svg></button></div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // PORTIVA V2: Sipariş ödeme özeti (yalnızca numara + telefon doğrulamasından sonra)
 async function loadShipPaymentTracking(requestNo,phone){
@@ -909,10 +901,12 @@ if (!SUPABASE_URL?.startsWith('https://') || !SUPABASE_KEY?.startsWith('sb_publi
   throw new Error('PORTIVA configuration missing');
 }
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const supabaseClient = window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY) || (() => {
+  // Keep browsing available on an interrupted connection. Never simulate a successful write.
+  const failed=async()=>({data:null,error:{message:document.documentElement.lang==='en'?'Service unavailable. Reconnect and reload the page.':'Bağlantı kurulamadı. İnternet bağlantını kontrol edip sayfayı yenile.'}});
+  document.getElementById('pvOffline').hidden=false;
+  return {auth:{getUser:async()=>({data:{user:null}}),onAuthStateChange(){},signUp:failed,signInWithPassword:failed,signOut:failed},rpc:failed,storage:{from:()=>({upload:failed})}};
+})();
 
 // KATEGORİ FORM ALANLARI
 
@@ -988,8 +982,11 @@ const fields = {
 };
 
 let selectedCategory = "";
+let editItem=null;
+let retainedPhoto=null;
 
 function hideAll() {
+  window.pvClose?.();
   closeMobileMenu();
   document.getElementById("shipAccount").style.display = "none";
   document.getElementById("home").style.display = "none";
@@ -1010,6 +1007,7 @@ function showCategories() {
 function showHome() {
   hideAll();
   document.getElementById("home").style.display = "block";
+  window.pvSync?.();
   window.scrollTo(0, 0);
 }
 
@@ -1028,13 +1026,14 @@ function showTracking() {
 
 function selectCategory(category) {
   selectedCategory = category;
+  editItem=null;
+  retainedPhoto=null;
 
   hideAll();
 
   document.getElementById("requestForm").style.display = "block";
 
-  document.getElementById("formTitle").textContent =
-    category + " - Ürün Talep Formu";
+  document.getElementById("formTitle").textContent = "Ürün talebi";
 
   document.getElementById("categoryFields").innerHTML =
     fields[category];
@@ -1042,6 +1041,7 @@ function selectCategory(category) {
   document.getElementById("productForm").reset();
   updatePhotoPreview();
   clearMessage();
+  window.pvSetup?.(category);
 
   window.scrollTo(0, 0);
 }
@@ -1069,17 +1069,33 @@ function showMessage(text, type) {
 const cart = [];
 
 function updateCartCount() {
-  document.getElementById("cartCount").textContent = "(" + cart.length + ")";
+  document.getElementById("cartCount").textContent = String(cart.length);
 }
 function showCart() {
   hideAll();
   document.getElementById("cartSection").style.display = "block";
+  document.getElementById("cartSection").classList.toggle("pv-cart-empty", !cart.length);
   const list = document.getElementById("cartItems");
+  document.querySelector(".cart-actions button").textContent=cart.length ? "+ Başka Ürün Ekle" : "Talep Oluştur";
+  editItem=null;retainedPhoto=null;
   list.innerHTML = cart.length ? cart.map((item,index) => {
     const parts = [["Marka",item.brand],["Model",item.model],["Beden",item.size],["Renk",item.color],["Özellikler",item.specs],["Paket",item.package_preference],["Açıklama",item.description]]
       .filter(([,v]) => v != null && String(v).trim());
-    return `<article class="cart-item"><div class="cart-item-main"><div class="cart-item-index">${String(index+1).padStart(2,"0")}</div><div><div class="cart-item-category">${escapeHTML(item.category)}</div><div class="cart-item-title">${escapeHTML(item.product_name)}</div><div class="cart-item-meta"><b>${escapeHTML(item.quantity)} adet</b>${item.photo ? " · Fotoğraf eklendi" : ""}</div>${parts.map(([key,val])=>`<div class="cart-item-meta"><b>${escapeHTML(key)}:</b> ${escapeHTML(val)}</div>`).join("")}</div></div><button type="button" class="cart-remove" onclick="removeCartItem(${index})" aria-label="${escapeHTML(item.product_name)} ürününü sil">Sil</button></article>`;
-  }).join("") : '<div class="cart-empty"><div style="font-size:28px">▢</div><h3>Sepetin henüz boş</h3><p>Ürün kategorilerinden bir ürün ekleyerek başlayabilirsin.</p></div>';
+    return `<article class="cart-item">
+    <div class="cart-item-main"><div class="cart-item-index" aria-hidden="true">${window.pvCartPhoto(item)}</div>
+     <div class="pv-cart-copy"><div class="cart-item-category" data-pv-category="${escapeHTML(item.category)}">${escapeHTML(shipKnownCategory(item.category))}</div>
+      <div class="cart-item-title">${escapeHTML(item.product_name)}</div>
+      ${parts.map(([key,val])=>`<div class="cart-item-meta"><b>${escapeHTML(key)}:</b> <span data-no-translate>${escapeHTML(val)}</span></div>`).join("")}
+      <div class="pv-line-tools">
+       <div class="pv-qty" data-cart-index="${index}"><button type="button" data-delta="-1" ${item.quantity<=1?'disabled':''} aria-label="Adedi azalt" data-tr-label="Adedi azalt" data-en-label="Decrease quantity">−</button><output>${item.quantity}</output><button type="button" data-delta="1" ${item.quantity>=10000?'disabled':''} aria-label="Adedi artır" data-tr-label="Adedi artır" data-en-label="Increase quantity">+</button></div>
+       <button type="button" class="pv-edit" onclick="pvEdit(${index})">Düzenle</button>
+      </div>
+     </div>
+    </div>
+    <button class="cart-remove" type="button" onclick="removeCartItem(${index})" aria-label="${escapeHTML(item.product_name)} ürününü sil" data-tr-label="${escapeHTML(item.product_name)} ürününü sil" data-en-label="Remove ${escapeHTML(item.product_name)}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M6 6l1 15h10l1-15M10 10v7m4-7v7M9 6V3h6v3"/></svg></button>
+    </article>`;
+  }).join("") : '<div class="cart-empty"><div class="pv-empty"><svg class="i i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h2.8l2.5 12.1a1.6 1.6 0 0 0 1.6 1.3h9.6a1.6 1.6 0 0 0 1.6-1.3L22 7H6"/><circle cx="9" cy="20.4" r="1.1"/><circle cx="18" cy="20.4" r="1.1"/></svg></div><h3>Sepetin henüz boş</h3><p>Ürün kategorilerinden bir ürün ekleyerek başlayabilirsin.</p></div>';
+  window.pvFillPhotos(list);
   document.getElementById("cartSummaryTypes").textContent = String(cart.length);
   document.getElementById("cartSummaryQuantity").textContent = String(cart.reduce((sum,item)=>sum+item.quantity,0));
   document.getElementById("finishShopping").disabled = cart.length === 0;
@@ -1094,6 +1110,7 @@ function showCheckout() {
   if (!cart.length) return showCart();
   hideAll();
   document.getElementById("checkoutSection").style.display = "block";
+  window.pvReviewCart();
   document.getElementById("checkoutSummary").textContent = cart.length + " ürün çeşidi · " + cart.reduce((sum,item)=>sum+item.quantity,0) + " adet · Tek talep numarası";
   window.scrollTo(0,0);
 }
@@ -1112,16 +1129,21 @@ document.getElementById("productForm").addEventListener("submit", function(e) {
     if (!selectedCategory || !fields[selectedCategory]) throw new Error("Kategori seçmelisin.");
     const quantity = Number(valueFrom(this,"quantity"));
     if (!Number.isSafeInteger(quantity) || quantity < 1) throw new Error("Geçerli bir adet gir.");
-    const photo = this.elements.namedItem("photo").files[0] || null;
+    const photo = this.elements.namedItem("photo").files[0] || retainedPhoto || null;
     validatePhoto(photo);
     const item = {category:selectedCategory, quantity, photo};
     for (const key of ["product_name","brand","model","size","color","specs","package_preference","description"]) {
       item[key] = valueFrom(this,key);
     }
     if (!item.product_name) throw new Error("Ürün adını yaz.");
-    cart.push(item);
+    const target=cart.indexOf(editItem);
+    if(target>=0) cart.splice(target,1,item);
+    else cart.push(item);
+    retainedPhoto=null;editItem=null;
+    if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
     updateCartCount();
     this.reset();
+    updatePhotoPreview();
     showCart();
   } catch (err) { showMessage(err.message,"error"); }
 });
@@ -1133,8 +1155,11 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
   const message = document.getElementById("checkoutMessage");
   message.className = "message";
   if (!cart.length) return showCart();
+  if(button.disabled)return;
   button.disabled = true;
   button.textContent = "Talep gönderiliyor...";
+  document.body.classList.add('pv-sending');
+  document.querySelectorAll('header,footer,#checkoutSection .back-button,.pv-review,#checkoutForm .field-grid').forEach(el=>el.inert=true);
   try {
     const uploaded = [];
     for (const item of cart) {
@@ -1168,6 +1193,8 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
     const completedItemTypes = cart.length;
     const completedQuantity = cart.reduce((sum,item)=>sum+item.quantity,0);
     cart.length = 0;
+    document.getElementById('pvCheckoutItems').replaceChildren();
+    document.getElementById('cartItems').replaceChildren();
     updateCartCount();
     this.reset();
     hideAll();
@@ -1182,19 +1209,21 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
     message.className = "message error";
   } finally {
     button.disabled = false;
-    button.textContent = "Tüm Taleplerimi Gönder →";
+    button.textContent = "Talebimi Gönder →";
+    document.body.classList.remove('pv-sending');
+    document.querySelectorAll('header,footer,#checkoutSection .back-button,.pv-review,#checkoutForm .field-grid').forEach(el=>el.inert=false);
   }
 });
 
 // TALEP NUMARASIYLA DETAYLI SIPARIS SORGULAMA
 const TRACK_STEPS = [
   {name:"Alındı", icon:"✓"},
-  {name:"İnceleniyor", icon:"⌕"},
+  {name:"İnceleniyor", icon:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></svg>'},
   {name:"Fiyat Teklifi", icon:"₺"},
   {name:"Teklif Onayı", icon:"✓"},
-  {name:"Ödeme", icon:"💳"},
-  {name:"Ürün Hazırlanıyor",icon:"📦"},
-  {name:"Gönderiye Çıktı",icon:"🚚"},
+  {name:"Ödeme", icon:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h3"/></svg>'},
+  {name:"Ürün Hazırlanıyor",icon:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>'},
+  {name:"Gönderiye Çıktı",icon:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2 17h2M2 17V5h12v12H8m6-10h5l3 5v5h-2m-4 0h-2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></svg>'},
   {name:"Teslim Edildi",icon:"✓"}
 ];
 const TRACK_STATUS = {
@@ -1435,7 +1464,7 @@ const photoPreview=document.getElementById("photoPreview");
 let previewUrl=null;
 function updatePhotoPreview(){
   if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
-  const file=photoInput.files?.[0];
+  const file=photoInput.files?.[0]||retainedPhoto;
   photoPreview.replaceChildren();
   if(!file) return;
   const label=document.createElement("span");
@@ -1446,6 +1475,10 @@ function updatePhotoPreview(){
     photoPreview.appendChild(img);
   }
   photoPreview.appendChild(label);
+  const clear=document.createElement('button');
+  clear.type='button';clear.className='pv-remove-photo';clear.textContent='Kaldır';
+  clear.onclick=()=>{photoInput.value='';retainedPhoto=null;updatePhotoPreview()};
+  photoPreview.appendChild(clear);
 }
 photoInput.addEventListener("change",updatePhotoPreview);
 ["dragenter","dragover"].forEach(name=>photoDrop.addEventListener(name,e=>{e.preventDefault();photoDrop.classList.add("is-dragging");}));
@@ -1486,7 +1519,7 @@ function shipAccountRender(){
  const logged=!!shipAccountUser;
  document.getElementById('shipAuthGuest').style.display=logged?'none':'block';
  document.getElementById('shipAuthMember').style.display=logged?'block':'none';
- document.getElementById('accountNavButton').textContent=shipT(logged?'account':'login');
+ document.getElementById('accountLabel').textContent=shipT(logged?'account':'login');
  document.getElementById('shipAuthTitle').textContent=shipT(logged?'account':shipAccountMode);
  document.getElementById('shipAuthIntro').textContent=shipT(logged?'history':shipAccountMode==='register'?'registerIntro':'intro');
  document.getElementById('shipLoginTab').textContent=shipT('login');
@@ -1568,7 +1601,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
 
 <script>
 /* UI-only translations: no customer-entered or server-provided text is translated. */
-const shipTranslations = {"Denizcilerin alışveriş noktası":"Shopping for seafarers","Ana Sayfa":"Home","Sipariş Oluştur":"Create Request","Sipariş Sorgula":"Track Order","Sepetim":"My Cart","☰ Menü":"☰ Menu","DENİZCİLERE ÖZEL ÜRÜN TEDARİĞİ":"PRODUCT SOURCING FOR SEAFARERS","İhtiyacın olan ürün,":"The products you need,","gemine ulaşsın.":"delivered to your vessel.","Elektronikten kişisel ihtiyaçlara, aradığın ürünleri tek bir talepte topla. PORTIVA ekibi ürünlerini araştırsın, fiyat teklifini hazırlasın.":"From electronics to personal essentials, combine everything you need in one request. The PORTIVA team will source your products and prepare a quotation.","SİPARİŞ TAKİBİ":"ORDER TRACKING","Talebinin hangi aşamada olduğunu öğren.":"See the current status of your request.","Talep numaran ve telefonunla güncel durumu görüntüle.":"Check your order status using your request number and phone.","Talep oluşturmak istediğiniz ürün kategorisini seçin.":"Choose a product category for your request.","Ürün Talep Formu":"Product Request Form","Talep özeti":"Request summary","Tüm Taleplerimi Gönder →":"Submit All Requests →","Talep, tüm ürünlerle birlikte tek kayıt olarak gönderilir.":"All products will be submitted as one request.","Ürünlerin PORTIVA sistemine kaydedildi. Talep numaranı saklayarak siparişinin durumunu takip edebilirsin.":"Your products have been registered with PORTIVA. Save your request number to track the order.","Siparişimi Sorgula →":"Track My Order →","Ana Sayfaya Dön":"Back to Home","Talep numaranı girerek ürün talebinin güncel durumunu görüntüleyebilirsin.":"Enter your request number to see its current status.","Talep numarası":"Request number","Siparişte kullandığın telefon numarası":"Phone number used for this order","Hızlı bağlantılar":"Quick links","Ürün Talebi Oluştur":"Create Product Request","Talep Oluştur":"Create Request","Bilgilendirme":"Information","Fiyat ve teslimat koşulları, ürün ve liman bilgileri incelendikten sonra netleştirilir.":"Pricing and delivery terms are confirmed after reviewing the product and port details.","İletişim ve yasal bilgilendirme sayfaları yayımlanmadan önce doğrulanmış bilgilerle eklenecektir.":"Verified contact and legal information will be added before publication.","Denizciler için ürün talep platformu":"Product request platform for seafarers","Elektronik":"Electronics","Telefon, tablet ve aksesuar":"Phones, tablets and accessories","Giyim":"Clothing","Kişisel Bakım":"Personal Care","Diğer":"Other","Marka":"Brand","Ürün adı *":"Product name *","Model / Teknik özellikler":"Model / Specifications","Ürün özellikleri":"Product specifications","Ad Soyad":"Full name","Telefon":"Phone","Gemi Adı":"Vessel name","IMO Numarası":"IMO number","Teslimat Limanı":"Delivery port","Tahmini Varış Tarihi":"Estimated arrival date","Açıklama":"Description","Sepete Ekle":"Add to Cart","Sepete Git":"Go to Cart","Devam Et":"Continue","Geri":"Back","Sil":"Remove","Adet":"Quantity","Kategori":"Category","Renk":"Color","Beden":"Size","Fotoğraf":"Photo","Teklif Kabul Edildi":"Quote Accepted","Teklif Reddedildi":"Quote Rejected","İnceleniyor":"Under Review","Ürün Hazırlanıyor":"Preparing Products","Gönderiye Çıktı":"Dispatched","Teslim Edildi":"Delivered","Talep Alındı":"Request Received","Fiyat Teklifi":"Quotation","Teklif Onayı":"Quote Approval","Örn: iPhone 17 Pro":"e.g. iPhone 17 Pro","Örn: Apple":"e.g. Apple","Örn: 256 GB, siyah":"e.g. 256 GB, black","Örn: Spor ayakkabı":"e.g. Sneakers","Ürünü tarif et...":"Describe the product...","Talep gönderiliyor...":"Submitting request...","Sorgulanıyor...":"Checking...","Kararın kaydediliyor...":"Saving your decision...","Talep numarası veya telefon eşleşmedi. Bilgilerini kontrol et.":"Request number or phone number did not match. Please check your details.","Bir hata oluştu.":"An error occurred.","Talep numarası kopyalandı.":"Request number copied.","Talebimi Sorgula":"Track My Request","Tek talepte birden fazla ürün":"Multiple products in one request","Talep numarasıyla takip":"Track with request number","NASIL ÇALIŞIR?":"HOW IT WORKS","Üç adımda ürün talebi":"Request products in three steps","İhtiyacını bildir, gerisini birlikte planlayalım.":"Tell us what you need; we will plan the rest together.","Talebini oluştur":"Create your request","İstediğin ürünleri kategorilerden seçerek sepetine ekle.":"Choose the products you need from categories and add them to your cart.","Ürünleri araştıralım":"We source your products","Ekibimiz ürün seçeneklerini incelesin ve fiyat teklifini hazırlasın.":"Our team reviews product options and prepares your quotation.","Teslimatı planlayalım":"We plan delivery","Gemi ve liman bilgilerine göre uygun teslimat seçeneklerini değerlendirelim.":"We evaluate delivery options based on your vessel and port details.","Fotoğraf: Bent Van Aeken / Unsplash":"Photo: Bent Van Aeken / Unsplash","Denizcilerin ürün ihtiyaçlarını tek talepte birleştiren, gemi ve liman bilgilerine göre tedarik sürecini planlamaya yardımcı platform.":"A platform that brings seafarers’ product needs into one request and helps plan sourcing based on vessel and port information.","Ürün Kategorileri":"Product Categories","Kıyafet ve ayakkabı":"Clothing and footwear","Kişisel İhtiyaçlar":"Personal Essentials","Bakım ve kişisel ürünler":"Care and personal products","Yiyecek ve İçecek":"Food and Drinks","Gıda ve içecek":"Food and beverages","Diğer ürün talepleri":"Other product requests","← Ana sayfaya dön":"← Back to home","İstediğin ürünü bize detaylıca anlat.":"Tell us exactly what product you need.","Ürün bilgileri":"Product details","Aradığın ürünü tanımla. * işaretli alanlar zorunludur.":"Describe the product you need. Fields marked * are required.","Doğru ürünü bulmamıza yardımcı olacak bilgiler ekleyebilirsin.":"Add details to help us find the right product.","Ürün hakkında ek açıklama":"Additional product details","Ürün fotoğrafı (isteğe bağlı)":"Product photo (optional)","Fotoğraf seç veya buraya sürükle":"Choose a photo or drag it here","Ürünü Onayla":"Confirm Product","Talebin PORTIVA sistemine güvenli şekilde gönderilecektir.":"Your request will be securely submitted to PORTIVA.","Ekibimiz seninle iletişime geçecektir.":"Our team will contact you.","← Kategorilere dön":"← Back to categories","Onayladığın ürünler tek talep numarasıyla gönderilecek.":"Your confirmed products will be submitted under one request number.","+ Başka Ürün Ekle":"+ Add Another Product","Ürün çeşidi":"Product types","Tüm ürünlerin tek talep numarasıyla iletilir. Fiyat teklifi inceleme sonrasında hazırlanır.":"All products are sent under one request number. A quotation is prepared after review.","Teslimat Bilgilerine Geç":"Continue to Delivery Details","Müşteri ve gemi bilgilerini yalnızca bir kez gir.":"Enter customer and vessel details only once.","İletişim bilgileri":"Contact information","Talebinle ilgili sana ulaşabilmemiz için.":"So we can contact you about your request.","Telefon numarası":"Phone number","Teslimat seçeneklerini değerlendirmek için gemi ve liman bilgilerini gir.":"Enter vessel and port details so we can evaluate delivery options.","Gemi adı *":"Vessel name *","IMO numarası (isteğe bağlı)":"IMO number (optional)","Teslimat limanı *":"Delivery port *","Tahmini varış tarihi - ETA (isteğe bağlı)":"Estimated arrival date - ETA (optional)","Teslimat notu (isteğe bağlı)":"Delivery note (optional)","← Sepete dön":"← Back to cart","Talebin başarıyla gönderildi!":"Your request has been submitted!","PORTIVA - Denizcilerin Alışveriş Noktası":"PORTIVA - Shopping for Seafarers","Sipariş oluşturma aşamaları":"Request creation steps","Siparişimi Sorgula":"Track My Order","Ürün seçimi":"Product Selection","Sepet":"Cart","Teslimat":"Delivery","Tamamlandı":"Completed","Alındı":"Received","Fiyat Teklifi Onaylı":"Quote Approved","Fiyat Teklifi Hazır":"Quote Ready","Talebin Alındı":"Request Received","Hazırlanıyor":"Preparing","Teslimat Planlandı":"Delivery Scheduled","Fiyatlandırıldı":"Quoted","Yeni":"New","TALEP NUMARASI":"REQUEST NUMBER","Sipariş süreci":"Order Progress","Talep edilen ürünler":"Requested Products","Toplam satış teklifi":"Total quotation","Gemi ve teslimat bilgileri":"Vessel and Delivery Details","Gemi adı":"Vessel name","Teslimat limanı":"Delivery port","Talep tarihi":"Request date","Tahmini varış (ETA)":"Estimated arrival (ETA)","Belirtilmedi":"Not specified","Ürün":"Product","Özellikler":"Specifications","Paket tercihi":"Packaging preference","Teklif edilen ürün":"Offered product","Teklif edilen birim fiyat:":"Quoted unit price:","Ürünü bağlantıda incele ↗":"View product link ↗","Teklif edilen ürün görseli":"Offered product image","Teklifi kabul ettin.":"You accepted the quotation.","Sipariş hazırlığı için PORTIVA ekibi seninle iletişime geçecek.":"PORTIVA will contact you about order preparation.","Teklifi reddettin.":"You rejected the quotation.","Bu fiyat teklifini onaylıyor musun?":"Do you approve this quotation?","Karar vermeden önce ürünlerin satış fiyatlarını ve toplam tutarı kontrol et.":"Check the quoted prices and total before deciding.","Teklifi Kabul Et":"Accept Quote","Teklifi Reddet":"Reject Quote","24 saat":"24 hours","Talebin incelenmeyi bekliyor. PORTIVA ekibi ürünlerini araştırıp fiyat teklifini hazırlayacak.":"Your request is awaiting review. PORTIVA will source your products and prepare a quote.","PORTIVA ekibi talep ettiğin ürünleri araştırıyor.":"The PORTIVA team is researching your requested products.","Ürünlerin için fiyat teklifi hazırlandı. Ayrıntılar için PORTIVA ekibiyle iletişime geçebilirsin.":"Your quotation is ready. Contact the PORTIVA team for details.","Teklifini kabul ettin. PORTIVA sipariş hazırlığı için iletişime geçecek.":"You accepted the quote. PORTIVA will contact you about preparing your order.","Yeni teklif hazırlanması bekleniyor. 24 saat içinde yeni teklif gelmezse talebin otomatik silinecek.":"Awaiting a revised quote. If none arrives within 24 hours, the request will be deleted automatically.","Ürünlerin tedarik edilip hazırlanıyor.":"Your products are being sourced and prepared.","Siparişin teslimat için yola çıktı.":"Your order has been dispatched.","Siparişin hazırlanıyor.":"Your order is being prepared.","Teslimat planlaması yapılıyor.":"Delivery is being scheduled.","Siparişin teslim edildi.":"Your order has been delivered.","Talebin tamamlandı. Teslimat ayrıntıları için PORTIVA ekibiyle iletişime geçebilirsin.":"Your request is complete. Contact PORTIVA for delivery details.","Talebinin güncel durumu görüntüleniyor.":"Your request status is shown below.","Teknik Malzemeler":"Technical Supplies","Alet ve ekipman":"Tools and equipment","Ürün fotoğrafı":"Product photo","Kıyafet":"Clothing","Ayakkabı":"Shoes","İşlem başarısız:":"Action failed:","Sorgulama yapılamadı:":"Unable to track request:","adet":"pcs","ürün çeşidi":"product types","Yeni teklif için son süre:":"Deadline for revised quote:","Yeni teklif gelmezse talep otomatik silinir.":"The request will be deleted automatically if no revised quote arrives.","Teknik Malzemeler - Ürün Talep Formu":"Technical Supplies - Product Request Form","Malzeme adı *":"Material name *","Marka / Model":"Brand / Model","Ölçü / Teknik özellikler":"Dimensions / Technical specifications","Ek detaylar":"Additional details","İstenen adet *":"Required quantity *","JPG, PNG veya WEBP · En fazla 5 MB":"JPG, PNG or WEBP · Maximum 5 MB","Sepetin henüz boş":"Your cart is empty","Ürün kategorilerinden bir ürün ekleyerek başlayabilirsin.":"Start by adding a product from the categories.","Toplam adet":"Total quantity","Toplam adet:":"Total quantity:","Teklif kabul ettin.":"You accepted the quote.","✓ Teklifi kabul ettin.":"✓ You accepted the quote.","ⓘ Fiyat Teklifi Onaylı":"ⓘ Quote Approved","Paket":"Package","Fotoğraf eklendi":"Photo added","Tek talep numarası":"One request number","Fiyat teklifi, ürünler incelendikten sonra hazırlanır.":"A quotation will be prepared after the products are reviewed.","Sorgulama için talep numaran ve telefon numaran gerekir.":"You will need your request number and phone number to track the order.","Talep numarası alınamadı. Yöneticiyle iletişime geç.":"Could not retrieve request number. Please contact support.","Kategori seçmelisin.":"Please select a category.","Geçerli bir adet gir.":"Enter a valid quantity.","Ürün adını yaz.":"Enter the product name.","Fotoğraf JPG, PNG veya WEBP olmalı.":"Photo must be JPG, PNG or WEBP.","Fotoğraf en fazla 5 MB olabilir.":"Photo must be 5 MB or less.","Talep kaydedilemedi:":"Could not save request:","Fotoğraf yüklenemedi:":"Could not upload photo:","Teklifi reddedersen 24 saatlik yeni teklif süresi başlayacak. Emin misin?":"Rejecting the quote starts a 24-hour window for a revised quote. Are you sure?","Bu fiyat teklifini kabul etmek istiyor musun?":"Do you want to accept this quotation?","Kopyalanamadı. Numarayı seçerek kopyalayabilirsin.":"Could not copy. Select the number to copy it.","Kopyala":"Copy","⧉ Kopyala":"⧉ Copy","Seçilen ürün fotoğrafı":"Selected product photo","Ürün adını yaz":"Enter product name","Varsa marka veya model":"Brand or model, if any","Örn: Dijital kumpas":"e.g. Digital caliper","Örn: 0-150 mm":"e.g. 0–150 mm","Örn: 2":"e.g. 2","Ürünle ilgili belirtmek istediğin diğer detaylar...":"Any other details about the product...","Tercih ettiğin marka":"Preferred brand","Örn: L beden / 42 numara":"e.g. Size L / EU 42","Örn: Siyah":"e.g. Black","Örn: Tıraş makinesi":"e.g. Electric shaver","İstediğin özellikler":"Desired specifications","Örn: Kahve":"e.g. Coffee","Örn: 1 kg paket":"e.g. 1 kg pack","Siparişin güncel durumunu görüntüle.":"View your current order status.","Talep gönderildi":"Request submitted","İstenen adet":"Required quantity","Beden / Numara":"Size / Shoe size","Marka tercihi":"Preferred brand","Ürün türü / Özellikleri":"Product type / Specifications","Paket / Miktar tercihi":"Package / Quantity preference","Aradığın ürünün adı *":"Product name *","Ürünü Onayla →":"Confirm Product →","Ürün çeşidi:":"Product types:"};
+const shipTranslations = {"Denizcilerin alışveriş noktası":"Shopping for seafarers","Ana Sayfa":"Home","Sipariş Oluştur":"Create Request","Sipariş Sorgula":"Track Order","Sepetim":"My Cart","☰ Menü":"☰ Menu","DENİZCİLERE ÖZEL ÜRÜN TEDARİĞİ":"PRODUCT SOURCING FOR SEAFARERS","İhtiyacın olan ürün,":"The products you need,","gemine ulaşsın.":"delivered to your vessel.","Elektronikten kişisel ihtiyaçlara, aradığın ürünleri tek bir talepte topla. PORTIVA ekibi ürünlerini araştırsın, fiyat teklifini hazırlasın.":"From electronics to personal essentials, combine everything you need in one request. The PORTIVA team will source your products and prepare a quotation.","SİPARİŞ TAKİBİ":"ORDER TRACKING","Talebinin hangi aşamada olduğunu öğren.":"See the current status of your request.","Talep numaran ve telefonunla güncel durumu görüntüle.":"Check your order status using your request number and phone.","Talep oluşturmak istediğiniz ürün kategorisini seçin.":"Choose a product category for your request.","Ürün Talep Formu":"Product Request Form","Talep özeti":"Request summary","Tüm Taleplerimi Gönder →":"Submit All Requests →","Talep, tüm ürünlerle birlikte tek kayıt olarak gönderilir.":"All products will be submitted as one request.","Ürünlerin PORTIVA sistemine kaydedildi. Talep numaranı saklayarak siparişinin durumunu takip edebilirsin.":"Your products have been registered with PORTIVA. Save your request number to track the order.","Siparişimi Sorgula →":"Track My Order →","Ana Sayfaya Dön":"Back to Home","Talep numaranı ve siparişte kullandığın telefonu gir.":"Enter your request number to see its current status.","Talep numarası":"Request number","Siparişte kullandığın telefon numarası":"Phone number used for this order","Hızlı bağlantılar":"Quick links","Ürün Talebi Oluştur":"Create Product Request","Talep Oluştur":"Create Request","Bilgilendirme":"Information","Fiyat ve teslimat koşulları, ürün ve liman bilgileri incelendikten sonra netleştirilir.":"Pricing and delivery terms are confirmed after reviewing the product and port details.","İletişim ve yasal bilgilendirme sayfaları yayımlanmadan önce doğrulanmış bilgilerle eklenecektir.":"Verified contact and legal information will be added before publication.","Denizciler için ürün talep platformu":"Product request platform for seafarers","Elektronik":"Electronics","Telefon, tablet ve aksesuar":"Phones, tablets and accessories","Giyim":"Clothing","Kişisel Bakım":"Personal Care","Diğer":"Other","Marka":"Brand","Ürün adı *":"Product name *","Model / Teknik özellikler":"Model / Specifications","Ürün özellikleri":"Product specifications","Ad Soyad":"Full name","Telefon":"Phone","Gemi Adı":"Vessel name","IMO Numarası":"IMO number","Teslimat Limanı":"Delivery port","Tahmini Varış Tarihi":"Estimated arrival date","Açıklama":"Description","Sepete Ekle":"Add to Cart","Sepete Git":"Go to Cart","Devam Et":"Continue","Geri":"Back","Sil":"Remove","Adet":"Quantity","Kategori":"Category","Renk":"Color","Beden":"Size","Fotoğraf":"Photo","Teklif Kabul Edildi":"Quote Accepted","Teklif Reddedildi":"Quote Rejected","İnceleniyor":"Under Review","Ürün Hazırlanıyor":"Preparing Products","Gönderiye Çıktı":"Dispatched","Teslim Edildi":"Delivered","Talep Alındı":"Request Received","Fiyat Teklifi":"Quotation","Teklif Onayı":"Quote Approval","Örn: iPhone 17 Pro":"e.g. iPhone 17 Pro","Örn: Apple":"e.g. Apple","Örn: 256 GB, siyah":"e.g. 256 GB, black","Örn: Spor ayakkabı":"e.g. Sneakers","Ürünü tarif et...":"Describe the product...","Talep gönderiliyor...":"Submitting request...","Sorgulanıyor...":"Checking...","Kararın kaydediliyor...":"Saving your decision...","Talep numarası veya telefon eşleşmedi. Bilgilerini kontrol et.":"Request number or phone number did not match. Please check your details.","Bir hata oluştu.":"An error occurred.","Talep numarası kopyalandı.":"Request number copied.","Talebimi Sorgula":"Track My Request","Tek talepte birden fazla ürün":"Multiple products in one request","Talep numarasıyla takip":"Track with request number","NASIL ÇALIŞIR?":"HOW IT WORKS","Üç adımda ürün talebi":"Request products in three steps","İhtiyacını bildir, gerisini birlikte planlayalım.":"Tell us what you need; we will plan the rest together.","Talebini oluştur":"Create your request","İstediğin ürünleri kategorilerden seçerek sepetine ekle.":"Choose the products you need from categories and add them to your cart.","Ürünleri araştıralım":"We source your products","Ekibimiz ürün seçeneklerini incelesin ve fiyat teklifini hazırlasın.":"Our team reviews product options and prepares your quotation.","Teslimatı planlayalım":"We plan delivery","Gemi ve liman bilgilerine göre uygun teslimat seçeneklerini değerlendirelim.":"We evaluate delivery options based on your vessel and port details.","Fotoğraf: Bent Van Aeken / Unsplash":"Photo: Bent Van Aeken / Unsplash","Denizcilerin ürün ihtiyaçlarını tek talepte birleştiren, gemi ve liman bilgilerine göre tedarik sürecini planlamaya yardımcı platform.":"A platform that brings seafarers’ product needs into one request and helps plan sourcing based on vessel and port information.","Ürün Kategorileri":"Product Categories","Kıyafet ve ayakkabı":"Clothing and footwear","Kişisel İhtiyaçlar":"Personal Essentials","Bakım ve kişisel ürünler":"Care and personal products","Yiyecek ve İçecek":"Food and Drinks","Gıda ve içecek":"Food and beverages","Diğer ürün talepleri":"Other product requests","← Ana sayfaya dön":"← Back to home","İstediğin ürünü bize detaylıca anlat.":"Tell us exactly what product you need.","Ürün bilgileri":"Product details","Aradığın ürünü tanımla. * işaretli alanlar zorunludur.":"Describe the product you need. Fields marked * are required.","Doğru ürünü bulmamıza yardımcı olacak bilgiler ekleyebilirsin.":"Add details to help us find the right product.","Ürün hakkında ek açıklama":"Additional product details","Ürün fotoğrafı (isteğe bağlı)":"Product photo (optional)","Fotoğraf seç veya buraya sürükle":"Choose a photo or drag it here","Ürünü Onayla":"Confirm Product","Talebin PORTIVA sistemine güvenli şekilde gönderilecektir.":"Your request will be securely submitted to PORTIVA.","Ekibimiz seninle iletişime geçecektir.":"Our team will contact you.","← Kategorilere dön":"← Back to categories","Onayladığın ürünler tek talep numarasıyla gönderilecek.":"Your confirmed products will be submitted under one request number.","+ Başka Ürün Ekle":"+ Add Another Product","Ürün çeşidi":"Product types","Tüm ürünlerin tek talep numarasıyla iletilir. Fiyat teklifi inceleme sonrasında hazırlanır.":"All products are sent under one request number. A quotation is prepared after review.","Teslimat Bilgilerine Geç":"Continue to Delivery Details","Müşteri ve gemi bilgilerini yalnızca bir kez gir.":"Enter customer and vessel details only once.","İletişim bilgileri":"Contact information","Talebinle ilgili sana ulaşabilmemiz için.":"So we can contact you about your request.","Telefon numarası":"Phone number","Teslimat seçeneklerini değerlendirmek için gemi ve liman bilgilerini gir.":"Enter vessel and port details so we can evaluate delivery options.","Gemi adı *":"Vessel name *","IMO numarası (isteğe bağlı)":"IMO number (optional)","Teslimat limanı *":"Delivery port *","Tahmini varış tarihi - ETA (isteğe bağlı)":"Estimated arrival date - ETA (optional)","Teslimat notu (isteğe bağlı)":"Delivery note (optional)","← Sepete dön":"← Back to cart","Talebin başarıyla gönderildi!":"Your request has been submitted!","PORTIVA - Denizcilerin Alışveriş Noktası":"PORTIVA - Shopping for Seafarers","Sipariş oluşturma aşamaları":"Request creation steps","Siparişimi Sorgula":"Track My Order","Ürün seçimi":"Product Selection","Sepet":"Cart","Teslimat":"Delivery","Tamamlandı":"Completed","Alındı":"Received","Fiyat Teklifi Onaylı":"Quote Approved","Fiyat Teklifi Hazır":"Quote Ready","Talebin Alındı":"Request Received","Hazırlanıyor":"Preparing","Teslimat Planlandı":"Delivery Scheduled","Fiyatlandırıldı":"Quoted","Yeni":"New","TALEP NUMARASI":"REQUEST NUMBER","Sipariş süreci":"Order Progress","Talep edilen ürünler":"Requested Products","Toplam satış teklifi":"Total quotation","Gemi ve teslimat bilgileri":"Vessel and Delivery Details","Gemi adı":"Vessel name","Teslimat limanı":"Delivery port","Talep tarihi":"Request date","Tahmini varış (ETA)":"Estimated arrival (ETA)","Belirtilmedi":"Not specified","Ürün":"Product","Özellikler":"Specifications","Paket tercihi":"Packaging preference","Teklif edilen ürün":"Offered product","Teklif edilen birim fiyat:":"Quoted unit price:","Ürünü bağlantıda incele ↗":"View product link ↗","Teklif edilen ürün görseli":"Offered product image","Teklifi kabul ettin.":"You accepted the quotation.","Sipariş hazırlığı için PORTIVA ekibi seninle iletişime geçecek.":"PORTIVA will contact you about order preparation.","Teklifi reddettin.":"You rejected the quotation.","Bu fiyat teklifini onaylıyor musun?":"Do you approve this quotation?","Karar vermeden önce ürünlerin satış fiyatlarını ve toplam tutarı kontrol et.":"Check the quoted prices and total before deciding.","Teklifi Kabul Et":"Accept Quote","Teklifi Reddet":"Reject Quote","24 saat":"24 hours","Talebin incelenmeyi bekliyor. PORTIVA ekibi ürünlerini araştırıp fiyat teklifini hazırlayacak.":"Your request is awaiting review. PORTIVA will source your products and prepare a quote.","PORTIVA ekibi talep ettiğin ürünleri araştırıyor.":"The PORTIVA team is researching your requested products.","Ürünlerin için fiyat teklifi hazırlandı. Ayrıntılar için PORTIVA ekibiyle iletişime geçebilirsin.":"Your quotation is ready. Contact the PORTIVA team for details.","Teklifini kabul ettin. PORTIVA sipariş hazırlığı için iletişime geçecek.":"You accepted the quote. PORTIVA will contact you about preparing your order.","Yeni teklif hazırlanması bekleniyor. 24 saat içinde yeni teklif gelmezse talebin otomatik silinecek.":"Awaiting a revised quote. If none arrives within 24 hours, the request will be deleted automatically.","Ürünlerin tedarik edilip hazırlanıyor.":"Your products are being sourced and prepared.","Siparişin teslimat için yola çıktı.":"Your order has been dispatched.","Siparişin hazırlanıyor.":"Your order is being prepared.","Teslimat planlaması yapılıyor.":"Delivery is being scheduled.","Siparişin teslim edildi.":"Your order has been delivered.","Talebin tamamlandı. Teslimat ayrıntıları için PORTIVA ekibiyle iletişime geçebilirsin.":"Your request is complete. Contact PORTIVA for delivery details.","Talebinin güncel durumu görüntüleniyor.":"Your request status is shown below.","Teknik Malzemeler":"Technical Supplies","Alet ve ekipman":"Tools and equipment","Ürün fotoğrafı":"Product photo","Kıyafet":"Clothing","Ayakkabı":"Shoes","İşlem başarısız:":"Action failed:","Sorgulama yapılamadı:":"Unable to track request:","adet":"pcs","ürün çeşidi":"product types","Yeni teklif için son süre:":"Deadline for revised quote:","Yeni teklif gelmezse talep otomatik silinir.":"The request will be deleted automatically if no revised quote arrives.","Teknik Malzemeler - Ürün Talep Formu":"Technical Supplies - Product Request Form","Malzeme adı *":"Material name *","Marka / Model":"Brand / Model","Ölçü / Teknik özellikler":"Dimensions / Technical specifications","Ek detaylar":"Additional details","İstenen adet *":"Required quantity *","JPG, PNG veya WEBP · En fazla 5 MB":"JPG, PNG or WEBP · Maximum 5 MB","Sepetin henüz boş":"Your cart is empty","Ürün kategorilerinden bir ürün ekleyerek başlayabilirsin.":"Start by adding a product from the categories.","Toplam adet":"Total quantity","Toplam adet:":"Total quantity:","Teklif kabul ettin.":"You accepted the quote.","✓ Teklifi kabul ettin.":"✓ You accepted the quote.","ⓘ Fiyat Teklifi Onaylı":"ⓘ Quote Approved","Paket":"Package","Fotoğraf eklendi":"Photo added","Tek talep numarası":"One request number","Fiyat teklifi, ürünler incelendikten sonra hazırlanır.":"A quotation will be prepared after the products are reviewed.","Sorgulama için talep numaran ve telefon numaran gerekir.":"You will need your request number and phone number to track the order.","Talep numarası alınamadı. Yöneticiyle iletişime geç.":"Could not retrieve request number. Please contact support.","Kategori seçmelisin.":"Please select a category.","Geçerli bir adet gir.":"Enter a valid quantity.","Ürün adını yaz.":"Enter the product name.","Fotoğraf JPG, PNG veya WEBP olmalı.":"Photo must be JPG, PNG or WEBP.","Fotoğraf en fazla 5 MB olabilir.":"Photo must be 5 MB or less.","Talep kaydedilemedi:":"Could not save request:","Fotoğraf yüklenemedi:":"Could not upload photo:","Teklifi reddedersen 24 saatlik yeni teklif süresi başlayacak. Emin misin?":"Rejecting the quote starts a 24-hour window for a revised quote. Are you sure?","Bu fiyat teklifini kabul etmek istiyor musun?":"Do you want to accept this quotation?","Kopyalanamadı. Numarayı seçerek kopyalayabilirsin.":"Could not copy. Select the number to copy it.","Kopyala":"Copy","⧉ Kopyala":"⧉ Copy","Seçilen ürün fotoğrafı":"Selected product photo","Ürün adını yaz":"Enter product name","Varsa marka veya model":"Brand or model, if any","Örn: Dijital kumpas":"e.g. Digital caliper","Örn: 0-150 mm":"e.g. 0–150 mm","Örn: 2":"e.g. 2","Ürün bağlantısını veya eklemek istediğin detayları yaz.":"Any other details about the product...","Tercih ettiğin marka":"Preferred brand","Örn: L beden / 42 numara":"e.g. Size L / EU 42","Örn: Siyah":"e.g. Black","Örn: Tıraş makinesi":"e.g. Electric shaver","İstediğin özellikler":"Desired specifications","Örn: Kahve":"e.g. Coffee","Örn: 1 kg paket":"e.g. 1 kg pack","Siparişin güncel durumunu görüntüle.":"View your current order status.","Talep gönderildi":"Request submitted","İstenen adet":"Required quantity","Beden / Numara":"Size / Shoe size","Marka tercihi":"Preferred brand","Ürün türü / Özellikleri":"Product type / Specifications","Paket / Miktar tercihi":"Package / Quantity preference","Aradığın ürünün adı *":"Product name *","Sepete Ekle →":"Confirm Product →","Ürün çeşidi:":"Product types:"};
 Object.assign(shipTranslations, {"Talebin PORTIVA sistemine güvenli şekilde gönderilecektir. Ekibimiz seninle iletişime geçecektir.": "Your request will be securely submitted to PORTIVA. Our team will contact you.", "PORTIVA · SİPARİŞ TAKİBİ": "PORTIVA · ORDER TRACKING", "Siparişinin tüm güncel bilgileri tek ekranda.": "All your order details in one place.", "SİPARİŞ DURUMU": "ORDER STATUS", "Sipariş yolculuğun": "Your order journey", "aşama": "steps", "Şu anki aşama": "Current stage", "SİPARİŞ İÇERİĞİ": "ORDER CONTENTS", "Talep edilen ürünler": "Requested products", "ÖDEME & LOJİSTİK": "PAYMENT & LOGISTICS", "Ödeme ve teslimat": "Payment and delivery", "Teslimat ve Kurye Bilgileri": "Delivery and Courier Details", "📦 Teslimat ve Kurye Bilgileri": "📦 Delivery and Courier Details", "Yöntem": "Method", "Durum": "Status", "Firma": "Company", "Takip numarası": "Tracking number", "Kurye": "Courier", "Tahmini teslimat": "Estimated delivery", "Not": "Note", "Kargo takip sayfası": "Track shipment", "Kurye / kargo atandı": "Courier / carrier assigned", "Yolda": "In transit", "Limana ulaştı": "Arrived at port", "Teslim edildi": "Delivered", "Teslimat sorunu": "Delivery issue", "Kargo": "Cargo", "Limanda elden teslim": "Hand delivery at port", "Ödeme": "Payment", "Gemi ve teslimat bilgileri": "Vessel and delivery details", "Paket tercihi": "Package preference"});
 Object.assign(shipTranslations, {"PORTIVA NASIL ÇALIŞIR?": "HOW PORTIVA WORKS", "İhtiyacın olan her şey, limanda yanında.": "Everything you need, delivered to your port.", "Ürününü seç, teklifini incele, limanda teslim al.": "Choose your product, review your quote, collect at port.", "Talep Et": "Request", "Ürününü seç, detaylarını yaz veya ürün bağlantısını gönder.": "Choose a product, describe it, or share a product link.", "Teklif Al": "Get a Quote", "Ekibimiz ürünü araştırsın, fiyat teklifini hazırlasın.": "Our team sources your product and prepares a quote.", "Teslim Al": "Receive", "Onaylanan siparişini planlanan liman teslimatında al.": "Collect your confirmed order at the arranged port delivery.", "Liman teslimatı": "Port delivery", "Türkçe / İngilizce destek": "Turkish / English support", "Sipariş takibi": "Order tracking", "PORTIVA avantajları": "PORTIVA benefits"});
 const portivaTitleTR = document.title;
@@ -1616,13 +1649,16 @@ Object.assign(shipTranslations,{
   'Teklif edilen ürün:':'Offered product:',
   'Gönderiye Çıktı':'Dispatched','Teslim Edildi':'Delivered'
 });
+Object.assign(shipTranslations,{"Elektronik": "Electronics", "Giyim": "Clothing", "Kişisel İhtiyaçlar": "Personal Essentials", "Teknik Malzemeler": "Technical Supplies", "Yiyecek ve İçecek": "Food & Drinks", "Diğer": "Other", "Ürün veya kategori ara, ürün linki yapıştır": "Find products, categories or paste a link", "Sipariş Takibi": "Track Order", "Tüm Kategoriler": "All Categories", "Nasıl Çalışır?": "How It Works", "DENİZCİLERE ÖZEL ALIŞVERİŞ": "SHOPPING FOR SEAFARERS", "Sen denizdeyken,": "While you’re at sea,", "biz limandayız.": "we’re at the port.", "İhtiyaçlarını listele, sana özel fiyat teklifi al. Siparişini uğrayacağın limanda teslim edelim.": "Tell us what you need and get a personal quote. We’ll deliver your order at your next port.", "Talep Oluştur": "Create Request", "ELEKTRONİK": "ELECTRONICS", "Teknolojin de": "Your next device,", "seninle gelsin.": "ready at port.", "Modeli, rengi ve istediğin özellikleri paylaş. Ekibimiz ürünü araştırıp sana teklif sunsun.": "Share the model, colour and features you need. Our team will source the device and send a quote.", "Elektronik Talebi": "Request Electronics", "SİPARİŞ TAKİBİ": "ORDER TRACKING", "Tekliften teslimata,": "From quote to port,", "her adım yanında.": "stay up to date.", "Talep numaran ve telefonunla teklifini incele, teslimat durumunu takip et.": "Use your request number and phone number to check your quote and track delivery.", "Siparişimi Sorgula": "Track My Order", "Kategoriler": "Categories", "Tümünü gör": "View all", "Seyir için öneriler": "Essentials at sea", "Taşınabilir şarj cihazı": "Power bank", "Talep et": "Request item", "Kablosuz kulaklık": "Wireless earbuds", "Çelik termos": "Travel flask", "Güneş gözlüğü": "Sunglasses", "Dijital multimetre": "Digital multimeter", "Bluetooth hoparlör": "Bluetooth speaker", "Seyahat sırt çantası": "Travel backpack", "Tıraş makinesi": "Electric shaver", "PORTIVA nasıl çalışır?": "How does PORTIVA work?", "İhtiyaçlarını ekle": "List your items", "Ürün adını yaz, bağlantı ya da fotoğraf ekle. Birden fazla ürünü tek talepte topla.": "Enter a product name, add a link or photo and combine several items in one request.", "Teklifini değerlendir": "Review your quote", "Ekibimiz ürünleri araştırsın. Fiyatı incele, değişiklik iste veya teklifi onayla.": "We’ll source your items. Review the price, ask for changes or accept the quote.", "Limanda teslim al": "Collect at port", "Gemi programına göre ekibimizle buluşma yerini ve teslimat saatini netleştir.": "Confirm a meeting point and delivery time with us based on your vessel’s schedule.", "Sık sorulan sorular": "Frequently asked questions", "Üye olmadan talep oluşturabilir miyim?": "Can I make a request without an account?", "Evet. Talep numaranı sakla. Bu numara ve siparişteki telefonunla teklifini ve teslimat durumunu görebilirsin.": "Yes. Save your request number and use it with the phone number on your order to check the quote and delivery status.", "Fiyatı ne zaman öğrenirim?": "When will I know the price?", "Ürünleri ve teslimat limanını inceledikten sonra sana bir teklif sunarız. Teklifi onaylamadan önce ürünleri ve toplam tutarı kontrol edebilirsin.": "We send a quote after reviewing your items and delivery port. You can check each item and the total before accepting.", "İstediğim ürünü nasıl tarif edebilirim?": "How do I describe an item?", "Ürün adını ve istediğin özellikleri yaz. Varsa ürün linkini açıklamaya yapıştır veya fotoğraf yükle. Uygun bir kategori bulamazsan Diğer’i seç.": "Enter the product name and features. You can paste a link in the description or upload a photo. Choose Other if none of the categories fit.", "Hangi limanlarda teslimat yapılıyor?": "Which ports do you deliver to?", "Talebine uğrayacağın limanı ve varsa tahmini varış tarihini ekle. Teslimatın mümkün olup olmadığını liman koşullarına ve geminin programına göre teyit ederiz.": "Add the port and your expected arrival date if known. We confirm delivery availability based on port conditions and the vessel’s schedule.", "Denizciler için ürün tedariki ve limanda teslimat.": "Product sourcing and port delivery for seafarers.", "Alışveriş": "Shopping", "Yardım": "Help", "Hesabım": "My Account", "Teslimat bilgisi": "Delivery information", "Fiyat ve teslimat koşulları, ürün ve liman bilgileri incelendikten sonra netleştirilir.": "Prices and delivery terms are confirmed after we review the items and port details.", "Başa dön": "Back to top", "Talep numaranı ve siparişte kullandığın telefonu gir.": "Enter your request number and the phone number on your order.", "Sepete Ekle →": "Add to Cart →", "Sepetine eklediğin ürünleri göndermeden önce düzenleyebilirsin.": "You can review the items in your cart before submitting your request.", "Ürün bağlantısını veya eklemek istediğin detayları yaz.": "Paste a product link or add any other details.", "Örn: PV1243ABCD1234EF5678": "E.g. PV1243ABCD1234EF5678", "Sepetine eklediğin ürünleri göndermeden önce kontrol edebilirsin.": "You can review your cart before submitting the request."});
+Object.assign(shipTranslations,{"Ürün talebi": "Request an item", "Ürünü düzenle": "Edit item", "Düzenle": "Edit", "Kaldır": "Remove", "Ürün kategorisi": "Product category", "Ürün ve liman bilgilerini inceledikten sonra fiyat teklifini hazırlayacağız.": "We’ll prepare your quote after checking the item and delivery port.", "Yıldızlı alanları doldur. Marka ve diğer özellikleri istersen ekle.": "Fill in the required fields marked with an asterisk. Add a brand or other details if you like.", "Ürün bağlantısı veya açıklama": "Product link or description", "Adet *": "Quantity *", "Sepet özeti": "Cart summary", "Değişiklikleri Kaydet →": "Save Changes →", "Ad soyad *": "Full name *", "Telefon numarası *": "Phone number *", "Bu adımda ödeme alınmaz. Fiyat teklifini daha sonra inceleyebilirsin.": "No payment is taken at this step. You can review the quote later.", "Talebimi Gönder →": "Send My Request →", "Sipariş hizmetine bağlanılamadı. İnternet bağlantını kontrol edip sayfayı yenile.": "Order service unavailable. Check your connection and reload the page.", "Sepete Ekle →": "Add to Cart →", "← Sepete dön": "← Back to cart", "← Kategorilere dön": "← Back to categories"});
+Object.assign(shipTranslations,{"Talebi Tamamla": "Complete your request", "Adınız soyadınız": "Your full name", "Örn: MV Ocean Star": "e.g. MV Ocean Star", "7 haneli IMO numarası": "7-digit IMO number", "Örn: İstanbul Ambarlı Limanı": "e.g. Port of Ambarlı, Istanbul", "Teslimatla ilgili ek bilgiler...": "Other delivery details...", "TALEP NUMARAN": "YOUR REQUEST NUMBER", "⧉ Kopyala": "⧉ Copy", "Talep numarası kopyalandı.": "Request number copied.", "Kopyalanamadı. Numarayı seçerek kopyalayabilirsin.": "Select the request number to copy it manually.", "Fiyat teklifi, ürünler incelendikten sonra hazırlanır.": "Your quote will be prepared after we review the items.", "Sorgulama için talep numaran ve telefon numaran gerekir.": "You’ll need your request number and phone number to track your order.", "Fotoğraf seç veya buraya sürükle": "Choose or drop a photo here", "Talep gönderiliyor...": "Sending your request…", "Ürün fotoğrafı yükle": "Upload a product photo", "Gösterim para birimi": "Display currency", "Seçilen ürün fotoğrafı": "Selected product photo", "Sipariş oluşturma aşamaları": "Order progress", "IMO numarası 7 rakam olmalıdır": "Enter a 7-digit IMO number", "Onayladığın ürünler tek talep numarasıyla gönderilecek.": "Review your items before entering delivery details.", "Tüm ürünlerin tek talep numarasıyla iletilir. Fiyat teklifi inceleme sonrasında hazırlanır.": "We’ll review all items together and send one quote."});
 const shipOriginalNodes = new WeakMap();
 const shipOriginalAttributes = new WeakMap();
 let shipLanguageBusy = false;
 function translateShipString(value){
   if (typeof value !== 'string') return value;
   const trim = value.trim();
-  const translated = shipTranslations[trim];
+  const translated = Object.prototype.hasOwnProperty.call(shipTranslations,trim) ? shipTranslations[trim] : null;
   if(translated) return value.replace(trim, translated);
   // Dynamic category form heading; only known category names are translated.
   const suffix=' - Ürün Talep Formu';
@@ -1631,11 +1667,12 @@ function translateShipString(value){
     if(Object.prototype.hasOwnProperty.call(fields,category))
       return value.replace(trim,(shipTranslations[category]||category)+' - Product Request Form');
   }
-  // Quantity and summary fragments generated by cart and checkout.
-  if(/^\d+ ürün çeşidi · \d+ adet · Tek talep numarası$/.test(trim))
-    return value.replace(trim,trim.replace('ürün çeşidi','product types').replace('adet','items').replace('Tek talep numarası','One request number'));
-  if(/^\d+ ürün çeşidi · \d+ toplam adet$/.test(trim))
-    return value.replace(trim,trim.replace('ürün çeşidi','product types').replace('toplam adet','total items'));
+  const qty=trim.match(/^(\d+) ürün çeşidi(?: · (\d+) (adet · Tek talep numarası|toplam adet))?$/);
+  if(qty){
+    const types=qty[1]+' product'+(qty[1]==='1'?'':'s');
+    const units=qty[2]?' · '+qty[2]+' item'+(qty[2]==='1'?'':'s'):'';
+    return value.replace(trim,types+units+(qty[3]?.startsWith('adet')?' · One request number':''));
+  }
   // Buttons may contain a trailing arrow as part of their text node.
   const match=trim.match(/^(.*?)(\s*[→↗])$/);
   if(match && shipTranslations[match[1].trim()]){
@@ -1667,7 +1704,7 @@ function applyShipLanguage(){
     while(walker.nextNode())nodes.push(walker.currentNode);
     for(const node of nodes){
       const parent=node.parentElement;
-      if(!parent || parent.closest('script,style,textarea,option,[data-no-translate],.track-detail-value,.track-code,.track-item-title,.cart-item-title,.cart-item-category,.cart-item-index,.success-request,.tracking-code'))continue;
+      if(!parent || parent.closest('script,style,textarea,option,[data-no-translate],.track-detail-value,.track-code,.track-item-title,.cart-item-title,.cart-item-category,.cart-item-index,.tracking-code,#shipConversationHistory,.photo-preview>span'))continue;
       if(!shipOriginalNodes.has(node))shipOriginalNodes.set(node,node.nodeValue);
       const stored=shipOriginalNodes.get(node);
       const current=node.nodeValue;
@@ -1676,8 +1713,8 @@ function applyShipLanguage(){
       const target=shipLang==='en'?translateShipString(original):original;
       if(node.nodeValue!==target)node.nodeValue=target;
     }
-    for(const el of document.querySelectorAll('input[placeholder],textarea[placeholder],button[title],img[alt]')){
-      for(const attr of ['placeholder','title','alt']){
+    for(const el of document.querySelectorAll('input[placeholder],textarea[placeholder],button[title],img[alt],input[title],.journey,[aria-label="Ürün fotoğrafı yükle"],#productPhoto')){
+      for(const attr of ['placeholder','title','alt','aria-label']){
         if(!el.hasAttribute(attr))continue;
         let values=shipOriginalAttributes.get(el);
         if(!values){values={};shipOriginalAttributes.set(el,values);}
@@ -1688,7 +1725,8 @@ function applyShipLanguage(){
         if(el.getAttribute(attr)!==target)el.setAttribute(attr,target);
       }
     }
-    document.documentElement.lang=shipLang;
+    if (document.documentElement.lang!==shipLang) document.documentElement.lang=shipLang;
+    window.pvLocalize?.(shipLang);
     const pageTitle=shipLang==='en' ? translateShipString(portivaTitleTR) : portivaTitleTR;
     if(document.title!==pageTitle)document.title=pageTitle;
     document.getElementById('langTR')?.classList.toggle('active',shipLang==='tr');
@@ -1848,5 +1886,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  fxObserver.observe(document.body,{childList:true,subtree:true});
 });
 </script>
+<script src="./assets/shop/shop.js"></script>
 </body>
 </html>
