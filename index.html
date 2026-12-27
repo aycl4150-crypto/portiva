@@ -1456,7 +1456,18 @@ main .submit-button:not(:disabled):hover,main .ship-auth-action:hover,main .main
 .scene-0 .pv-scene:before{background-position:91% top;bottom:20px}
 .scene-0 .pv-scene:after{background:linear-gradient(180deg,#061e35 0%,#061e3599 8%,transparent 28%,transparent 71%,#061e35 calc(100% - 20px))}
 }
-</style></head>
+</style>
+<style>
+
+#shipAuthGuest .pv-auth-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,29,49,.62),rgba(8,29,49,.16) 85%);pointer-events:none}
+#shipAuthGuest .pv-auth-caption{position:absolute;inset:0;display:flex;align-items:flex-end;padding:clamp(22px,3vw,42px);overflow:hidden;pointer-events:none}
+#pvAuthArtTitle{display:block;color:white;font-size:clamp(30px,4vw,48px);font-weight:800;line-height:1.1;letter-spacing:-.04em;text-shadow:0 2px 12px #081d4960;white-space:nowrap}
+#shipAuthGuest #pvRegisterContact[hidden]{display:none!important}
+#shipAuthGuest .pm-login .pm-inner{min-height:var(--pv-auth-height,660px);align-content:center}
+#shipAuthGuest #pvRegisterContact{margin-bottom:12px}
+@media(max-width:940px){#shipAuthGuest .pm-login .pv-auth-art:before{background-position:80% 45%}#shipAuthGuest .pv-auth-caption{padding:20px}}
+</style>
+</head>
 
 <body>
 
@@ -1769,7 +1780,7 @@ main .submit-button:not(:disabled):hover,main .ship-auth-action:hover,main .main
  <div id="shipAuthGuest" class="pm-gate">
   <div class="pm-crumb"><button onclick="showHome()" id="shipAuthBack">Ana Sayfa</button><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg> <strong>Hesabım</strong></div>
   <div class="pm-split pm-login">
-   <div class="pv-auth-art" aria-hidden="true"></div>
+   <div class="pv-auth-art" aria-hidden="true"><div class="pv-auth-shade"></div><div class="pv-auth-caption"><span id="pvAuthArtTitle">Giriş yap</span></div></div>
    <div class="pm-inner">
     <h1 id="shipAuthTitle" data-no-translate></h1><p id="shipAuthIntro" class="pm-lead" data-no-translate></p>
     <div class="pm-toggles"><button type="button" class="active" id="shipLoginTab" onclick="shipAuthMode('login')">Giriş yap</button><button type="button" id="shipRegisterTab" onclick="shipAuthMode('register')">Kayıt ol</button></div>
@@ -2605,6 +2616,39 @@ function pmSwitch(link){
  pmBinding=link;pmTab();shipAuthMsg('');
  if(!link)pmDraw();
 }
+
+function pvSizeAuth(){
+ const panel=document.querySelector('#shipAuthGuest .pm-login .pm-inner');
+ if(!panel||!panel.clientWidth)return;
+ const clone=panel.cloneNode(true);clone.style.cssText=`position:absolute;visibility:hidden;pointer-events:none;width:${panel.getBoundingClientRect().width}px;min-height:0;height:auto;box-sizing:border-box;`;
+ const contact=clone.querySelector('#pvRegisterContact');contact.hidden=false;
+
+ contact.style.display='block';contact.style.marginBottom='12px';
+ panel.parentElement.append(clone);const h=Math.ceil(clone.getBoundingClientRect().height);clone.remove();
+ panel.style.setProperty('--pv-auth-height',h+24+'px');
+}
+window.addEventListener('resize',pvSizeAuth);
+window.addEventListener('load',pvSizeAuth);
+let pvArtTarget='',pvArtRunning=false;
+function pvUpdateAuthArt(register){
+ const el=document.getElementById('pvAuthArtTitle');
+ if(!el)return;
+ pvArtTarget=register?pmText('Kayıt ol','Sign up'):pmText('Giriş yap','Log in');
+ if(pvArtRunning)return;
+ if(el.textContent===pvArtTarget)return;
+ if(!el.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches||!el.getClientRects().length){el.textContent=pvArtTarget;return;}
+ pvArtRunning=true;
+ const distance=el.parentElement.clientWidth+60;
+ const run=async()=>{
+  try{
+   await el.animate([{transform:'translateX(0)'},{transform:`translateX(-${distance}px)`}],{duration:230,easing:'ease-in',fill:'forwards'}).finished;
+   el.getAnimations().forEach(a=>a.cancel());
+   el.textContent=pvArtTarget;
+   await el.animate([{transform:`translateX(-${distance}px)`},{transform:'translateX(0)'}],{duration:320,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'}).finished;
+  }finally{el.getAnimations().forEach(a=>a.cancel());pvArtRunning=false;if(el.textContent!==pvArtTarget)pvUpdateAuthArt(shipAccountMode==='register');}
+ };run();
+}
+
 function shipAccountRender(){
  pvFillContact();
  const logged=!!shipAccountUser,id=shipAccountUser?.id||null;
@@ -2619,6 +2663,7 @@ function shipAccountRender(){
   }
  }
  const register=shipAccountMode==='register';
+ pvUpdateAuthArt(register);
  pmBy('shipAuthGuest').style.display=logged?'none':'block';
  pmBy('shipAuthMember').style.display=logged?'block':'none';
  pmBy('accountLabel').textContent=shipT(logged?'account':'login');
@@ -2628,6 +2673,7 @@ function shipAccountRender(){
   pmBy(btn).classList.toggle('active',on);pmBy(btn).setAttribute('aria-pressed',String(on));
  }
  pmBy('pvRegisterContact').hidden=!register;
+ requestAnimationFrame(pvSizeAuth);
  for(const field of ['pvRegisterName','pvRegisterPhone']){pmBy(field).disabled=!register;pmBy(field).required=register;}
  pmBy('shipPassword').autocomplete=register?'new-password':'current-password';
  pmBy('shipAuthSubmit').querySelector('span').textContent=register?pmText('Hesap oluştur','Create account'):pmText('Giriş yap','Log in');
