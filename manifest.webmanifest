@@ -1,0 +1,32 @@
+{
+  "id": "./index.html",
+  "name": "PORTIVA",
+  "short_name": "PORTIVA",
+  "description": "Denizciler için ürün talebi ve sipariş takibi",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#091E35",
+  "background_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "./assets/portiva/customer/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/portiva/customer/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/portiva/customer/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
