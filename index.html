@@ -581,13 +581,6 @@ main{min-height:55vh}.request-form>h2,.categories>h2{font-size:clamp(25px,3vw,32
 
 .ship-home-anchor{color:#bf7619!important;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",sans-serif;font-variant-emoji:text;}
 
-/* Vessel lookup: map loads only after an MMSI or vessel-name search. */
-.ship-vessel{margin-top:24px;background:#fff;border:1px solid #dfe7f0;border-radius:16px;padding:27px;box-shadow:0 8px 24px rgba(20,45,75,.035);text-align:left}
-.ship-vessel-head{display:flex;align-items:center;gap:13px;margin-bottom:17px}.ship-vessel-icon{display:grid;place-items:center;width:45px;height:45px;border-radius:12px;background:#fff3df;color:#bf7619;font-size:24px}
-.ship-vessel h2{font-size:21px;color:#172b43;margin:0 0 4px}.ship-vessel p{font-size:13px;color:#657386;margin:0;line-height:1.6}
-.ship-vessel-form{display:flex;gap:10px;margin-top:15px}.ship-vessel-form input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:13px;font-size:15px}.ship-vessel-form button{background:#f2a83b;border:0;border-radius:9px;padding:12px 19px;font-weight:700;color:#172b43;cursor:pointer}
-.ship-vessel-status{font-size:12px;color:#657386;margin-top:12px;min-height:20px}.ship-vessel-mapwrap{display:none;margin-top:17px;border-radius:12px;overflow:hidden;border:1px solid #dfe7f0}.ship-vessel-map{height:355px;background:#dce6ed}.ship-vessel-mapnote{padding:10px 13px;background:#f7f9fc;font-size:11px;color:#52647b}
-@media(max-width:600px){.ship-vessel{padding:18px}.ship-vessel-form{flex-direction:column}.ship-vessel-map{height:280px}}
 </style>
 </head>
 
@@ -638,12 +631,6 @@ main{min-height:55vh}.request-form>h2,.categories>h2{font-size:clamp(25px,3vw,32
     <div class="ship-home-process-card"><div class="ship-home-process-top"><span class="ship-home-process-symbol ship-home-anchor" aria-hidden="true">⚓︎</span><span class="ship-home-process-num">03</span></div><h3>Teslim Al</h3><p>Onaylanan siparişini planlanan liman teslimatında al.</p></div>
   </div>
 
-  <section class="ship-vessel" id="shipVesselLookup" aria-labelledby="shipVesselHeading">
-    <div class="ship-vessel-head"><span class="ship-vessel-icon" aria-hidden="true">⚓</span><div><h2 id="shipVesselHeading">Gemi Takibi</h2><p id="shipVesselSubtitle">MMSI numarası veya gemi adıyla geminin son bildirilen konumunu ara.</p></div></div>
-    <form id="shipVesselForm" class="ship-vessel-form"><input id="shipVesselMMSI" type="text" inputmode="text" maxlength="100" placeholder="MMSI numarası veya gemi adı" aria-label="MMSI numarası veya gemi adı" autocomplete="off" required><button type="submit" id="shipVesselButton">Gemiyi Bul →</button></form>
-    <div class="ship-vessel-status" id="shipVesselStatus" role="status" aria-live="polite"></div>
-    <div class="ship-vessel-mapwrap" id="shipVesselMapWrap"><div class="ship-vessel-map" id="shipVesselMap"></div><div class="ship-vessel-mapnote" id="shipVesselMapNote">Harita görüntüsü canlı AIS konumu anlamına gelmez.</div></div>
-  </section>
   <div class="ship-home-credit">Fotoğraf: Bent Van Aeken / Unsplash</div>
 </section>
 
@@ -1860,87 +1847,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  // Observe only new elements; ignore price/label text changes to prevent loops.
  fxObserver.observe(document.body,{childList:true,subtree:true});
 });
-</script>
-<!-- PORTIVA message form fix v3 2026-11-22 -->
-<script>
-
-/* Vessel tracking UI: requires a licensed, configured AIS position provider.
-   Expected backend: Supabase Edge Function `shipshop-vessel-position` accepts {mmsi} OR {vessel_name}
-   and returns {found:true,lat,lon,vessel_name,updated_at}. Do not expose AIS keys here. */
-let shipVesselMap=null,shipVesselMarker=null;
-function shipVesselEnglish(){return typeof shipLang!=='undefined'&&shipLang==='en';}
-function shipVesselLocalize(){
- const en=shipVesselEnglish();
- const values={shipVesselHeading:en?'Vessel Tracking':'Gemi Takibi',shipVesselSubtitle:en?'Find the last reported position using an MMSI number or vessel name.':'MMSI numarası veya gemi adıyla geminin son bildirilen konumunu ara.',shipVesselButton:en?'Find Vessel →':'Gemiyi Bul →',shipVesselMapNote:en?'Last received AIS position, not live tracking.':'Son alınan AIS konumu, canlı takip değildir.'};
- Object.entries(values).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.textContent=val});
- const input=document.getElementById('shipVesselMMSI');if(input){input.placeholder=en?'MMSI number or vessel name':'MMSI numarası veya gemi adı';input.setAttribute('aria-label',en?'MMSI number or vessel name':'MMSI numarası veya gemi adı')}
-}
-function shipVesselSetStatus(tr,en){document.getElementById('shipVesselStatus').textContent=shipVesselEnglish()?en:tr;}
-function shipVesselLoadMap(){return new Promise((resolve,reject)=>{
- if(window.maplibregl){resolve();return;}
- if(!document.getElementById('shipVesselMapCSS')){const link=document.createElement('link');link.id='shipVesselMapCSS';link.rel='stylesheet';link.href='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';document.head.appendChild(link)}
- const script=document.createElement('script');script.src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';script.onload=resolve;script.onerror=()=>reject(new Error('Map library could not load'));document.head.appendChild(script);
-})}
-async function shipVesselOpenMap(){
- document.getElementById('shipVesselMapWrap').style.display='block';
- await shipVesselLoadMap();
- if(!shipVesselMap){shipVesselMap=new maplibregl.Map({container:'shipVesselMap',style:'https://tiles.openfreemap.org/styles/liberty',center:[20,25],zoom:2});shipVesselMap.addControl(new maplibregl.NavigationControl(),'top-right')}
- setTimeout(()=>shipVesselMap.resize(),80);
-}
-async function shipVesselSearch(event){
- event.preventDefault();
- const query=document.getElementById('shipVesselMMSI').value.trim();
- const isMMSI=/^\d+$/.test(query);
- const button=document.getElementById('shipVesselButton');
- const wrap=document.getElementById('shipVesselMapWrap');
- if(!query||(isMMSI&&!/^\d{9}$/.test(query))||(!isMMSI&&(query.length<2||query.length>100))){
-  shipVesselSetStatus('9 haneli MMSI numarası veya en az 2 karakterli gemi adı gir.','Enter a 9-digit MMSI number or a vessel name of at least 2 characters.');return;
- }
- button.disabled=true;
- shipVesselSetStatus('Gemi aranıyor…','Searching for vessel…');
- try{
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),15000);
-  let response;
-  try{
-   response=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/shipshop-vessel-position',{
-    method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
-    body:JSON.stringify(isMMSI?{mmsi:query}:{vessel_name:query}),signal:controller.signal
-   });
-  }finally{clearTimeout(timeout)}
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok){
-   if(response.status===401||response.status===403)throw new Error('auth');
-   throw new Error('http');
-  }
-  if(!result.found){
-   wrap.style.display='none';
-   if(result.error==='no_feed')shipVesselSetStatus('Gemi konum verisi henüz yüklenmedi.','Vessel data is not available yet.');
-   else if(result.error==='ambiguous_name')shipVesselSetStatus('Bu isimde birden fazla gemi bulundu. Daha uzun veya tam gemi adı yaz.','Multiple vessels match. Enter a more specific or full vessel name.');
-   else shipVesselSetStatus('Bu gemi henüz kayıtlarımızda bulunamadı. Başka bir ad deneyebilir veya daha sonra tekrar arayabilirsin.','Vessel not found in our collected records. Try another name or check again later.');
-   return;
-  }
-  const lat=Number(result.lat),lon=Number(result.lon);
-  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw new Error('invalid_coordinates');
-  await shipVesselOpenMap();
-  if(shipVesselMarker){shipVesselMarker.remove();shipVesselMarker=null}
-  const name=String(result.vessel_name||query);
-  shipVesselMarker=new maplibregl.Marker({color:'#e99b28'}).setLngLat([lon,lat]).addTo(shipVesselMap);
-  shipVesselMap.flyTo({center:[lon,lat],zoom:10,essential:true});
-  const updated=result.updated_at?new Date(result.updated_at):null;
-  const dateText=updated&&!Number.isNaN(updated.getTime())?updated.toLocaleString(shipVesselEnglish()?'en-GB':'tr-TR',{timeZone:'Europe/Istanbul'}):'-';
-  const mmsi=result.mmsi?String(result.mmsi):'-';
-  const info=document.getElementById('shipVesselMapNote');
-  info.textContent=shipVesselEnglish()?`${name} · MMSI: ${mmsi} · Last recorded: ${dateText} (Türkiye time). Historical AIS report, not live.`:`${name} · MMSI: ${mmsi} · Son kayıt: ${dateText} (Türkiye saati). Canlı değil, son alınan AIS konumu.`;
-  shipVesselSetStatus(shipVesselEnglish()?`Vessel found: ${name}`:`Gemi bulundu: ${name}`,shipVesselEnglish()?`Vessel found: ${name}`:`Gemi bulundu: ${name}`);
- }catch(error){
-  console.error('Vessel lookup:',error);
-  wrap.style.display='none';
-  if(error.message==='auth')shipVesselSetStatus('Gemi sorgulama servisi erişim izni vermedi (401/403). Edge Function JWT ayarını kontrol et.','Vessel service denied access (401/403). Check Edge Function JWT settings.');
-  else shipVesselSetStatus('Gemi sorgulaması yapılamadı. Biraz sonra tekrar dene.','Vessel lookup failed. Please try again later.');
- }finally{button.disabled=false}
-}
-document.addEventListener('DOMContentLoaded',()=>{shipVesselLocalize();document.getElementById('shipVesselForm')?.addEventListener('submit',shipVesselSearch);const tr=document.getElementById('langTR'),en=document.getElementById('langEN');tr?.addEventListener('click',()=>setTimeout(shipVesselLocalize,0));en?.addEventListener('click',()=>setTimeout(shipVesselLocalize,0));});
 </script>
 </body>
 </html>
