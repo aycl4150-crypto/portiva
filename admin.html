@@ -692,7 +692,12 @@ async function showAdmin(){
 
 let requests = [];
 
+let adminLoading=0,adminVersion=0,paintVersion=0;
 async function loadRequests(){
+ ++adminLoading;++adminVersion;
+ try{await fetchRequests()}finally{--adminLoading}
+}
+async function fetchRequests(){
 
  const list = document.getElementById("requestList");
 
@@ -938,7 +943,8 @@ function setActiveTab(tab,restore=false){
 }
 document.querySelectorAll(".nav-tab").forEach(el=>el.addEventListener("click",()=>setActiveTab(el.dataset.tab)));
 const expandedRequestIds=new Set();
-async function renderRequests(){
+async function renderRequests(live=false){
+ const version=++paintVersion;live=live===true;
  const list=document.getElementById("requestList");
  const search=document.getElementById("search").value.toLocaleLowerCase("tr-TR");
  const filter=document.getElementById("filter").value;
@@ -947,11 +953,47 @@ async function renderRequests(){
   const text=[r.product_name,r.brand,r.model,r.phone,r.customer_name,r.request_no,r.vessel_name,r.delivery_port,r.imo_number,...items.flatMap(i=>[i.product_name,i.brand,i.model,i.category])].join(" ").toLocaleLowerCase("tr-TR");
   return matchesTab(r,activeTab)&&text.includes(search)&&(!filter||r.status===filter);
  });
- if(!filtered.length){list.innerHTML='<div class="empty-state">Bu bölümde henüz eşleşen kayıt bulunmuyor.</div>';return;}
- list.innerHTML="";
+ if(!filtered.length&&!(live&&[...list.children].some(n=>n.liveDirty&&requests.some(r=>r.id===n.liveOrder.id)))){list.innerHTML='<div class="empty-state">Bu bölümde henüz eşleşen kayıt bulunmuyor.</div>';return;}
+ const existing=new Map();
+ if(live){
+  const wanted=new Set(filtered.map(r=>r.id));
+  // Keep an edited card in view if a remote status change moved it to a different tab.
+  for(const node of list.children){
+   if(!node.liveDirty||wanted.has(node.liveOrder.id))continue;
+   const latest=requests.find(x=>x.id===node.liveOrder.id);
+   if(latest&&latest!==node.liveOrder){filtered.unshift(latest);wanted.add(latest.id)}
+  }
+  for(const node of [...list.children]){
+   if(!wanted.has(node.liveOrder?.id))node.remove();
+   else existing.set(node.liveOrder.id,node);
+  }
+ }else list.innerHTML="";
+ let pos=0;
  for(const r of filtered){
+  if(version!==paintVersion)return;
+  const old=existing.get(r.id);
+  if(old&&(old.liveOrder===r||old.liveDirty)){
+   if(old.liveOrder!==r){
+    old.querySelector('.pill').textContent=r.status;
+    old.querySelectorAll('.pv-research').forEach(b=>b.remove());
+    old.querySelectorAll('.quote-save,.saveStatus,.delivery-save').forEach(b=>b.disabled=true);
+    if(!old.querySelector('.pv-conflict')){
+     const warning=document.createElement('div');warning.className='pv-conflict';
+     warning.style.cssText='padding:12px;background:#fff4dc;color:#7a4306;margin:10px 0;border-radius:8px';
+     warning.textContent='Sipariş güncellendi. Düzenlemelerin korundu. ';
+     const btn=document.createElement('button');btn.type='button';btn.textContent='Güncel kaydı aç';
+     btn.onclick=()=>{if(confirm('Bu siparişte kaydedilmemiş değişiklikler silinsin mi?')){old.liveDirty=false;renderRequests(true)}};
+     warning.append(btn);old.prepend(warning);
+    }
+   }
+   if(list.children[pos]!==old)list.insertBefore(old,list.children[pos]||null);
+   pos++;continue;
+  }
+  if(old)old.remove();
   const items=itemGroups[r.id]?.length?itemGroups[r.id]:[fallbackItem(r)];
-  const card=document.createElement("article");card.className="request";
+  const card=document.createElement("article");card.className="request";card.liveOrder=r;
+  card.addEventListener('input',()=>card.liveDirty=true);
+  card.addEventListener('change',()=>card.liveDirty=true);
   const date=r.created_at?new Date(r.created_at).toLocaleString("tr-TR"):"-";
   card.innerHTML=`<div class="request-head"><div><div class="request-tag">TALEP · ${escapeHTML(r.request_no||r.id)}</div><h3>${items.length} ürünlü talep</h3><span class="muted">${escapeHTML(date)}</span></div><span class="pill">${escapeHTML(r.status||"Yeni")}</span></div>
    <div class="request-meta"><p><b>Müşteri:</b> ${escapeHTML(r.customer_name||"-")}</p><p><b>Telefon:</b> ${escapeHTML(r.phone||"-")}</p><p><b>Gemi:</b> ${escapeHTML(r.vessel_name||r.ship_info||"-")}</p><p><b>IMO:</b> ${escapeHTML(r.imo_number||"-")}</p><p><b>Liman:</b> ${escapeHTML(r.delivery_port||"-")}</p><p><b>ETA:</b> ${escapeHTML(r.eta_date||"-")}</p></div>
@@ -1050,7 +1092,7 @@ async function renderRequests(){
    row.querySelector('.buy-price').addEventListener('input',()=>{updatePriceSuggestion(row);recalcQuote(card);});
    row.querySelector('.sale-price').addEventListener('input',()=>recalcQuote(card));
    row.querySelector('.apply-suggestion').addEventListener('click',()=>{
-    if(row.dataset.suggestedSale===undefined)return;
+    if(row.dataset.suggestedSale===undefined)return;card.liveDirty=true;
     row.querySelector('.sale-price').value=row.dataset.suggestedSale;
     recalcQuote(card);
    });
@@ -1090,7 +1132,7 @@ async function renderRequests(){
     r.quote_note=card.querySelector(".quote-note").value.trim();
     card.querySelectorAll('.item-title .pv-research,.decision-box.rejected').forEach(el=>el.remove());
     delete quoteDecisions[r.id];
-    r.status="Fiyatlandırıldı";refreshNavigation();renderNotificationPanel();card.querySelector(".pill").textContent="Fiyatlandırıldı";card.querySelector(".statusSelect").value="Fiyatlandırıldı";updateStats();
+    ++adminVersion;card.liveDirty=false;r.quote_revision=Number(r.quote_revision||0)+1;r.quote_decision=null;r.status="Fiyatlandırıldı";refreshNavigation();renderNotificationPanel();card.querySelector(".pill").textContent="Fiyatlandırıldı";card.querySelector(".statusSelect").value="Fiyatlandırıldı";updateStats();
     for(const entry of entries){const item=(itemGroups[r.id]||[]).find(x=>String(x.id)===entry.item_id);if(item){item.cost_price=entry.cost_price;item.sale_price=entry.sale_price;item.offer_image_url=entry.offer_image_url;item.offer_product_url=entry.offer_product_url;item.offer_description=entry.offer_description;}}
    }catch(err){feedback.textContent="Teklif kaydedilemedi: "+err.message;feedback.className="inline-feedback error";}
    finally{btn.disabled=false;btn.textContent="Fiyat Teklifini Kaydet";}
@@ -1112,7 +1154,9 @@ async function renderRequests(){
    try{const {data,error}=await db.from("product_requests").delete().eq("id",r.id).select("id");if(error)throw error;if(!data?.length)throw new Error("Silme yetkisi yok veya sipariş bulunamadı.");await loadRequests();}
    catch(err){alert("Sipariş silinemedi: "+err.message);btn.disabled=false;btn.textContent="Siparişi Sil";}
   });
-  list.appendChild(card);
+  if(version!==paintVersion)return;
+  list.insertBefore(card,list.children[pos++]||null);
+  if(live&&expandedRequestIds.has(String(r.id)))void loadDeliveryAdmin();
  }
 }
 
@@ -1369,10 +1413,12 @@ let paymentRecords=[];
 const payMoney=n=>Number(n||0).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
 const payEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function paymentStatus(r){const t=Number(r.total||0),p=Number(r.paid||0);return t<=0?'Tutar eksik':p<=0?'Ödenmedi':p>=t?'Ödendi':'Kısmi ödeme';}
-async function loadPaymentReport(){
- const feedback=document.getElementById('payFeedback');feedback.textContent='Ödeme kayıtları yükleniyor...';
+async function loadPaymentReport(quiet=false){
+ quiet=quiet===true;
+ const feedback=document.getElementById('payFeedback');if(!quiet)feedback.textContent='Ödeme kayıtları yükleniyor...';
  const {data,error}=await db.rpc('shipshop_payment_admin_report');
  if(error){feedback.textContent='Rapor alınamadı: '+error.message;return;}
+ if(quiet&&(activeTab!=='payments'||JSON.stringify(data)===JSON.stringify(paymentRecords)))return;
  paymentRecords=Array.isArray(data)?data:[];
  const selector=document.getElementById('payRequest'),previous=selector.value;
  selector.innerHTML='<option value="">Sipariş seç</option>'+paymentRecords.map(r=>`<option value="${payEsc(r.request_id)}">${payEsc(r.request_no)} — ${payMoney(r.total)}</option>`).join('');
@@ -1408,7 +1454,7 @@ document.getElementById('payForm').addEventListener('submit',async e=>{
 // PORTIVA V2 / Siparis mesaji - admin
 const msgAdminEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msgAdminRender(rows){
- const root=document.getElementById('msgAdminHistory');
+ const root=document.getElementById('msgAdminHistory');root.liveRows=rows;
  root.innerHTML=(rows||[]).map(m=>`<div style="padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:${m.sender_role==='admin'?'#eff6ff':'#fff'}"><b>${m.sender_role==='admin'?'Siz':'Müşteri'}</b> <small>${msgAdminEsc(new Date(m.created_at).toLocaleString('tr-TR'))}</small><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0">${msgAdminEsc(m.body)}</p></div>`).join('')||'<p class="muted">Henüz mesaj yok.</p>';
  root.scrollTop=root.scrollHeight;
 }
@@ -1423,6 +1469,7 @@ async function refreshAdminMessages(){
  if(!id){msgAdminRender([]);status.textContent='Mesajlarını görmek için sipariş seç.';return;}
  status.textContent='Mesajlar yükleniyor...';
  const {data,error}=await db.rpc('shipshop_messages_list',{p_request_id:id});
+ if(id!==document.getElementById('msgOrderSelect').value)return;
  if(error){status.textContent='Mesajlar alınamadı: '+error.message;return;}
  msgAdminRender(data);status.textContent=`${(data||[]).length} mesaj`;
 }
@@ -1437,6 +1484,79 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
 });
 </script>
 
+<script>
+(()=>{
+ const visible=el=>!!el?.getClientRects().length;
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ let timer,running=false,again=false,misses=0,cycle=0;
+ async function tick(force=false){
+  clearTimeout(timer);
+  if(document.hidden||navigator.onLine===false)return;
+  if(running){again||=force;return}
+  running=true;
+  try{await refresh(force||cycle++%2===0);misses=0}
+  catch{misses=Math.min(3,misses+1)}
+  finally{
+   running=false;
+   if(again){again=false;wake()}
+   else if(!document.hidden)timer=setTimeout(tick,6000*2**misses);
+  }
+ }
+ function wake(){clearTimeout(timer);timer=setTimeout(()=>tick(true),180)}
+ for(const name of ['focus','online','pageshow'])window.addEventListener(name,wake);
+ document.addEventListener('visibilitychange',wake);
+ window.addEventListener('pagehide',()=>clearTimeout(timer));
+ timer=setTimeout(tick,6000);
+  const el=id=>document.getElementById(id);
+ const active=()=>visible(adminSection);
+ async function refresh(deep){
+  if(!active()||adminLoading)return;
+  const tab=activeTab,base=requests,version=adminVersion;
+  const current=()=>active()&&base===requests&&version===adminVersion&&tab===activeTab;
+  const id=el('msgOrderSelect').value;
+  if(tab==='messages'&&id){
+   const {data,error}=await db.rpc('shipshop_messages_list',{p_request_id:id});
+   if(!error&&current()&&id===el('msgOrderSelect').value&&Array.isArray(data)&&!same(el('msgAdminHistory').liveRows,data)){
+    msgAdminRender(data);el('msgAdminStatus').textContent=data.length+' mesaj';
+   }
+  }
+  if(!current())return;
+  if(deep&&tab==='payments')await loadPaymentReport(true);
+  if(deep&&tab==='finance'&&managementRole==='superadmin'){
+   const {data,error}=await db.rpc('shipshop_finance_report');
+   if(current()&&!error&&Array.isArray(data)&&!same(data,financeData)){financeData=data;financeRender()}
+  }
+  if(!current())return;
+  const {data,error}=await db.from('product_requests').select('id,status,quote_revision,quote_decision,demo,user_id').order('created_at',{ascending:false});
+  if(error)throw error;
+  if(!current()||!Array.isArray(data))return;
+  const prior=new Map(base.map(r=>[r.id,r]));
+  const changed=data.filter(r=>!prior.has(r.id)||Object.keys(r).some(k=>prior.get(r.id)[k]!==r[k]));
+  if(!changed.length&&base.length===data.length)return;
+  const updated=new Map(),groups={};
+  for(let i=0;i<changed.length;i+=80){
+   const ids=changed.slice(i,i+80).map(r=>r.id);
+   const [orders,items]=await Promise.all([db.from('product_requests').select('*').in('id',ids),db.from('request_items').select('*').in('request_id',ids).order('ordinal')]);
+   if(!current()||orders.error||items.error||orders.data.length!==ids.length)return;
+   for(const r of orders.data)updated.set(r.id,r);
+   for(const item of items.data)(groups[item.request_id]??=[]).push(item);
+  }
+  if(!current()||[...el('requestList').querySelectorAll('button:disabled:not(.apply-suggestion)')].some(b=>!b.closest('.request')?.querySelector('.pv-conflict')))return;
+  requests=data.map(r=>updated.get(r.id)||prior.get(r.id));
+  for(const r of updated.values()){
+   itemGroups[r.id]=groups[r.id]||[];
+   if(r.quote_decision)quoteDecisions[r.id]={decision:r.quote_decision,expires_at:r.quote_expires_at,decided_at:r.decided_at};
+   else delete quoteDecisions[r.id];
+  }
+  for(const key of prior.keys())if(!data.some(r=>r.id===key)){delete itemGroups[key];delete quoteDecisions[key]}
+  updateStats();renderNotificationPanel();
+  if(visible(el('ordersPanel')))await renderRequests(true);
+  if(tab==='messages')await loadAdminMessages();
+  if(tab==='sourcing'&&!el('sourceRequest').value)sourcePopulateRequests();
+ }
+
+})();
+</script>
 </body>
 
 </html>

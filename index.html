@@ -2376,9 +2376,9 @@ body:has(#pfCrop[open]){overflow:hidden}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // PORTIVA V2: Sipariş ödeme özeti (yalnızca numara + telefon doğrulamasından sonra)
-async function loadShipPaymentTracking(requestNo,phone){
+async function loadShipPaymentTracking(requestNo,phone,quiet=false){
  const box=document.getElementById('shipPaymentTracking');if(!box)return;
- box.style.display='none';
+ if(!quiet)box.style.display='none';
  try{
   const {data,error}=await supabaseClient.rpc('shipshop_payment_lookup',{p_request_no:requestNo,p_phone:phone});
   if(error||!data||!box.isConnected)return;
@@ -2387,6 +2387,9 @@ async function loadShipPaymentTracking(requestNo,phone){
   const fmt=n=>trackMoney(n);
   const {data:demoInfo}=await supabaseClient.rpc('shipshop_demo_payment_status',{p_request_no:requestNo,p_phone:phone});
   if(!box.isConnected)return;
+  const key=JSON.stringify([data,demoInfo,english]);
+  if(quiet&&box.liveKey===key)return;
+  box.liveKey=key;
   const demoDone=demoInfo===true;
   const steps=document.querySelectorAll('.track-steps .track-step');
   if(demoDone&&steps[4])steps[4].title=english?'Demo payment completed':'Demo ödeme tamamlandı';
@@ -2791,17 +2794,18 @@ function trackDecisionPanel(request){
 
 // Demo only: never request, transmit or store actual payment card credentials.
 let prPayment=null;
-async function prLoadPayment(action,no,phone){
+async function prLoadPayment(action,no,phone,snapshot=null){
  const owner=shipAccountUser?.id,offer=currentShipShopOffer,t=pmText;
  if(!owner){action.textContent=t('Ödeme için giriş yapıp siparişi hesabına bağla.','Sign in and link your order to pay.');return}
  const args={p_request_no:no,p_phone:phone};
  action.textContent=t('Kuponlar kontrol ediliyor…','Checking coupons…');
  const current=()=>action.isConnected&&offer===currentShipShopOffer&&owner===shipAccountUser?.id;
  try{
-  const {data,error}=await supabaseClient.rpc('pv_demo_options',args);
+  const {data,error}=snapshot?{data:snapshot}:await supabaseClient.rpc('pv_demo_options',args);
   if(!current())return;
   if(error)throw error;
   if(!data){action.textContent=t('Ödeme için siparişi hesabına bağla.','Link this order to your account to pay.');return}
+  action.liveState=JSON.stringify(data);
   const due=Number(data.due),discount=Number(data.discount),list=data.coupons;
   if(data.done){
    const r=data.receipt;
@@ -2967,7 +2971,7 @@ function renderTracking(request) {
   </div>
  </div>`;
 }
-function pmPaintDetail(data,switching=false){
+function pmPaintDetail(data,switching=false,conversation=null){
  const result=pmBy('trackingResult'),draft=pmBy('shipConversationText')?.value||'';
  const {request_no:no,phone}=currentShipShopOffer;
  pmDetail={data,lang:pmText('tr','en')};
@@ -2980,6 +2984,7 @@ function pmPaintDetail(data,switching=false){
  void loadShipPaymentTracking(no,phone).catch(()=>{});
  void loadShipDeliveryTracking(no,phone).catch(()=>{});
  const section=pmBy('shipConversation');
+ if(conversation){section.replaceWith(conversation);return}
  void shipLoadConversation(no).then(()=>{if(draft&&section.isConnected&&pmBy('shipConversationText')&&!pmBy('shipConversationText').value)pmBy('shipConversationText').value=draft}).catch(()=>{if(section.isConnected)section.textContent=pmText('Mesajlar yüklenemedi.','Unable to load messages.')});
 }
 
@@ -3782,6 +3787,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 // PORTIVA V2 - Mesajlar yalnizca giris yapmis ve siparise bagli musteri icindir.
 let shipConversationRequestNo='';
 const shipMsgEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function liveHistory(data,en){return (data||[]).map(m=>`<div style="background:${m.sender_role==='admin'?'#edf5ff':'#f6f7f9'};border-radius:9px;padding:10px"><b>${m.sender_role==='admin'?'Admin':en?'You':'Siz'}</b> <small>${shipMsgEsc(new Date(m.created_at).toLocaleString(en?'en-GB':'tr-TR'))}</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">${shipMsgEsc(m.body)}</div></div>`).join('')||`<p>${en?'No messages yet.':'Henüz mesaj yok.'}</p>`;}
 async function shipLoadConversation(requestNo){
  shipConversationRequestNo=requestNo;
  const result=document.getElementById('trackingResult');
@@ -3799,7 +3805,7 @@ async function shipLoadConversation(requestNo){
  if(error){if(status)status.textContent=(en?'Messages unavailable: ':'Mesajlar açılamadı: ')+error.message;const f=section.querySelector('#shipConversationForm');if(f)f.style.display='none';return;}
  const initialHistory=section.querySelector('#shipConversationHistory');
  if(!initialHistory)return;
- initialHistory.innerHTML=(data||[]).map(m=>`<div style="background:${m.sender_role==='admin'?'#edf5ff':'#f6f7f9'};border-radius:9px;padding:10px"><b>${m.sender_role==='admin'?'Admin':en?'You':'Siz'}</b> <small>${shipMsgEsc(new Date(m.created_at).toLocaleString(en?'en-GB':'tr-TR'))}</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">${shipMsgEsc(m.body)}</div></div>`).join('')||`<p>${en?'No messages yet.':'Henüz mesaj yok.'}</p>`;
+ initialHistory.innerHTML=initialHistory.liveHtml=liveHistory(data,en);
  const conversationForm=section.querySelector('#shipConversationForm');
  if(!conversationForm)return;
  const sendButton=conversationForm.querySelector('#shipConversationSend');
@@ -3843,7 +3849,10 @@ async function loadShipDeliveryTracking(requestNo,phone){
  const {data,error}=await supabaseClient.rpc('shipshop_delivery_customer_get',{p_request_no:requestNo,p_phone:phone});
  if(!target.isConnected || shipConversationRequestNo!==requestNo)return;
  if(error){console.warn('Teslimat bilgisi:',error.message);return;}
- if(!data)return;
+ if(!data){target.style.display='none';target.liveKey=null;return}
+ const key=JSON.stringify([data,shipLang]);
+ if(target.liveKey===key)return;
+ target.liveKey=key;
  const en=shipLang==='en';
  const labels=en?{preparing:'Preparing',assigned:'Courier / carrier assigned',in_transit:'In transit',at_port:'Arrived at port',delivered:'Delivered',exception:'Delivery issue'}:{preparing:'Hazırlanıyor',assigned:'Kurye / kargo atandı',in_transit:'Yolda',at_port:'Limana ulaştı',delivered:'Teslim edildi',exception:'Teslimat sorunu'};
  const methods=en?{courier:'Courier',cargo:'Cargo',port:'Hand delivery at port'}:{courier:'Kurye',cargo:'Kargo',port:'Limanda elden teslim'};
@@ -4377,6 +4386,115 @@ function pvNormalizeRegisterName(value) {
  };
  if(pvConfirmKey!==null){start(pvConfirmKey);pvConfirmKey=null}
  window.addEventListener('hashchange',()=>{const k=pvReadConfirmation();if(k!==null)start(k)});
+})();
+</script>
+<script>
+(()=>{
+ const visible=el=>!!el?.getClientRects().length;
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ let timer,running=false,again=false,misses=0,cycle=0;
+ async function tick(force=false){
+  clearTimeout(timer);
+  if(document.hidden||navigator.onLine===false)return;
+  if(running){again||=force;return}
+  running=true;
+  try{await refresh(force||cycle++%2===0);misses=0}
+  catch{misses=Math.min(3,misses+1)}
+  finally{
+   running=false;
+   if(again){again=false;wake()}
+   else if(!document.hidden)timer=setTimeout(tick,6000*2**misses);
+  }
+ }
+ function wake(){clearTimeout(timer);timer=setTimeout(()=>tick(true),180)}
+ for(const name of ['focus','online','pageshow'])window.addEventListener(name,wake);
+ document.addEventListener('visibilitychange',wake);
+ window.addEventListener('pagehide',()=>clearTimeout(timer));
+ timer=setTimeout(tick,6000);
+  let noticeTimer;
+ function notify(message){
+  let node=pmBy('pvLiveNotice');
+  if(!node){
+   node=document.createElement('div');node.id='pvLiveNotice';node.setAttribute('role','status');
+   node.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9998;width:max-content;max-width:90vw;background:#0c2843;color:white;font-size:14px;font-weight:600;border-left:4px solid #ff531b;border-radius:10px;box-shadow:0 6px 20px #091e3522;padding:13px 18px;pointer-events:none';
+   document.body.append(node);
+  }
+  node.textContent=message;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>node.remove(),3500);
+ }
+ async function rpc(name,params){
+  const {data,error}=await supabaseClient.rpc(name,params);
+  if(error)throw error;
+  return data;
+ }
+ async function refresh(deep){
+  const u=shipAccountUser?.id;
+  if(u&&visible(pmBy('prProfile'))){
+   const seq=prSequence,info=await rpc('pv_ref_profile');
+   if(seq===prSequence&&u===shipAccountUser?.id&&visible(pmBy('prProfile'))){
+    const root=pmBy('prProfile');
+    if(!root.querySelector('code'))return pvRefProfile();
+    const label=pmText('Kullanılabilir kupon','Available coupons')+' · '+info.available;
+    const prev=root.querySelector('strong');
+    if(Number(prev.textContent.split('·')[1])<info.available)notify(pmText('Yeni %10 indirim kuponun hazır!','Your new 10% coupon is ready!'));
+    if(prev.textContent!==label)prev.textContent=label;
+   }
+   return;
+  }
+  if(u&&!pmLoading&&visible(pmBy('pmOrderPane'))){
+   const seq=pmOrderSeq,data=await rpc('shipshop_my_orders');
+   if(seq===pmOrderSeq&&u===shipAccountUser?.id&&Array.isArray(data)&&(pmFailure||!same(pmRows,data))){
+    if(!pmFailure)notify(pmText('Siparişlerin güncellendi.','Your orders have been updated.'));pmRows=data;pmFailure=false;pmDraw();
+   }
+   return;
+  }
+  const offer=currentShipShopOffer,detail=pmDetail,seq=shipTrackingQuerySequence;
+  const active=()=>offer===currentShipShopOffer&&detail===pmDetail&&seq===shipTrackingQuerySequence&&u===shipAccountUser?.id&&visible(pmBy('trackingResult'))&&!visible(pmBy('shipDemoPayOverlay'))&&!pmBy('trackingButton').disabled&&!document.querySelector('[data-demo-submit]:disabled');
+  if(!offer||!detail||!active())return;
+  const no=offer.request_no,phone=offer.phone,args={p_request_no:no,p_phone:phone};
+  const data=await rpc('lookup_shipshop_cart_request',args);
+  if(!active())return;
+  if(!data?.request_no){
+   pmResetLookup();pmBy('trackingMessage').textContent=pmText('Sipariş artık görüntülenemiyor.','Order no longer available.');return;
+  }
+  const busy=()=>pmBy('shipConversationSend')?.disabled||document.querySelector('.track-decision-actions button:disabled');
+  if(!same(data,detail.data)&&!busy()){
+   const old=pmBy('shipConversation'),input=pmBy('shipConversationText'),focused=input&&document.activeElement===input;
+   notify(pmText('Sipariş bilgileri güncellendi.','Order details updated.'));offer.revision=data.quote_revision;
+   pmPaintDetail(data,true,input?old:null);
+   if(focused)input.focus({preventScroll:true});
+   return;
+  }
+  const tasks=[];
+  const history=pmBy('shipConversationHistory');
+  if(history&&u&&!busy())tasks.push(rpc('shipshop_messages_for_order',{p_request_no:no}).then(rows=>{
+   if(!active()||busy()||!history.isConnected||!Array.isArray(rows))return;
+   const html=liveHistory(rows,shipLang==='en');
+   if(history.liveHtml===html)return;
+   const bottom=history.scrollHeight-history.scrollTop-history.clientHeight<40;
+   history.innerHTML=history.liveHtml=html;
+   if(bottom)history.scrollTop=history.scrollHeight;
+  }));
+  if(deep){
+   tasks.push(loadShipDeliveryTracking(no,phone));
+   if(data.quote_decision==='accepted'){
+    tasks.push(loadShipPaymentTracking(no,phone,true));
+    const pay=prPayment,action=pmBy('shipDemoPayAction');
+    if(u&&action)tasks.push(rpc('pv_demo_options',args).then(info=>{
+     if(!info||!active()||pay!==prPayment||!action.isConnected||action.liveState===JSON.stringify(info))return;
+     const chosen=pay?.id,selected=action.querySelector('select')?.value;
+     prPayment=null;
+     return prLoadPayment(action,no,phone,info).then(()=>{
+      const pick=action.querySelector('select');
+      if(pick&&info.coupons.some(c=>c.id===selected)){
+       pick.value=selected;if(chosen===selected)action.querySelector('.prPick button').click();
+      }
+     });
+    }));
+   }
+  }
+  await Promise.allSettled(tasks);
+ }
+
 })();
 </script>
 </body>
