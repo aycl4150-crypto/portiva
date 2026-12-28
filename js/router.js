@@ -10,12 +10,13 @@ window.pvRoute=(()=>{
   sepetim:['Sepetim','My cart'],teslimat:['Teslimat bilgileri','Delivery details'],basarili:['Talebin alındı','Request received'],
   'siparis-takip':['Sipariş takibi','Track order'],'siparis-detayi':['Sipariş detayı','Order details'],odeme:['Ödeme','Payment'],
   giris:['Giriş yap','Log in'],kayit:['Kayıt ol','Sign up'],profil:['Profilim','My profile'],siparislerim:['Siparişlerim','My orders'],
-  'siparis-bagla':['Sipariş bağla','Link order']
+  'siparis-bagla':['Sipariş bağla','Link order'],
+  'bildirim-merkezi':['Bildirim Merkezi','Notifications'],kuponlarim:['Kuponlarım','My coupons'],'destek-merkezi':['Destek Merkezi','Support'],'veri-tasarrufu':['Veri Tasarrufu','Data saver']
  };
- const english={"siparis-olustur": "create-order", "urun": "product", "sepetim": "cart", "teslimat": "delivery", "basarili": "success", "siparis-takip": "track-order", "siparis-detayi": "order-details", "odeme": "payment", "giris": "login", "kayit": "register", "profil": "profile", "siparislerim": "orders", "siparis-bagla": "link-order", "hesabim": "account", "": ""};
+ const english={"siparis-olustur": "create-order", "urun": "product", "sepetim": "cart", "teslimat": "delivery", "basarili": "success", "siparis-takip": "track-order", "siparis-detayi": "order-details", "odeme": "payment", "giris": "login", "kayit": "register", "profil": "profile", "siparislerim": "orders", "siparis-bagla": "link-order", "hesabim": "account", "bildirim-merkezi":"notifications", "kuponlarim":"coupons", "destek-merkezi":"support", "veri-tasarrufu":"data-saver", "": ""};
  const enCats=['electronics','clothing','personal-essentials','technical-supplies','food-and-drinks','other'];
  const cats=['elektronik','giyim','kisisel-ihtiyaclar','teknik-malzemeler','yiyecek-icecek','diger'];
- const names=Object.keys(fields),members=['profil','siparislerim','siparis-bagla'],auth=['giris','kayit'];
+ const names=Object.keys(fields),members=['profil','siparislerim','siparis-bagla','bildirim-merkezi','kuponlarim','destek-merkezi','veri-tasarrufu'],auth=['giris','kayit'];
  const ns='pvRoute:'+root.pathname;
  const get=k=>{try{return JSON.parse(sessionStorage.getItem(ns+k))}catch{return null}};
  const set=(k,v)=>{try{sessionStorage.setItem(ns+k,JSON.stringify(v))}catch{}};
@@ -26,7 +27,7 @@ window.pvRoute=(()=>{
  let offsets=get('positions')||{},privateData=get('views')||{};
  function clearPrivate(){privateData={};set('views',{})}
  function screen(){
-  if(block('shipAccount'))return !shipAccountUser?(shipAccountMode==='register'?'kayit':'giris'):pvProfileActive?'profil':pmBinding?'siparis-bagla':'siparislerim';
+  if(block('shipAccount'))return !shipAccountUser?(shipAccountMode==='register'?'kayit':'giris'):window.pvHubPage?.page()||(pvProfileActive?'profil':pmBinding?'siparis-bagla':'siparislerim');
   if(block('tracking'))return $('shipDemoPayOverlay').style.display==='flex'?'odeme':pmDetail&&currentShipShopOffer?'siparis-detayi':'siparis-takip';
   for(const [id,page] of Object.entries({categories:'siparis-olustur',requestForm:'urun',cartSection:'sepetim',checkoutSection:'teslimat',success:'basarili'}))if(block(id))return page;
   return '';
@@ -124,6 +125,7 @@ window.pvRoute=(()=>{
      if(Number.isSafeInteger(data.types)&&Number.isSafeInteger(data.units))pvShowSummary(data.types,data.units);
      else $('successSummary').innerText=data.summary;
      $('copyFeedback').textContent='';break;
+    case 'bildirim-merkezi':case 'kuponlarim':case 'destek-merkezi':case 'veri-tasarrufu':window.pvHubPage.restore(page);break;
     case 'profil':pvOpenProfile();break;
     case 'siparislerim':showShipAccount(true);break;
     case 'siparis-bagla':showShipAccount(true);pmSwitch(true);break;

@@ -1,5 +1,6 @@
 function pmTab(){
  window.pvRoute?.schedule();
+ if(window.pvHubPage?.accountTab()){++prSequence;pmBy('prProfile').replaceChildren();return}
  if(pvProfileActive)setTimeout(()=>void pvRefProfile(),0);
  else{++prSequence;pmBy('prProfile').replaceChildren()}
  pmBy('pvProfilePane').hidden=!pvProfileActive;pmBy('pvProfileBtn').setAttribute('aria-pressed',String(pvProfileActive));
@@ -10,6 +11,7 @@ function pmTab(){
  pmBy('pmHere').textContent=pmBinding?pmText('Sipariş bağla','Link order'):pmText('Siparişlerim','My orders');
 }
 function pmSwitch(link){
+ window.pvHubPage?.leave();
  pvProfileActive=false;
  pmBinding=link;pmTab();shipAuthMsg('');
  if(!link){pmDraw();if(!pmLoading)void shipLoadOrders()}

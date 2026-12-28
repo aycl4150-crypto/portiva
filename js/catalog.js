@@ -77,6 +77,7 @@ let retainedPhoto=null;
 
 function hideAll() {
   window.pvRoute?.leaving();
+  window.pvHubPage?.leave();
   if(document.getElementById('tracking').style.display==='block')pmResetLookup();
   window.pvClose?.();
   closeMobileMenu();
