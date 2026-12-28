@@ -3004,15 +3004,26 @@ function openSuccessTracking(){
 // Customer account, independent of existing guest checkout
 let shipAccountUser=null;
 let pvContactOwner=null;
+const pvVesselEdits=new Set();
+const pvDeliveryForm=document.getElementById('checkoutForm');
+// Keep deliberate edits, including a cleared IMO, for this order only.
+pvDeliveryForm.addEventListener('input',({target})=>{
+ if(target.name==='vessel_name'||target.name==='imo_number')pvVesselEdits.add(target.name);
+});
+pvDeliveryForm.addEventListener('reset',()=>pvVesselEdits.clear());
 function pvFillContact(){
  const form=document.getElementById('checkoutForm'), user=shipAccountUser;
  const owner=user?.id||null;
  if(pvContactOwner!==owner){
   form.elements.customer_name.value='';form.elements.phone.value='';
+  form.elements.vessel_name.value='';form.elements.imo_number.value='';
+  pvVesselEdits.clear();
   pvContactOwner=owner;
  }
  if(!user)return;
  const m=user.user_metadata||{};
+ if(!pvVesselEdits.has('vessel_name'))form.elements.vessel_name.value=String(m.portiva_vessel??'').trim();
+ if(!pvVesselEdits.has('imo_number'))form.elements.imo_number.value=String(m.portiva_imo??'').trim();
  if(!form.elements.customer_name.value)form.elements.customer_name.value=m.full_name||m.customer_name||m.name||'';
  if(!form.elements.phone.value)form.elements.phone.value=m.phone||m.phone_number||user.phone||'';
 }
