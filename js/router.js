@@ -206,6 +206,7 @@ window.pvRoute=(()=>{
   const source=button?.getAttribute('onclick')||'';
   if(!/^(showCart|showCategories|showHome|showCheckout|selectCategory|pvBackFromProduct|pvEdit|pvOpenProfile|showShipAccount|pmSwitch|pvOrderNavigation|showTracking|pvGo)\(/.test(source))return;
   if(opening){++seq;opening=false}
+  if(source.startsWith("pvGo(")){anim?.skipTransition?.();return;}
   if(!document.startViewTransition||reduced.matches||!button.onclick)return;
   const partial=members.includes(current.page)&&/^(pmSwitch|pvOpenProfile)/.test(source);
   const node=document.querySelector(partial?'.pm-space':'main');
@@ -216,10 +217,11 @@ window.pvRoute=(()=>{
   document.documentElement.classList.toggle('pv-reverse',backwards);
   document.querySelectorAll('[style*="view-transition-name"]').forEach(n=>n.style.viewTransitionName='');
   node.style.viewTransitionName='pvcontent';
+  const header=$('pageTop');header.style.viewTransitionName='pvheader';
   const vt=document.startViewTransition(()=>{if(anim===vt&&button.isConnected)click.call(button,e)});
   anim=vt;
   vt.ready.catch(()=>{});
-  const cleanup=()=>{if(anim===vt){node.style.viewTransitionName='';anim=null}};
+  const cleanup=()=>{if(anim===vt){node.style.viewTransitionName='';header.style.viewTransitionName='';anim=null}};
   vt.finished.then(cleanup,cleanup);
  },true);
  return {start,leaving,schedule,title,clearPrivate,rememberView,remember};

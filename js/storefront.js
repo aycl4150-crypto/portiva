@@ -34,10 +34,18 @@ function closeResults(){
 }
 function closeLang(){lang.hidden=true;choose.setAttribute('aria-expanded','false')}
 window.pvClose=()=>{closeResults();closeLang()};
+let helpScroll=0;
 window.pvGo=id=>{
- hideAll();$('#home').style.display='block';
  const node=document.getElementById(id);
- node.setAttribute('tabindex','-1');node.focus({preventScroll:true});node.scrollIntoView({block:'start'});
+ if(!node)return;
+ const turn=++helpScroll;
+ if($('#home').style.display!=='block')showHome();
+ else {pvClose();closeMobileMenu();}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(turn!==helpScroll||$('#home').style.display!=='block')return;
+  node.setAttribute('tabindex','-1');node.focus({preventScroll:true});
+  node.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ }));
 };
 window.pvLocalize=lng=>{
  const box=$('#langName');
