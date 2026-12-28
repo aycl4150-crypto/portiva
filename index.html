@@ -1892,6 +1892,34 @@ body:has(#pfCrop[open]){overflow:hidden}
  #pvProfilePane small{font-size:12px}
 }
 </style>
+<style>#shipAuthForm #prFlag{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;font-weight:600;cursor:pointer}
+#shipAuthForm #prHasCode{appearance:auto;flex:0 0 16px;width:16px;height:16px;min-height:0;accent-color:#ff531b;cursor:pointer;margin:0;padding:0}
+#prCodeLine[hidden]{display:none!important}
+#prCodeLine .pm-field{margin:8px 0 4px!important}
+#prHelp{display:block;color:#506880;font-size:12px;line-height:1.4}
+#prProfile{display:flex;align-items:center;flex-wrap:wrap;gap:16px 26px;padding:22px 28px;margin-top:16px}
+#prProfile:empty{display:none}
+.prDesc{flex:1 1 315px}
+#prProfile h2{font-size:17px;margin:0;color:#0e2945}
+#prProfile p{font-size:13px;line-height:1.6;color:#54687e;margin:6px 0}
+#prProfile strong{font-size:13px;color:#ab3c0e}
+.prShare,.prPick,.prHead,.prBill>div,#prAmount{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.prShare{border-radius:11px;background:#fff6ef;border:1px dashed #ea9765;padding:8px 8px 8px 14px}
+.prShare code{font-size:16px;letter-spacing:1px;font-weight:bold;color:#0e2945;user-select:all}
+.prShare button,.pm .prPick button{border:0;color:white;background:#0c2843;font-weight:bold;border-radius:8px;padding:10px 15px;min-height:38px;font-size:13px;cursor:pointer}
+.prTicket{padding:16px;border-radius:12px;border:1px dashed #e7a379;background:#fff8f2;margin:16px 0 12px}
+.prHead span{color:#aa3c0a;font-size:14px;font-weight:700}
+.prPick{margin:13px 0 10px}
+.prPick select{min-width:0;flex:1 1 140px;background:white;border:1px solid #d7dfe7;border-radius:8px;padding:9px 10px;height:40px;color:#112c46;font:inherit;font-size:14px}
+.pm .prPick button[aria-pressed=true]{background:white;box-shadow:inset 0 0 0 1px #d7dfe7;color:#9a360d}
+.pm .prTicket small{line-height:1.5;margin:0;font-size:12px}
+.prBill{font-size:14px;margin:16px 0;line-height:1.8}
+.prBill>div:last-child{font-size:16px;font-weight:700}
+.prBill>div:not(:first-child):last-child{border-top:1px solid #e2e8ee;margin-top:8px;padding-top:8px}
+.prSaving{color:#10714d}
+#prAmount{font-weight:bold;margin:14px 0}
+@media(max-width:540px){#prProfile{padding:18px}.prShare{width:100%}.prShare code{font-size:14px}.prTicket{padding:12px}.prPick button{flex:auto}}
+</style>
 </head>
 
 <body>
@@ -2220,6 +2248,10 @@ body:has(#pfCrop[open]){overflow:hidden}
      <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-mail" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3ZM3 6l9 7 9-7"/></svg><input id="shipEmail" type="email" autocomplete="email" placeholder="E-posta adresini gir" maxlength="254" required></div>
      <label for="shipPassword">Şifre</label>
      <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-lock" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3Zm0 0V7a5 5 0 0 1 10 0v3m-5 4v3"/></svg><input id="shipPassword" type="password" autocomplete="current-password" placeholder="En az 6 karakter" minlength="6" required><button type="button" id="pmEye" onclick="pmPassword()" title="Şifreyi göster" aria-pressed="false"><svg aria-hidden="true" class="pm-i pm-i-eye" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12q10-15 20 0-10 15-20 0Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button></div>
+     <div id="prSignup" hidden data-no-translate>
+      <label id="prFlag"><input type="checkbox" id="prHasCode" aria-controls="prCodeLine"><span id="prLabel"></span></label>
+      <div id="prCodeLine" hidden><div class="pm-field"><input id="prCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-describedby="prHelp" disabled></div><small id="prHelp"></small></div>
+     </div>
      <button id="pvForgot" type="button" data-no-translate>Şifremi unuttum</button><div id="shipAuthMessage" role="status" class="pm-notice" data-no-translate></div><button type="button" id="pvResend" hidden data-no-translate style="background:none;border:0;color:#b83d12;font-weight:700;cursor:pointer;padding:8px 0;text-align:left" onclick="pvResendVerification()">Doğrulama e-postasını tekrar gönder</button>
      <button class="pm-btn pm-main" id="shipAuthSubmit" type="submit"><span data-no-translate></span><svg aria-hidden="true" class="pm-i pm-i-right" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
     </form>
@@ -2269,6 +2301,7 @@ body:has(#pfCrop[open]){overflow:hidden}
    <button class="pm-btn pm-accent" id="pvProfileSave" type="submit"><svg aria-hidden="true" class="pm-i pm-i-check" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span data-en="Save changes">Değişiklikleri kaydet</span></button>
   </div>
  </form>
+ <section id="prProfile" class="pm-paper" data-no-translate></section>
  <dialog id="pfCrop" aria-labelledby="pfTitle">
    <div class="pfBar"><h2 id="pfTitle" data-en="Crop profile photo">Fotoğrafı kırp</h2>
     <button type="button" id="pfClose" aria-label="Kapat"><svg aria-hidden="true" class="pm-i pm-i-close" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
@@ -2318,6 +2351,7 @@ body:has(#pfCrop[open]){overflow:hidden}
 <div id="shipDemoPayOverlay" role="dialog" aria-modal="true" aria-label="Demo payment" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(9,22,38,.7);align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)closeShipDemoPayment()">
  <div style="width:min(100%,480px);max-height:90vh;overflow:auto;background:white;border-radius:16px;padding:24px;color:#152a44;box-shadow:0 16px 48px #0003">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 data-demo-title style="margin:0;font-size:23px">Demo Kart Ödemesi</h2><button type="button" onclick="closeShipDemoPayment()" aria-label="Close" style="border:0;background:#e9eef5;border-radius:8px;padding:8px 12px;cursor:pointer">✕</button></div>
+  <div id="prAmount" data-no-translate></div>
   <p data-demo-notice style="margin:14px 0;background:#fff2d8;color:#6e4600;padding:12px;border-radius:9px;font-weight:600">YALNIZCA TEST EKRANI — Gerçek kart bilgilerinizi girmeyin.</p>
   <div style="display:grid;gap:12px">
    <label><span data-demo-number>Kart Numarası</span><input type="text" value="4242 4242 4242 4242" readonly autocomplete="off" style="width:100%;padding:11px;border:1px solid #ccd6e2;border-radius:8px;margin-top:5px;background:#f2f5f9"></label>
@@ -2354,8 +2388,6 @@ async function loadShipPaymentTracking(requestNo,phone){
   const {data:demoInfo}=await supabaseClient.rpc('shipshop_demo_payment_status',{p_request_no:requestNo,p_phone:phone});
   if(!box.isConnected)return;
   const demoDone=demoInfo===true;
-  const demoAction=document.getElementById('shipDemoPayAction');
-  if(demoAction&&demoDone)demoAction.innerHTML=`<b style="color:#17643a">${english?'✓ Demo payment completed':'✓ Demo ödeme tamamlandı'}</b>`;
   const steps=document.querySelectorAll('.track-steps .track-step');
   if(demoDone&&steps[4])steps[4].title=english?'Demo payment completed':'Demo ödeme tamamlandı';
   box.innerHTML=`${demoDone?`<div style="font-weight:700;color:#17643a;margin-bottom:8px">${english?'✓ Demo payment completed (test only)':'✓ Demo ödeme tamamlandı (yalnızca test)'}</div>`:''}<strong>${english?'Payment Status':'Ödeme Durumu'}</strong><div style="margin-top:8px">${english?'Order total':'Sipariş tutarı'}: <b>${fmt(total)}</b></div><div>${english?'Paid':'Ödenen'}: <b>${fmt(paid)}</b></div><div>${english?'Remaining':'Kalan'}: <b>${fmt(left)}</b></div><small>${english?'Actual collections are recorded separately by PORTIVA. Demo payment does not count as real money.':'Gerçek tahsilatlar PORTIVA tarafından ayrıca kaydedilir. Demo ödeme gerçek tahsilat sayılmaz.'}</small>`;
@@ -2748,7 +2780,7 @@ function renderTrackItem(item, index) {
 }
 function trackDecisionPanel(request){
   if(request.quote_total===null || request.quote_total===undefined) return "";
-  if(request.quote_decision==="accepted")return `<div class="track-decision"><b>✓ ${shipLang==='en'?'Quote accepted.':'Teklifi kabul ettin.'}</b><small>${shipLang==='en'?'Check your order progress above.':'Siparişinin güncel aşamalarını yukarıdan takip edebilirsin.'}</small><div id="shipDemoPayAction" style="margin-top:12px"><button type="button" class="track-accept" onclick="showShipDemoPayment()">${shipLang==='en'?'Pay Now (Demo)':'Ödeme Yap (Demo)'}</button></div></div>`;
+  if(request.quote_decision==="accepted")return `<div class="track-decision"><b>✓ ${shipLang==='en'?'Quote accepted.':'Teklifi kabul ettin.'}</b><small>${shipLang==='en'?'Check your order progress above.':'Siparişinin güncel aşamalarını yukarıdan takip edebilirsin.'}</small><div id="shipDemoPayAction" data-no-translate style="margin-top:12px">${shipLang==='en'?'Loading payment…':'Ödeme bilgileri yükleniyor…'}</div></div>`;
   if(request.quote_decision==="rejected"){
     const end=request.quote_expires_at?new Date(request.quote_expires_at):null;
     return `<div class="track-decision"><b>Teklifi reddettin.</b><small><span>Yeni teklif için son süre:</span> ${end&&!isNaN(end.getTime())?escapeHTML(end.toLocaleString(shipLang === "en" ? "en-GB" : "tr-TR")):"24 saat"}. <span>Yeni teklif gelmezse talep otomatik silinir.</span></small></div>`;
@@ -2758,7 +2790,60 @@ function trackDecisionPanel(request){
 }
 
 // Demo only: never request, transmit or store actual payment card credentials.
+let prPayment=null;
+async function prLoadPayment(action,no,phone){
+ const owner=shipAccountUser?.id,offer=currentShipShopOffer,t=pmText;
+ if(!owner){action.textContent=t('Ödeme için giriş yapıp siparişi hesabına bağla.','Sign in and link your order to pay.');return}
+ const args={p_request_no:no,p_phone:phone};
+ action.textContent=t('Kuponlar kontrol ediliyor…','Checking coupons…');
+ const current=()=>action.isConnected&&offer===currentShipShopOffer&&owner===shipAccountUser?.id;
+ try{
+  const {data,error}=await supabaseClient.rpc('pv_demo_options',args);
+  if(!current())return;
+  if(error)throw error;
+  if(!data){action.textContent=t('Ödeme için siparişi hesabına bağla.','Link this order to your account to pay.');return}
+  const due=Number(data.due),discount=Number(data.discount),list=data.coupons;
+  if(data.done){
+   const r=data.receipt;
+   action.innerHTML=`<b style="color:#17643a">✓ ${t('Demo ödeme tamamlandı','Demo payment completed')}</b>`+
+    (r?`<div class="prBill"><div>${t('Kupon indirimi','Coupon discount')} <b>−${trackMoney(r.discount)}</b></div><div>${t('Demo ödeme tutarı','Demo payment amount')} <b>${trackMoney(r.net)}</b></div></div>`:'');
+   return;
+  }
+  if(!(due>0)){action.textContent=t('Ödenecek tutar kalmadı.','No remaining balance.');return}
+  let coupon=null;
+  const pay={args,offer,current,owner,net:due,id:null,action};
+  prPayment=pay;
+  action.innerHTML=(list.length?`<div class="prTicket">
+   <div class="prHead"><b>${t('İndirim kuponlarım','My coupons')} · ${list.length}</b><span>${t('%10 indirim','10% off')}</span></div>
+   <div class="prPick"><select aria-label="${t('Kupon seç','Select coupon')}"></select><button type="button"></button></div>
+   <small>${t('Ödeme başına bir kupon kullanabilirsin. Kuponun yalnızca demo ödeme tamamlandığında kullanılır.','One coupon per payment. It is used only when demo payment is complete.')}</small>
+  </div>`:'')+`<div class="prBill" aria-live="polite"></div><button type="button" class="track-accept">${t('Ödeme Yap (Demo)','Pay Now (Demo)')}</button>`;
+  const pick=action.querySelector('select'),toggle=action.querySelector('.prPick button');
+  const render=()=>{
+   pay.net=coupon?Math.round((due-discount)*100)/100:due;pay.id=coupon?.id||null;
+   if(pick){
+    pick.disabled=!!coupon;toggle.textContent=coupon?t('Kaldır','Remove'):t('Uygula','Apply');
+    toggle.setAttribute('aria-pressed',String(!!coupon));
+   }
+   action.querySelector('.prBill').innerHTML=(coupon?`<div>${t('Kalan tutar','Balance')} <b>${trackMoney(due)}</b></div><div class="prSaving">${t('Kupon indirimi (%10)','Coupon discount (10%)')} <b>−${trackMoney(discount)}</b></div>`:'')+`<div>${t('Ödenecek tutar','Amount due')} <b>${trackMoney(pay.net)}</b></div>`;
+  };
+  if(pick){
+   list.forEach((c,i)=>pick.add(new Option((c.kind==='welcome'?t('Hoş geldin','Welcome'):t('Referans','Referral'))+' · '+(i+1),c.id)));
+   toggle.onclick=()=>{action.querySelector('[role=alert]')?.remove();coupon=coupon?null:list[pick.selectedIndex];render()};
+  }
+  render();
+  action.querySelector('.track-accept').onclick=()=>{if(current()&&pay===prPayment)showShipDemoPayment()};
+ }catch{
+  if(!current())return;
+  action.textContent=t('Ödeme bilgileri yüklenemedi. ','Payment details unavailable. ');
+  const b=document.createElement('button');b.type='button';b.textContent=t('Tekrar dene','Retry');
+  b.onclick=()=>prLoadPayment(action,no,phone);action.append(b);
+ }
+}
+
 function showShipDemoPayment(){
+ if(!prPayment?.current())return;
+ pmBy('prAmount').innerHTML=pmText('Ödenecek tutar','Amount due')+'<b>'+trackMoney(prPayment.net)+'</b>';
  const english=shipLang==='en';
  const overlay=document.getElementById('shipDemoPayOverlay');
  if(!overlay)return;
@@ -2777,19 +2862,30 @@ async function simulateShipDemoPayment(){
  const english=shipLang==='en';
  const output=document.querySelector('#shipDemoPayOverlay [data-demo-result]');
  const btn=document.querySelector('#shipDemoPayOverlay [data-demo-submit]');
- const activeOffer=currentShipShopOffer;
- const no=document.getElementById('trackingNumber')?.value.trim().toUpperCase();
- const phone=document.getElementById('trackingPhone')?.value.trim();
- if(!no||!phone){output.textContent=english?'Track an order first.':'Önce siparişini sorgula.';return;}
+ const pay=prPayment;
+ if(!pay?.current()||btn.disabled)return;
  btn.disabled=true;
  try{
-  const {data,error}=await supabaseClient.rpc('shipshop_demo_payment_complete',{p_request_no:no,p_phone:phone});
-  if(error)throw error;
-  if(!data)throw new Error(english?'Order could not be verified.':'Sipariş doğrulanamadı. Giriş yapıp siparişini hesabına bağlamalısın.');
-  output.textContent=english?'Demo payment completed. No real money was charged.':'Demo ödeme tamamlandı. Gerçek para tahsil edilmedi.';
-  if(currentShipShopOffer===activeOffer)document.getElementById('trackingForm').requestSubmit();
-  setTimeout(closeShipDemoPayment,850);
- }catch(err){output.textContent=(english?'Demo payment failed: ':'Demo ödeme kaydedilemedi: ')+err.message;}
+  const {data,error}=await supabaseClient.rpc('pv_demo_finish',{...pay.args,p_coupon:pay.id,p_expected:pay.net});
+  if(!pay.current()||prPayment!==pay)return;
+  if(error||!data?.ok)throw error;
+  prPayment=null;
+  output.textContent=pmText('Demo ödeme tamamlandı. Gerçek para tahsil edilmedi.','Demo payment completed. No real money was charged.');
+  pay.action.textContent=output.textContent;
+  closeShipDemoPayment();
+  void prLoadPayment(pay.action,pay.args.p_request_no,pay.args.p_phone);
+  void loadShipPaymentTracking(pay.args.p_request_no,pay.args.p_phone);
+ }catch(err){
+  if(pay.current()&&prPayment===pay){
+   prPayment=null;closeShipDemoPayment();
+   await prLoadPayment(pay.action,pay.args.p_request_no,pay.args.p_phone);
+   if(pay.current()&&prPayment?.action===pay.action){
+    const note=document.createElement('small');note.role='alert';note.style.color='#a23314';
+    note.textContent=pmText('Ödeme tamamlanamadı. Güncel tutarı ve kupon seçimini kontrol et.','Payment failed. Check the refreshed amount and coupon selection.');
+    pay.action.prepend(note);
+   }
+  }
+ }
  finally{btn.disabled=false;}
 }
 
@@ -2875,7 +2971,10 @@ function pmPaintDetail(data,switching=false){
  const result=pmBy('trackingResult'),draft=pmBy('shipConversationText')?.value||'';
  const {request_no:no,phone}=currentShipShopOffer;
  pmDetail={data,lang:pmText('tr','en')};
+ prPayment=null;closeShipDemoPayment();
  result.innerHTML=renderTracking(data);
+ const action=pmBy('shipDemoPayAction');
+ if(action)void prLoadPayment(action,no,phone);
  shipRefreshPrices();pmBy('pmLookup').hidden=true;result.style.display='block';
  if(!switching)window.scrollTo(0,0);
  void loadShipPaymentTracking(no,phone).catch(()=>{});
@@ -3206,7 +3305,47 @@ function pvOpenProfile(){
  if(!already)profileUI.reset();
  shipAuthMsg('');pmTab();window.scrollTo(0,0);
 }
+function pvRefSync(register){
+ const flag=pmBy('prHasCode'),field=pmBy('prCode');
+ flag.disabled=!register;
+ const show=register&&flag.checked;
+ pmBy('prCodeLine').hidden=!show;field.disabled=!show;field.required=show;
+ pmBy('prLabel').textContent=pmText('Referans kodum var','I have a referral code');
+ field.placeholder=pmText('Referans kodu','Referral code');
+ field.setAttribute('aria-label',field.placeholder);
+ pmBy('prHelp').textContent=pmText('E-postanı doğruladığında ikiniz de birer %10 indirim kuponu kazanırsınız.','Confirm your email to get a 10% coupon for each of you.');
+}
+pmBy('prHasCode').onchange=()=>{
+ pvRefSync(true);pvSizeAuth();
+ if(pmBy('prHasCode').checked)pmBy('prCode').focus();
+};
+pmBy('prCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[\s-]/g,'')};
+let prSequence=0;
+async function pvRefProfile(){
+ const seq=++prSequence,u=shipAccountUser?.id,root=pmBy('prProfile'),t=pmText;
+ root.replaceChildren();
+ if(!u||!pvProfileActive)return;
+ root.innerHTML=`<div class="prDesc"><h2>${t('Referans kodum','My referral code')}</h2><p>${t('Kodunla kaydolan arkadaşın e-postasını doğruladığında ikiniz de tek kullanımlık %10 indirim kuponu kazanırsınız.','When a friend signs up with your code and confirms their email, you each receive a single-use 10% coupon.')}</p><strong role="status">…</strong></div>`;
+ const msg=root.querySelector('strong');
+ try{
+  const {data,error}=await supabaseClient.rpc('pv_ref_profile');
+  if(seq!==prSequence||shipAccountUser?.id!==u)return;
+  if(error||!data?.code)throw error;
+  msg.textContent=t('Kullanılabilir kupon','Available coupons')+' · '+data.available;
+  const group=document.createElement('div');group.className='prShare';
+  group.innerHTML=`<code></code><button type="button">${t('Kopyala','Copy')}</button>`;
+  const code=group.querySelector('code'),b=group.querySelector('button');code.textContent=data.code;
+  b.onclick=async()=>{
+   try{await navigator.clipboard.writeText(data.code);b.textContent=t('Kopyalandı','Copied')}
+   catch{window.getSelection().selectAllChildren(code);msg.textContent=t('Kodu seçip kopyalayabilirsin.','Select and copy the code.')}
+  };
+  root.append(group);
+ }catch{msg.textContent=t('Kod yüklenemedi. Profili tekrar aç.','Could not load code. Reopen your profile.')}
+}
+
 function pmTab(){
+ if(pvProfileActive)setTimeout(()=>void pvRefProfile(),0);
+ else{++prSequence;pmBy('prProfile').replaceChildren()}
  pmBy('pvProfilePane').hidden=!pvProfileActive;pmBy('pvProfileBtn').setAttribute('aria-pressed',String(pvProfileActive));
  if(pvProfileActive){pmBy('pmClaimPane').hidden=true;pmBy('pmOrderPane').hidden=true;pmBy('pmListBtn').setAttribute('aria-pressed','false');pmBy('pmLinkBtn').setAttribute('aria-pressed','false');pmBy('pmHere').textContent=pmText('Profilim','My profile');return;}
 
@@ -3224,6 +3363,7 @@ function pvSizeAuth(){
  const panel=document.querySelector('#shipAuthGuest .pm-login .pm-inner');
  if(!panel||!panel.clientWidth)return;
  const clone=panel.cloneNode(true);clone.style.cssText=`position:absolute;visibility:hidden;pointer-events:none;width:${panel.getBoundingClientRect().width}px;min-height:0;height:auto;box-sizing:border-box;`;
+ clone.querySelector('#prSignup').hidden=false;
  const contact=clone.querySelector('#pvRegisterContact');contact.hidden=false;
 
  contact.style.display='block';contact.style.marginBottom='10px';
@@ -3276,7 +3416,7 @@ function shipAccountRender(){
   pmBy(btn).classList.toggle('active',on);pmBy(btn).setAttribute('aria-pressed',String(on));
  }
  pmBy('pvForgot').hidden=register;pmBy('pvForgot').textContent=pmText('Şifremi unuttum','Forgot password?');
- pmBy('pvRegisterContact').hidden=!register;
+ pmBy('pvRegisterContact').hidden=!register;pmBy('prSignup').hidden=!register;pvRefSync(register);
  requestAnimationFrame(pvSizeAuth);
  for(const field of ['pvRegisterName','pvRegisterPhone']){pmBy(field).disabled=!register;pmBy(field).required=register;}
  pvSyncTel(register);pmBy('shipPassword').autocomplete=register?'new-password':'current-password';
@@ -3422,8 +3562,18 @@ pmBy('shipAuthForm').addEventListener('submit',async e=>{
  try{
   const email=pmBy('shipEmail').value.trim(),password=pmBy('shipPassword').value;
   if(register&&!pvTel.isValidNumber()){shipAuthMsg(pmText('Seçtiğin ülkeye uygun bir telefon numarası gir.','Enter a valid number for the selected country.'),true);pmBy('pvRegisterPhone').focus();return;}
-  const {data,error}=register?await supabaseClient.auth.signUp({email,password,options:{...pvEmailOptions(),data:{full_name:pvNormalizeRegisterName(pmBy('pvRegisterName').value).trim(),phone:pvTel.getNumber()}}}):await supabaseClient.auth.signInWithPassword({email,password});
+  const ref=register&&pmBy('prHasCode').checked?pmBy('prCode').value.trim().toUpperCase():'';
+  if(register&&pmBy('prHasCode').checked){
+   const result=/^[A-F0-9]{10}$/.test(ref)?await supabaseClient.rpc('pv_ref_valid',{p_code:ref}):{data:false};
+   if(result.error||result.data!==true){
+    shipAuthMsg(result.error?pmText('Kod kontrol edilemedi. Tekrar dene.','Unable to verify the code. Try again.'):pmText('Referans kodu geçersiz. Kodu kontrol et.','Invalid referral code. Check your code.'),true);
+    pmBy('prCode').focus();return;
+   }
+   if(shipAccountMode!=='register'||!pmBy('prHasCode').checked||ref!==pmBy('prCode').value.trim().toUpperCase())return;
+  }
+  const {data,error}=register?await supabaseClient.auth.signUp({email,password,options:{...pvEmailOptions(),data:{full_name:pvNormalizeRegisterName(pmBy('pvRegisterName').value).trim(),phone:pvTel.getNumber(),...(ref?{portiva_ref:ref}:{})}}}):await supabaseClient.auth.signInWithPassword({email,password});
   if(error)throw error;
+  if(register){pmBy('prHasCode').checked=false;pmBy('prCode').value=''}
   if(register&&!data.session){shipAuthMode('login');shipAuthMsg(shipT('verify'));pvShowResend();pmBy('shipPassword').value='';return}
   shipAccountUser=data.session?.user||data.user||null;
   if(!shipAccountUser)throw new Error(pmText('Oturum açılamadı.','Could not sign in.'));
