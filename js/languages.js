@@ -198,14 +198,15 @@ async function shipLoadConversation(requestNo){
 }
 
 async function loadShipDeliveryTracking(requestNo,phone){
- const target=document.getElementById('shipDeliveryTracking');
+ const target=document.getElementById('shipDeliveryTracking'), offer=currentShipShopOffer, owner=shipAccountUser?.id;
+ const current=()=>target?.isConnected&&offer===currentShipShopOffer&&offer?.request_no===requestNo&&owner===shipAccountUser?.id;
  if(!target)return;
  const {data,error}=await supabaseClient.rpc('shipshop_delivery_customer_get',{p_request_no:requestNo,p_phone:phone});
- if(!target.isConnected || shipConversationRequestNo!==requestNo)return;
+ if(!current())return;
  if(error){console.warn('Teslimat bilgisi:',error.message);return;}
  if(!data){target.style.display='none';target.liveKey=null;return}
  const history=shipAccountUser?await supabaseClient.rpc('pv_delivery_history',{p_no:requestNo}):{data:[]};
- if(!target.isConnected||shipConversationRequestNo!==requestNo)return;
+ if(!current())return;
  const key=JSON.stringify([data,shipLang,history.data]);
  if(target.liveKey===key)return;
  target.liveKey=key;
@@ -214,15 +215,15 @@ async function loadShipDeliveryTracking(requestNo,phone){
  const methods=en?{courier:'Courier',cargo:'Cargo',port:'Hand delivery at port'}:{courier:'Kurye',cargo:'Kargo',port:'Limanda elden teslim'};
  const safe=v=>escapeHTML(String(v??'-'));
  const captions=en?['Method','Status','Company','Tracking number','Courier','Estimated delivery','Note']:['Yöntem','Durum','Firma','Takip numarası','Kurye','Tahmini teslimat','Not'];
- const lines=[[captions[0],methods[data.method]||'-'],[captions[1],labels[data.state]||'-'],[captions[2],data.company],[captions[3],data.number],[captions[4],data.courier],[captions[5],data.eta?new Date(data.eta).toLocaleString(en?'en-GB':'tr-TR'):'-'],[captions[6],data.note]];
+ const movementLabels=en?{handed:'Handed to carrier',transit:'In transit',distribution:'Out for delivery',delivered:'Delivered'}:{handed:'Kargo firmasına teslim edildi',transit:'Gönderi yola çıktı',distribution:'Kurye dağıtıma çıktı',delivered:'Teslim edildi'};
+ const lines=[[captions[0],methods[data.method]||'-'],[captions[1],movementLabels[history.data?.at(-1)?.stage||data.movement]||labels[data.state]||'-'],[captions[2],data.company],[captions[3],data.number],[captions[4],data.courier],[captions[5],data.eta?new Date(data.eta).toLocaleString(en?'en-GB':'tr-TR'):'-'],[captions[6],data.note]];
  const link=typeof data.url==='string'&&/^https:\/\//i.test(data.url)?`<p><a href="${safe(data.url)}" target="_blank" rel="noopener noreferrer">${en?'Track shipment':'Kargo takip sayfası'}</a></p>`:'';
  target.innerHTML=`<strong>${en?'Delivery and courier details':'Teslimat ve kurye bilgileri'}</strong>`+lines.map(([k,v])=>`<p style="margin:6px 0"><b>${safe(k)}:</b> ${safe(v)}</p>`).join('')+link;
- const movementLabels=en?{handed:'Handed to carrier',transit:'In transit',distribution:'Out for delivery',delivered:'Delivered'}:{handed:'Kargo firmasına teslim edildi',transit:'Gönderi yola çıktı',distribution:'Kurye dağıtıma çıktı',delivered:'Teslim edildi'};
  if(Array.isArray(history.data)&&history.data.length){const panel=document.createElement('section');panel.style.cssText='margin-top:16px;border-top:1px solid #dce3e9;padding-top:12px';panel.innerHTML=`<strong>${en?'Shipment history':'Gönderi hareketleri'}</strong>`+history.data.slice().reverse().map((h,i)=>`<div style="padding:10px 0 10px 12px;border-left:2px solid ${i===0?'#147D5C':'#dce3e9'};margin-left:5px"><b>${safe(movementLabels[h.stage]||h.stage)}</b><br><small>${safe(new Date(h.at).toLocaleString(en?'en-GB':'tr-TR'))}</small></div>`).join('');target.append(panel);}
  target.style.display='block';
  if(shipAccountUser&&data.method!=='cargo'&&data.state==='in_transit'){
   const {data:code}=await supabaseClient.rpc('pv_delivery_code',{p_no:requestNo});
-  if(code&&target.isConnected&&shipConversationRequestNo===requestNo){const el=document.createElement('p');el.style.cssText='padding:12px;background:#e6f6ef;border-radius:8px;font-weight:700';el.textContent=(en?'Delivery code (share only at handover): ':'Teslimat kodu (yalnızca teslim alırken paylaş): ')+code;target.append(el);}
+  if(code&&current()){const el=document.createElement('p');el.style.cssText='padding:12px;background:#e6f6ef;border-radius:8px;font-weight:700';el.textContent=(en?'Delivery code (share only at handover): ':'Teslimat kodu (yalnızca teslim alırken paylaş): ')+code;target.append(el);}
  }
 }
 
