@@ -25,10 +25,10 @@
 <header><div class="bar"><div class="brand"><img src="assets/portiva/logo-on-navy.svg" alt="PORTIVA"><b>KURYE</b></div><button id="logout" hidden>Çıkış yap</button></div></header>
 <main class="frame">
 <section id="entry"><div class="photo"><strong>Liman teslimatları</strong></div>
-<form id="login"><h1 id="title">Kurye girişi</h1><p id="help" class="dim">Kurye üyeliğine bağlı e-posta adresinle giriş yap.</p>
+<form id="login"><h1 id="title">Kurye girişi</h1><p id="help" class="dim">İlk girişinde yöneticinin verdiği 8 haneli geçici şifreyi kullan.</p>
 <label>E-posta<input required id="mail" type="email" autocomplete="username" placeholder="ad@ornek.com"></label>
 <label>Şifre<input required id="pass" type="password" autocomplete="current-password"></label>
-<p id="authMsg" role="status" class="error"></p><button class="orange" id="submit">Giriş yap</button><button type="button" class="link" id="mode">İlk kez kullanıyorum · Hesabımı etkinleştir</button></form></section>
+<label hidden id="repeatRow">Yeni şifreyi tekrarla<input type="password" id="repeat" autocomplete="new-password"></label><p id="authMsg" role="status" class="error"></p><button class="orange" id="submit">Giriş yap</button><button type="button" class="link" id="mode" hidden>Girişe dön</button></form></section>
 <section id="dash" hidden>
 <div class="intro"><div><p class="dim" id="who"></p><h1>Teslimatlarım <span id="count"></span></h1><small id="sync"></small></div><button id="refresh" class="soft">Yenile</button></div>
 <div role="status" id="notice" hidden></div>
@@ -42,7 +42,7 @@ const $=id=>document.getElementById(id);
 const client=supabase.createClient(PORTIVA.url,PORTIVA.publishableKey,{auth:{storageKey:'pv-rider-'+new URL(PORTIVA.url).hostname,detectSessionInUrl:false}});
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const date=x=>x&&Number.isFinite(Date.parse(x))?new Date(x).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'})+' TSİ':'Saat belirtilmedi';
-let activeUid='',register=false,active=false,version=0,jobs=[],selected='',loading=false,saving=false,previous='';
+let activeUid='',ticket=null,active=false,version=0,jobs=[],selected='',loading=false,saving=false,previous='';
 async function rpc(op,args={}){
  const {data,error}=await client.rpc('pv_fleet',{op,args});
  if(error)throw error;return data;
@@ -55,24 +55,39 @@ function clearView(){
  $('list').replaceChildren();$('detail').replaceChildren();$('who').textContent='';notify('');
  $('dash').hidden=$('logout').hidden=true;$('entry').hidden=false;$('pass').value='';
 }
-function loginMode(newUser){
- register=newUser;$('authMsg').textContent='';
- $('title').textContent=newUser?'Hesabını etkinleştir':'Kurye girişi';
- $('help').textContent=newUser?'Yöneticinin kaydettiği e-posta adresini gir ve şifreni belirle. Mevcut PORTIVA hesabın varsa giriş yap.':'Kurye üyeliğine bağlı e-posta adresinle giriş yap.';
- $('pass').autocomplete=newUser?'new-password':'current-password';$('pass').minLength=newUser?8:1;
- $('submit').textContent=newUser?'Hesabı etkinleştir':'Giriş yap';$('mode').textContent=newUser?'Girişe dön':'İlk kez kullanıyorum · Hesabımı etkinleştir';
+function passwordMode(t){
+ ticket=t;$('pass').value=$('repeat').value=$('authMsg').textContent='';
+ $('title').textContent=t?'Yeni şifreni belirle':'Kurye girişi';
+ $('help').textContent=t?'Hesabını etkinleştirmek için 15 dakika içinde en az 8 karakterli, harf ve rakam içeren bir şifre belirle.':'İlk girişinde yöneticinin verdiği 8 haneli geçici şifreyi kullan.';
+ $('mail').readOnly=!!t;$('pass').parentNode.firstChild.nodeValue=t?'Yeni şifre':'Şifre';
+ $('pass').autocomplete=t?'new-password':'current-password';
+ $('repeatRow').hidden=$('mode').hidden=!t;$('repeat').required=!!t;
+ $('submit').textContent=t?'Şifremi kaydet ve hesabımı aç':'Giriş yap';$('pass').focus();
 }
-$('mode').onclick=()=>loginMode(!register);
+$('mode').onclick=()=>{if(confirm('Geri dönersen yöneticinden yeni geçici şifre alman gerekir. Devam edilsin mi?'))passwordMode(null)};
 $('login').onsubmit=async e=>{
  e.preventDefault();$('submit').disabled=$('mode').disabled=true;
+ const password=$('pass').value,email=$('mail').value.trim().toLowerCase(),msg=$('authMsg');
+ msg.textContent='';
  try{
-  const credentials={email:$('mail').value.trim(),password:$('pass').value};
-  const res=register?await client.auth.signUp({...credentials,options:{emailRedirectTo:new URL('./',location.href).href}}):await client.auth.signInWithPassword(credentials);
-  if(res.error)throw res.error;
-  $('pass').value='';
-  if(!res.data.session){loginMode(false);$('authMsg').textContent='E-posta doğrulamasını tamamlayıp bu sayfadan giriş yap. Zaten hesabın varsa mevcut şifreni kullan.';return}
+  let login;
+  if(ticket){
+   if(password!==$('repeat').value){msg.textContent='Şifreler eşleşmiyor.';return}
+   if(password.length<8||!/[0-9]/.test(password)||!/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(password)){msg.textContent='En az 8 karakter, bir harf ve bir rakam kullan.';return}
+   const {data,error}=await client.functions.invoke('kurye-aktif',{body:{ticket,password}});
+   if(error)throw error;
+   if(!data.login){msg.textContent=data.message;return}
+   login=data.login;passwordMode(null);
+  }else{
+   const {data,error}=await client.rpc('pv_first',{e:email,p:/^[0-9]{8}$/.test(password)?password:''});
+   if(error)throw error;
+   if(data.ticket){passwordMode(data.ticket);return}
+   login=data.login;
+  }
+  const res=login?await client.auth.signInWithPassword({email:login,password}):null;
+  if(!res?.data?.session){msg.textContent='Giriş yapılamadı. Bilgilerini kontrol et. Geçici şifren kullanılmışsa veya süresi dolmuşsa yöneticinden yenisini iste.';return}
   await start(res.data.session);
- }catch(err){$('authMsg').textContent=err.status===429?'Çok fazla deneme. Biraz bekleyin.':register?'Kayıt tamamlanamadı. Şifreni ve e-postanı kontrol et.':'Giriş yapılamadı. Bilgilerini ve e-posta doğrulamanı kontrol et.'}
+ }catch{msg.textContent='İşlem tamamlanamadı. Bağlantını ve kurye kurulumunu kontrol et.'}
  finally{$('submit').disabled=$('mode').disabled=false}
 };
 function drawList(){

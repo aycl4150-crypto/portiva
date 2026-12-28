@@ -575,7 +575,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
      </form>
      <p id="rosterNote" role="status"></p>
      <h4>Kurye üyelikleri</h4>
-     <p>Yeni kuryeye <a href="./kurye.html" target="_blank" rel="noopener">kurye giriş bağlantısını</a> iletin. Aktivasyon için aynı e-posta kullanılmalı.</p>
+     <p>Yeni kuryeye <a href="./kurye.html" target="_blank" rel="noopener">kurye giriş bağlantısını</a> iletin. İlk giriş için geçici şifreyi özel olarak iletin. Bekleyen hesabı aynı e-postayla tekrar ekleyerek yeni şifre oluşturabilirsiniz.</p>
      <div id="fleetRoster"></div>
      <h4>Yöneticiler</h4>
      <div style="overflow-x:auto"><table class="settings-table"><thead><tr><th>E-posta</th><th>Rol</th><th>İşlem</th></tr></thead><tbody id="adminRows"></tbody></table></div>
@@ -1365,7 +1365,7 @@ const roleInput=document.getElementById('newAdminRole'),riderInput=document.getE
 roleInput.onchange=()=>{
  const rider=roleInput.value==='rider';
  document.getElementById('riderNameRow').hidden=!rider;riderInput.required=rider;
- rosterNote.textContent=rider?'Kayıtlı hesabı olan kuryeler mevcut şifreleriyle giriş yapabilir. Yeni hesaplar e-posta doğrulamasıyla etkinleşir.':'Yönetici için kayıtlı bir e-posta kullanın.';
+ rosterNote.textContent=rider?'Geçici şifre yalnızca bir kez gösterilir. E-posta gönderilmez.':'Yönetici için kayıtlı bir e-posta kullanın.';
 };
 async function listRiders(){
  const root=document.getElementById('fleetRoster');root.textContent='Yükleniyor…';
@@ -1390,7 +1390,14 @@ document.getElementById('addAdminForm').onsubmit=async e=>{
  button.disabled=true;
  try{
   if(role==='rider'){
-   await fleet('add',{email:mail.value.trim(),name:riderInput.value.trim()});
+   const result=await fleet('issue',{email:mail.value.trim(),name:riderInput.value.trim()});
+   const box=document.createElement('dialog');
+   box.style.cssText='padding:26px;max-width:min(420px,92vw);border:none;border-radius:18px;color:#081d32;box-shadow:0 20px 90px #081d3266';
+   box.innerHTML='<h3>Geçici kurye şifresi</h3><p style="overflow-wrap:anywhere"></p><div style="background:#081d32;color:white;padding:18px;font:bold 28px monospace;text-align:center;letter-spacing:4px;border-radius:12px;user-select:all"></div><p>24 saat geçerli · 5 deneme hakkı</p><p>Şifreyi kuryeye özel olarak iletin. Bu pencere kapandıktan sonra tekrar gösterilmez.</p><button type="button">Kopyala</button> <button type="button">Kapat</button>';
+   box.querySelector('p').textContent=mail.value.trim();box.querySelector('div').textContent=result.password;
+   const [copy,close]=box.querySelectorAll('button');
+   copy.onclick=async()=>{try{await navigator.clipboard.writeText(result.password);copy.textContent='Kopyalandı'}catch{copy.textContent='Şifreyi seçip kopyalayın'}};
+   close.onclick=()=>box.close();box.onclose=()=>box.remove();document.body.append(box);box.showModal();
    rosterNote.textContent='Kurye üyeliği kaydedildi. Giriş bağlantısını kuryeye iletin.';await listRiders();
   }else{
    await managementRPC('shipshop_management_set_admin',{p_email:mail.value.trim(),p_role:role,p_remove:false});
