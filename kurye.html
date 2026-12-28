@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091e35"><meta name="robots" content="noindex,nofollow">
+<title>PORTIVA · Kurye</title>
+<link rel="icon" href="assets/portiva/admin/icon-32.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#0b243e;font:15px/1.5 system-ui,sans-serif}button,input{font:inherit}button,a{touch-action:manipulation}button{border:0;cursor:pointer;border-radius:10px;font-weight:650;padding:12px 17px;color:white;background:#102d48}button:disabled{opacity:.55;cursor:wait}button:hover{filter:brightness(1.1)}:focus-visible{outline:3px solid #e96527;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.035em;line-height:1.2}h1{font-size:clamp(25px,4vw,34px)}h2{font-size:23px}small,.dim{font-size:13px;color:#53697f}a{color:#135b89}header{background:#091e35;color:white}header>div,.frame{max-width:1110px;margin:auto;padding:0 24px}.bar,.brand,.line{display:flex;align-items:center;gap:12px}.bar,.line{justify-content:space-between}.bar{height:76px}.brand img{width:164px;display:block}.brand b{font-style:italic;font-size:14px;letter-spacing:1px;color:#ff7846}.bar button{background:#193853;font-size:13px}
+#entry{display:grid;grid-template-columns:1.14fr 1fr;max-width:940px;margin:clamp(28px,9vh,110px) auto;background:white;border:1px solid #e0e6ee;border-radius:24px;overflow:hidden;box-shadow:0 18px 60px #1132550c}.photo{background:linear-gradient(0deg,#091e35b8,transparent 60%),url(assets/ui/portiva-bogaz.webp) 54% center/cover;display:flex;align-items:end;padding:32px;color:white}.photo strong{font-size:24px;letter-spacing:-1px}
+#login{padding:clamp(22px,4vw,44px);display:grid;gap:18px}label{display:grid;gap:6px;font-size:14px;font-weight:650}input{border:1px solid #ccd6e1;border-radius:10px;padding:12px;color:inherit;background:white;min-width:0;width:100%;font-size:16px;font-weight:450}input:focus{outline:2px solid #ff7042;outline-offset:1px}.orange{background:#ff632b;color:#081c30}.link{background:none;color:#1c537c;padding:5px;font-size:14px}.error{color:#a43220;font-size:14px;overflow-wrap:anywhere}.error:empty{display:none}
+#dash{padding:32px 0 64px}.intro{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:22px}.intro h1{margin:4px 0}.soft{background:white;color:#153753;border:1px solid #dae3eb;font-size:14px}#notice button{background:transparent;color:inherit;padding:6px 0;text-align:left;text-decoration:underline;text-underline-offset:3px;font-size:14px}#notice{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 18px;border-radius:12px;margin-bottom:18px;background:#fff1e6;color:#89370c;border-left:4px solid #ff632b;font-weight:650;overflow-wrap:anywhere}#notice.ok{background:#e1f4ec;color:#116145;border-color:#137a59}
+#grid{display:grid;grid-template-columns:minmax(260px, .8fr) minmax(0,1.3fr);gap:22px;align-items:start}#list{display:grid;gap:12px}.job,#detail,#empty{background:white;border:1px solid #dce5ee;border-radius:16px;padding:20px;box-shadow:0 4px 14px #0a203506;overflow-wrap:anywhere}.job{width:100%;text-align:left;color:inherit;display:grid;gap:8px;filter:none}.job[aria-pressed=true]{border-color:#f65a20;box-shadow:inset 4px 0 #ff632b}.job b{font-size:18px}.job small{font-weight:500}.tag{color:#a23b08;font-size:12px;background:#fff0e5;border-radius:20px;padding:4px 10px}.job time{font-size:14px;color:#1a526f}
+#detail{padding:0;overflow:hidden}.top{background:#0d2945;color:white;padding:24px;display:grid;gap:10px}.top small{color:#d6e5f1}.top time{font-weight:650;color:#ffab80}.inside{padding:24px}.person{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}.person b{font-size:18px}.person a{display:inline-block;padding:11px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#e9f5f1;color:#10654b}.note{margin-top:16px;white-space:pre-wrap;padding:12px;background:#f4f7fa;border-radius:10px}
+#verify{border-top:1px solid #e2e9ef;margin-top:20px;padding-top:20px;display:grid;gap:12px}#verify input{letter-spacing:.35em;text-align:center;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}#verify h3{font-size:18px}#empty{padding:46px 20px;text-align:center}#empty p{margin-top:8px}
+@media(max-width:720px){header>div,.frame{padding:0 15px}.bar{height:64px}.brand img{width:129px}.brand{gap:8px}.brand b{font-size:11px}.bar button,.intro button{padding:10px 12px}#entry,#grid{grid-template-columns:minmax(0,1fr)}.photo{min-height:134px;padding:16px;background-position:center 60%}.photo strong{font-size:19px}#entry{margin:22px auto;max-width:440px}#dash{padding-top:22px}#grid{gap:14px}#list{grid-auto-flow:column;grid-auto-columns:min(82%,310px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:5px}#list:has(:only-child){grid-auto-columns:100%}.job{scroll-snap-align:start;padding:15px;gap:4px}.inside,.top{padding:18px}.intro{margin-bottom:16px}.intro h1{font-size:24px}.intro>div{min-width:0;overflow-wrap:anywhere}}
+</style></head>
+<body>
+<header><div class="bar"><div class="brand"><img src="assets/portiva/logo-on-navy.svg" alt="PORTIVA"><b>KURYE</b></div><button id="logout" hidden>Çıkış yap</button></div></header>
+<main class="frame">
+<section id="entry"><div class="photo"><strong>Liman teslimatları</strong></div>
+<form id="login"><h1 id="title">Kurye girişi</h1><p id="help" class="dim">Kurye üyeliğine bağlı e-posta adresinle giriş yap.</p>
+<label>E-posta<input required id="mail" type="email" autocomplete="username" placeholder="ad@ornek.com"></label>
+<label>Şifre<input required id="pass" type="password" autocomplete="current-password"></label>
+<p id="authMsg" role="status" class="error"></p><button class="orange" id="submit">Giriş yap</button><button type="button" class="link" id="mode">İlk kez kullanıyorum · Hesabımı etkinleştir</button></form></section>
+<section id="dash" hidden>
+<div class="intro"><div><p class="dim" id="who"></p><h1>Teslimatlarım <span id="count"></span></h1><small id="sync"></small></div><button id="refresh" class="soft">Yenile</button></div>
+<div role="status" id="notice" hidden></div>
+<section id="empty" hidden><h2>Aktif teslimatın yok</h2><p class="dim">Yeni görevler atandığında burada görünecek.</p></section>
+<div id="grid" hidden><nav aria-label="Atanan teslimatlar" id="list"></nav><article id="detail"></article></div>
+</section></main>
+<script src="portiva-config.js"></script><script src="vendor/supabase.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const client=supabase.createClient(PORTIVA.url,PORTIVA.publishableKey,{auth:{storageKey:'pv-rider-'+new URL(PORTIVA.url).hostname,detectSessionInUrl:false}});
+const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const date=x=>x&&Number.isFinite(Date.parse(x))?new Date(x).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'})+' TSİ':'Saat belirtilmedi';
+let activeUid='',register=false,active=false,version=0,jobs=[],selected='',loading=false,saving=false,previous='';
+async function rpc(op,args={}){
+ const {data,error}=await client.rpc('pv_fleet',{op,args});
+ if(error)throw error;return data;
+}
+function notify(message,ok=false){
+ $('notice').textContent=message;$('notice').hidden=!message;$('notice').className=ok?'ok':'';
+}
+function clearView(){
+ ++version;activeUid="";active=loading=saving=false;selected=previous='';jobs=[];
+ $('list').replaceChildren();$('detail').replaceChildren();$('who').textContent='';notify('');
+ $('dash').hidden=$('logout').hidden=true;$('entry').hidden=false;$('pass').value='';
+}
+function loginMode(newUser){
+ register=newUser;$('authMsg').textContent='';
+ $('title').textContent=newUser?'Hesabını etkinleştir':'Kurye girişi';
+ $('help').textContent=newUser?'Yöneticinin kaydettiği e-posta adresini gir ve şifreni belirle. Mevcut PORTIVA hesabın varsa giriş yap.':'Kurye üyeliğine bağlı e-posta adresinle giriş yap.';
+ $('pass').autocomplete=newUser?'new-password':'current-password';$('pass').minLength=newUser?8:1;
+ $('submit').textContent=newUser?'Hesabı etkinleştir':'Giriş yap';$('mode').textContent=newUser?'Girişe dön':'İlk kez kullanıyorum · Hesabımı etkinleştir';
+}
+$('mode').onclick=()=>loginMode(!register);
+$('login').onsubmit=async e=>{
+ e.preventDefault();$('submit').disabled=$('mode').disabled=true;
+ try{
+  const credentials={email:$('mail').value.trim(),password:$('pass').value};
+  const res=register?await client.auth.signUp({...credentials,options:{emailRedirectTo:new URL('./',location.href).href}}):await client.auth.signInWithPassword(credentials);
+  if(res.error)throw res.error;
+  $('pass').value='';
+  if(!res.data.session){loginMode(false);$('authMsg').textContent='E-posta doğrulamasını tamamlayıp bu sayfadan giriş yap. Zaten hesabın varsa mevcut şifreni kullan.';return}
+  await start(res.data.session);
+ }catch(err){$('authMsg').textContent=err.status===429?'Çok fazla deneme. Biraz bekleyin.':register?'Kayıt tamamlanamadı. Şifreni ve e-postanı kontrol et.':'Giriş yapılamadı. Bilgilerini ve e-posta doğrulamanı kontrol et.'}
+ finally{$('submit').disabled=$('mode').disabled=false}
+};
+function drawList(){
+ $('count').textContent='('+jobs.length+')';$('empty').hidden=!!jobs.length;$('grid').hidden=!jobs.length;
+ const list=$('list'),offset=list.scrollLeft;
+ list.innerHTML=jobs.map(j=>`<button type="button" class="job" aria-pressed="${j.rid===selected}"><div class="line"><small>#${esc(j.no)}</small>${j.fresh?'<span class="tag">Yeni</span>':''}</div><b>${esc(j.port||'Liman belirtilmedi')}</b><small>${esc(j.ship)}</small><time>${date(j.eta)}</time></button>`).join('');
+ list.scrollLeft=offset;
+ Array.from(list.children).forEach((b,i)=>b.onclick=()=>openJob(jobs[i]));
+}
+function openJob(j){
+ if(saving||!jobs.includes(j))return;
+ if(selected!==j.rid){selected=j.rid;drawJob(j)}
+ drawList();$('list').children[jobs.indexOf(j)]?.scrollIntoView({block:'nearest',inline:'nearest'});
+ if(j.fresh)markSeen(j);
+}
+async function markSeen(j){
+ const token=version;
+ try{
+  await rpc('seen',{rid:j.rid,assigned:j.assigned});
+  if(token!==version||!jobs.includes(j))return;
+  j.fresh=false;previous=JSON.stringify(jobs);drawList();newJobs();
+ }catch{if(token===version)$('sync').textContent='Bildirim güncellenemedi. Yeniden dene.'}
+}
+function newJobs(){
+ const fresh=jobs.filter(x=>x.fresh);
+ if(!fresh.length){if(!$('notice').classList.contains('ok'))notify('');return}
+ notify(fresh.length===1?'Yeni görev · '+fresh[0].port+' · '+date(fresh[0].eta):fresh.length+' yeni teslimat atandı.');
+ const open=document.createElement('button');open.type='button';open.textContent='Görevi aç';open.onclick=()=>openJob(fresh[0]);$('notice').append(open);
+}
+function drawJob(j){
+ const root=$('detail');if(!j){root.replaceChildren();return}
+ const n=j.digits===6?6:4,num=String(j.phone||'').replace(/[^0-9+]/g,'');
+ root.innerHTML=`<div class="top"><div class="line"><small>Limanda elden teslim</small><small>#${esc(j.no)}</small></div><h2>${esc(j.port)} · ${esc(j.ship)}</h2><time>${date(j.eta)}</time></div>
+ <div class="inside"><div class="person"><div><small>Teslim alacak kişi</small><br><b>${esc(j.name)}</b></div>${num?'<a href="tel:'+num+'">Ara · '+esc(j.phone)+'</a>':'Telefon belirtilmedi'}</div>
+ ${j.note?'<p class="note">'+esc(j.note)+'</p>':''}
+ <form id="verify"><h3>Teslimatı doğrula</h3><p class="dim">Paketi teslim ederken müşterinin ${n} haneli kodunu gir.</p>
+ <input aria-label="Teslimat kodu" required inputmode="numeric" type="text" pattern="[0-9]{${n}}" maxlength="${n}" autocomplete="off" placeholder="${'•'.repeat(n)}">
+ <p role="alert" class="error"></p><button class="orange">Doğrula ve teslim et</button></form></div>`;
+ const form=$('verify'),input=form.querySelector('input'),message=form.querySelector('p.error'),button=form.querySelector('button');
+ input.onfocus=()=>{const current=jobs.find(x=>x.rid===j.rid);if(current?.fresh)void markSeen(current)};
+ input.oninput=()=>input.value=input.value.replace(/\D/g,'');
+ form.onsubmit=async e=>{
+  e.preventDefault();if(saving||!form.isConnected)return;
+  const code=input.value;if(code.length!==n)return;
+  saving=true;button.disabled=input.disabled=true;button.textContent='Doğrulanıyor…';const token=++version;loading=false;
+  try{
+   const result=await rpc('finish',{rid:j.rid,code});if(token!==version)return;
+   if(!result.ok){message.textContent=result.left?'Kod hatalı. Kalan deneme hakkı '+result.left+'.':'Kod kilitli. Yöneticine ulaş.';input.value='';return}
+   jobs=jobs.filter(x=>x.rid!==j.rid);selected=jobs[0]?.rid||'';drawList();drawJob(jobs[0]);previous='';
+   notify('#'+j.no+' teslim edildi.',true);
+  }catch(err){if(token===version)message.textContent='Teslimat doğrulanamadı. Görev durumunu yenileyip kontrol et.'}
+  finally{if(token===version){saving=false;button.disabled=input.disabled=false;button.textContent='Doğrula ve teslim et';void refresh()}}
+ };
+}
+async function refresh(){
+ if(!active||saving||loading)return;
+ const token=version;loading=true;
+ try{
+  const data=await rpc('jobs');if(token!==version)return;
+  $('entry').hidden=true;$('dash').hidden=$('logout').hidden=false;
+  $('who').textContent=data.name;$('sync').textContent='Son kontrol '+new Date().toLocaleTimeString('tr-TR');
+  const signature=JSON.stringify(data.jobs);
+  if(previous===signature)return;
+  const old=jobs.find(x=>x.rid===selected);
+  previous=signature;jobs=data.jobs;
+  if(!jobs.some(x=>x.rid===selected))selected=jobs[0]?.rid||'';
+  drawList();const current=jobs.find(x=>x.rid===selected);
+  if(!old||!current||JSON.stringify({...old,fresh:false})!==JSON.stringify({...current,fresh:false})||!$('verify'))drawJob(current);
+  newJobs();
+ }catch(e){
+  if(token!==version)return;
+  if(e.code==='42501'||e.code==='PGRST301'||!$('entry').hidden){
+   clearView();$('authMsg').textContent=e.code==='42501'?'Bu hesapta aktif kurye yetkisi yok. Yöneticine ulaş.':'Görevler alınamadı. Bağlantını ve kurye kurulumunu kontrol et.';
+   await client.auth.signOut({scope:'local'});
+  }else $('sync').textContent='Bağlantı kesildi. Yeniden deneniyor…';
+ }finally{if(token===version)loading=false}
+}
+async function start(session){clearView();activeUid=session.user.id;active=true;await refresh()}
+$('refresh').onclick=refresh;
+$('logout').onclick=async()=>{clearView();await client.auth.signOut({scope:'local'})};
+client.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(active&&s?.user?.id!==activeUid))clearView()});
+client.auth.getSession().then(({data})=>{if(data.session&&!active)void start(data.session)});
+setInterval(()=>{if(!document.hidden)void refresh()},8000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh()});
+window.addEventListener('online',refresh);
+</script></body></html>
