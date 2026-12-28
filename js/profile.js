@@ -142,6 +142,7 @@ const pvSettings=(()=>{
 })();
 function pvProfilePaint(){profileUI.paint();pvSettings.paint()}
 function pvOpenProfile(){
+ window.pvOverview=false;
  if(!shipAccountUser)return showShipAccount();
  const already=pvProfileActive&&pmBy('shipAccount').style.display==='block';
  hideAll();pmBy('shipAccount').style.display='block';pvProfilePaint();pvProfileActive=true;pmBinding=false;

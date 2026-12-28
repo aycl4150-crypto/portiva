@@ -1,4 +1,21 @@
+function pvAccountHome(){
+ if(!shipAccountUser)return showShipAccount();
+ hideAll();pvProfileActive=false;pmBinding=false;window.pvOverview=true;
+ pmBy('shipAccount').style.display='block';shipAuthMsg('');pmTab();window.scrollTo(0,0);
+}
+function pvMenuClick(button,action){
+ if(button.getAttribute('aria-pressed')==='true')return pvAccountHome();
+ action();
+}
 function pmTab(){
+ const closed=!!window.pvOverview&&!!shipAccountUser;
+ pmBy('shipAuthMember').classList.toggle('pv-overview',closed);
+ if(closed){
+  ++prSequence;pmBy('prProfile').replaceChildren();
+  for(const id of ['pvProfilePane','pmOrderPane','pmClaimPane','pvHubPage'])if(pmBy(id))pmBy(id).hidden=true;
+  document.querySelectorAll('.pm-links [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  pmBy('pmHere').textContent='';window.pvRoute?.schedule();return;
+ }
  window.pvRoute?.schedule();
  if(window.pvHubPage?.accountTab()){++prSequence;pmBy('prProfile').replaceChildren();return}
  if(pvProfileActive)setTimeout(()=>void pvRefProfile(),0);
@@ -11,6 +28,7 @@ function pmTab(){
  pmBy('pmHere').textContent=pmBinding?pmText('Sipariş bağla','Link order'):pmText('Siparişlerim','My orders');
 }
 function pmSwitch(link){
+ window.pvOverview=false;
  window.pvHubPage?.leave();
  pvProfileActive=false;
  pmBinding=link;pmTab();shipAuthMsg('');
@@ -56,6 +74,7 @@ function shipAccountRender(){
  const logged=!!shipAccountUser,id=shipAccountUser?.id||null;
  const changed=pmOwner!==id;
  if(changed){
+  window.pvOverview=logged;pvProfileActive=false;
   pmBy('upcoming').replaceChildren();pmBy('upcoming').last=null;const old=pmOwner;pmOwner=id;++pmOrderSeq;pmRows=[];pmBinding=false;pmClearFilters();pmFailure=false;pmLoading=false;
   pmBy('shipOrders').replaceChildren();pmBy('shipClaimForm').reset();pmBy('shipAuthForm').reset();pmPassword(true);
   pmBy('pmMemberMsg').textContent='';pmBy('shipAuthMessage').textContent='';
@@ -111,6 +130,7 @@ function shipAccountRender(){
  }
 }
 async function showShipAccount(keep=false){
+ window.pvOverview=false;
  pvProfileActive=false;
  hideAll();pmBy('shipAccount').style.display='block';
  if(!keep)pmClearFilters();

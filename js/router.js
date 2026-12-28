@@ -5,7 +5,7 @@ function pvUnique(){
 }
 window.pvRoute=(()=>{
  const $=pmBy,root=new URL(document.baseURI);
- const titles={
+ const titles={hesabim:['Hesabım','My account'],
   '':['Ana sayfa','Home'],'siparis-olustur':['Sipariş oluştur','New order'],urun:['Ürün talebi','Product request'],
   sepetim:['Sepetim','My cart'],teslimat:['Teslimat bilgileri','Delivery details'],basarili:['Talebin alındı','Request received'],
   'siparis-takip':['Sipariş takibi','Track order'],'siparis-detayi':['Sipariş detayı','Order details'],odeme:['Ödeme','Payment'],
@@ -16,7 +16,7 @@ window.pvRoute=(()=>{
  const english={"siparis-olustur": "create-order", "urun": "product", "sepetim": "cart", "teslimat": "delivery", "basarili": "success", "siparis-takip": "track-order", "siparis-detayi": "order-details", "odeme": "payment", "giris": "login", "kayit": "register", "profil": "profile", "siparislerim": "orders", "siparis-bagla": "link-order", "hesabim": "account", "bildirim-merkezi":"notifications", "kuponlarim":"coupons", "destek-merkezi":"support", "veri-tasarrufu":"data-saver", "": ""};
  const enCats=['electronics','clothing','personal-essentials','technical-supplies','food-and-drinks','other'];
  const cats=['elektronik','giyim','kisisel-ihtiyaclar','teknik-malzemeler','yiyecek-icecek','diger'];
- const names=Object.keys(fields),members=['profil','siparislerim','siparis-bagla','bildirim-merkezi','kuponlarim','destek-merkezi','veri-tasarrufu'],auth=['giris','kayit'];
+ const names=Object.keys(fields),members=['hesabim','profil','siparislerim','siparis-bagla','bildirim-merkezi','kuponlarim','destek-merkezi','veri-tasarrufu'],auth=['giris','kayit'];
  const ns='pvRoute:'+root.pathname;
  const get=k=>{try{return JSON.parse(sessionStorage.getItem(ns+k))}catch{return null}};
  const set=(k,v)=>{try{sessionStorage.setItem(ns+k,JSON.stringify(v))}catch{}};
@@ -27,7 +27,7 @@ window.pvRoute=(()=>{
  let offsets=get('positions')||{},privateData=get('views')||{};
  function clearPrivate(){privateData={};set('views',{})}
  function screen(){
-  if(block('shipAccount'))return !shipAccountUser?(shipAccountMode==='register'?'kayit':'giris'):window.pvHubPage?.page()||(pvProfileActive?'profil':pmBinding?'siparis-bagla':'siparislerim');
+  if(block('shipAccount'))return !shipAccountUser?(shipAccountMode==='register'?'kayit':'giris'):window.pvHubPage?.page()||(window.pvOverview?'hesabim':null)||(pvProfileActive?'profil':pmBinding?'siparis-bagla':'siparislerim');
   if(block('tracking'))return $('shipDemoPayOverlay').style.display==='flex'?'odeme':pmDetail&&currentShipShopOffer?'siparis-detayi':'siparis-takip';
   for(const [id,page] of Object.entries({categories:'siparis-olustur',requestForm:'urun',cartSection:'sepetim',checkoutSection:'teslimat',success:'basarili'}))if(block(id))return page;
   return '';
@@ -51,9 +51,9 @@ window.pvRoute=(()=>{
   const p=location.pathname.slice(root.pathname.length).replace(/(?:index\.html)?\/?$/,'').replace(/\/$/,'');
   if(p==='en'||p.startsWith('en/')){
    const part=p.slice(3);
-   return part==='account'?'profil':Object.keys(english).find(k=>english[k]===part)||'';
+   return Object.keys(english).find(k=>english[k]===part)||'';
   }
-  return p==='hesabim'?'profil':Object.hasOwn(titles,p)?p:'';
+  return Object.hasOwn(titles,p)?p:'';
  }
  function rememberView(){
   if(!current||opening&&ready&&current.page!==screen())return;
@@ -110,7 +110,7 @@ window.pvRoute=(()=>{
    if($('pfCrop').open)$('pfCrop').close();
    closeShipDemoPayment();
    if(members.includes(page)&&!shipAccountUser)page='giris';
-   if(auth.includes(page)&&shipAccountUser)page='siparislerim';
+   if(auth.includes(page)&&shipAccountUser)page='hesabim';
    switch(page){
     case 'siparis-olustur':showCategories();break;
     case 'urun':{
@@ -126,6 +126,7 @@ window.pvRoute=(()=>{
      else $('successSummary').innerText=data.summary;
      $('copyFeedback').textContent='';break;
     case 'bildirim-merkezi':case 'kuponlarim':case 'destek-merkezi':case 'veri-tasarrufu':window.pvHubPage.restore(page);break;
+    case 'hesabim':pvAccountHome();break;
     case 'profil':pvOpenProfile();break;
     case 'siparislerim':showShipAccount(true);break;
     case 'siparis-bagla':showShipAccount(true);pmSwitch(true);break;

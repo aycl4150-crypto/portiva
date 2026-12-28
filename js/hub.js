@@ -1,4 +1,4 @@
-window.pvPushKey=''; // Yalnızca herkese açık VAPID anahtarı
+window.pvPushKey=window.pvPushKey||''; // Yalnızca herkese açık VAPID anahtarı
 (()=>{
 const $=s=>document.querySelector(s),staff=!!$('#adminSection'),rider=!!$('#dash')&&!staff,shop=!staff&&!rider;
 const api=staff?db:rider?client:supabaseClient;
@@ -47,7 +47,7 @@ if(bar)btn(bar,'✕',()=>dialog.close()).ariaLabel='Kapat';
 let turn=0,activeKey='',activeOwner='',renderedLang='',bodyRoot=null;
 function reset(){turn++;dialog?.close();bodyRoot?.remove();bodyRoot=null}
 if(!shop)api.auth.onAuthStateChange?.((evt)=>{if(evt==='SIGNED_OUT'||evt==='SIGNED_IN')reset()});
-const when=d=>new Date(d).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'});
+const when=d=>new Date(d).toLocaleString(txt('tr-TR','en-GB'),{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'});
 const day=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
 const input=(p,s,m=false)=>{const a=el(m?'textarea':'input','',p);a.placeholder=s;a.ariaLabel=s;a.maxLength=1500;return a};
 const card=(p,a,b,c)=>{const box=el('article','',p);el('b',a,box);if(b)el('small',b,box);if(c)el('p',c,box);return box};
@@ -57,7 +57,7 @@ const label=k=>txt(menu[k],english[k]);
 const routes={inbox:'bildirim-merkezi',coupons:'kuponlarim',support:'destek-merkezi',prefs:'veri-tasarrufu'};
 const host=staff?$('[data-tab=settings]').parentNode:rider?$('#dash'):$('.pm-links');
 for(const k of Object.keys(menu)){
- const b=btn(host,label(k),()=>shop?navigate(k):open(k));b.className=staff?'nav-tab hubAction':'hubAction';b.dataset.noTranslate='';
+ const b=btn(host,label(k),()=>shop?pvMenuClick(b,()=>navigate(k)):open(k));b.className=staff?'nav-tab hubAction':'hubAction';b.dataset.noTranslate='';
  if(shop){
   const ns='http://www.w3.org/2000/svg';
   const paths={inbox:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',coupons:'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M13 7v2m0 3v1m0 3v1',support:'M3 13v-2a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-3M3 12h4v6H5a2 2 0 0 1-2-2z M21 12h-4v6h2a2 2 0 0 0 2-2z',prefs:'M3 9a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0M9 15a5 5 0 0 1 6 0M12 19h.01'};
@@ -67,6 +67,11 @@ for(const k of Object.keys(menu)){
   host.insertBefore(b,$('#shipLogout'));new MutationObserver(()=>caption.textContent=label(k)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  }
  if(rider)host.insertBefore(b,$('#empty'));
+}
+if(shop){
+ const narrow=matchMedia('(max-width:820px)'),logout=$('#shipLogout'),crumb=$('#shipAuthMember .pm-crumb');
+ const place=()=>{(narrow.matches?crumb:host).append(logout)};
+ place();narrow.addEventListener('change',place);
 }
 function leave(){
  if(!shop||!activeKey)return;
@@ -89,7 +94,7 @@ function accountTab(){
 function navigate(k){
  if(!shop||!Object.hasOwn(routes,k))return;
  if(!shipAccountUser){leave();return showShipAccount()}
- hideAll();activeKey=k;activeOwner=shipAccountUser.id;pvProfileActive=false;pmBinding=false;
+ window.pvOverview=false;hideAll();activeKey=k;activeOwner=shipAccountUser.id;pvProfileActive=false;pmBinding=false;
  pmBy('shipAccount').style.display='block';shipAuthMsg('');pmTab();
  window.scrollTo(0,0);void open(k);
 }
@@ -98,6 +103,73 @@ if(shop)window.pvHubPage={
  page(){return activeKey&&shipAccountUser?.id===activeOwner?routes[activeKey]:null},
  restore(page){return navigate(Object.keys(routes).find(k=>routes[k]===page))}
 };
+async function supportPage(root,current,notice=false){
+ const t=txt;
+ if(notice)el('p',t('Talebin alındı. Yanıtı buradan takip edebilirsin.','Request received. Check here for a response.'),root).className='pvSuccess';
+ const box=el('details','',root);box.className='pvNew';
+ el('summary',t('Yeni talep oluştur','Create a request'),box);
+ const f=el('form','',box);
+ function field(tag,tr,en,limit){
+  const l=el('label',t(tr,en),f),x=el(tag,'',l);
+  if(limit)x.maxLength=limit;
+  x.required=true;return x
+ }
+ const kind=field('select','Başvuru türü','Request type');
+ const topic=field('select','Konu','Topic');
+ for(const [x,pairs] of [[kind,[['Destek talebi','Support request'],['Şikayet','Complaint'],['Öneri','Suggestion']]],[topic,[['Konu seç','Choose a topic'],['Sipariş ve teklif','Order and quote'],['Teslimat','Delivery'],['Ödeme ve iade','Payment and refund'],['Hesap ve güvenlik','Account and security'],['Kuponlar','Coupons'],['Diğer','Other']]]]){
+  pairs.forEach(([tr,en],i)=>x.add(new Option(t(tr,en),x===topic&&!i?'':t(tr,en))));
+ }
+ const order=field('input','Sipariş numarası (isteğe bağlı)','Order number (optional)',32);order.required=false;order.placeholder='K7M2-9R4A';
+ const subject=field('input','Başlık','Subject',90);subject.placeholder=t('Sorunu kısaca özetle','Briefly summarize your issue');
+ const msg=field('textarea','Açıklama','Description',1200);
+ msg.placeholder=t('Ne oldu? Nasıl yardımcı olabiliriz?','What happened? How can we help?');
+ el('small',t('Şifre, kart bilgisi veya teslimat kodu paylaşma.','Do not share passwords, card details or delivery codes.'),f);
+ const status=el('output','',f),send=el('button',t('Talebi gönder','Submit request'),f);
+ f.onsubmit=async e=>{
+  e.preventDefault();if(send.disabled||!current())return;
+  if(!subject.value.trim()||!msg.value.trim()){status.textContent=t('Başlık ve açıklama gir.','Enter a subject and description.');return}
+  const text='['+kind.value+' · '+topic.value+'] '+subject.value.trim()+'\n'+(order.value.trim()?t('Sipariş ','Order ')+order.value.trim()+'\n':'')+msg.value.trim();
+  send.disabled=true;f.inert=true;status.textContent=t('Gönderiliyor…','Submitting…');
+  try{await rpc('ask',{text})}
+  catch{send.disabled=false;f.inert=false;status.textContent=t('Gönderilemedi. Bağlantını kontrol edip tekrar dene.','Unable to submit. Check your connection and try again.');return}
+  if(current()){root.replaceChildren();void supportPage(root,current,true);root.scrollIntoView({block:'center'})}
+ };
+ const list=el('div','',root);list.className='pvCases';
+ el('h2',t('Taleplerim','My requests'),list);
+ const filter=el('select','',list);filter.ariaLabel=t('Duruma göre filtrele','Filter by status');
+ const labels=[t('Tümü','All'),t('Yanıt bekliyor','Awaiting reply'),t('Yanıtlandı','Answered')];
+ const results=el('div','',list);
+ async function load(){
+  results.textContent=t('Talepler yükleniyor…','Loading requests…');filter.hidden=true;
+  let rows;
+  try{rows=await rpc('support')}catch{
+   if(!current()||!list.isConnected)return;
+   results.textContent=t('Talepler yüklenemedi. ','Could not load requests. ');btn(results,t('Tekrar dene','Retry'),load);return
+  }
+  if(!current()||!list.isConnected)return;
+  const matches=(r,i)=>!i||i===(r.body.answer?2:1);
+  labels.forEach((s,i)=>filter.add(new Option(s+' ('+rows.filter(r=>matches(r,i)).length+')',i)));
+  filter.hidden=!rows.length;
+  function paint(){
+   results.replaceChildren();
+   for(const r of rows.filter(r=>matches(r,+filter.value))){
+    const d=el('details','',results),head=el('summary','',d),answered=!!r.body.answer;
+    const raw=String(r.body.text||''),m=raw.match(/^\[([^\]\n]+)\] ([^\n]+)\n([\s\S]*)$/);
+    const tag=el('span',labels[answered?2:1],head);tag.className=answered?'answered':'waiting';
+    el('small',when(r.at),head);
+    el('b',m?m[2]:raw.slice(0,70)+(raw.length>70?'…':''),head);
+    if(m)el('small',m[1],head);
+    if(r.id!=null)el('small',t('Talep no ','Request ID ')+r.id,d);
+    el('p',m?m[3]:raw,d);
+    if(answered){const a=el('div','',d);a.className='pvReply';el('b',t('PORTIVA yanıtı','PORTIVA response'),a);el('p',r.body.answer,a)}
+   }
+   if(!results.children.length)card(results,rows.length?t('Bu durumda talep yok.','No matching requests.'):t('Henüz talebin yok','No requests yet'),t('Başvurularını ve ekibimizin yanıtlarını burada görebilirsin.','Your requests and our responses appear here.'));
+  }
+  filter.onchange=paint;paint()
+ }
+ await load()
+}
+
 async function open(k){
  if(shop&&(activeKey!==k||shipAccountUser?.id!==activeOwner))return;
  reset();const t=turn;title.textContent=label(k);
@@ -105,7 +177,7 @@ async function open(k){
  if(shop){renderedLang=shipLang;pane.hidden=false}else dialog.showModal();
  const current=()=>t===turn&&root.isConnected&&(shop?activeKey===k&&shipAccountUser?.id===activeOwner:dialog.open);
  const again=()=>{if(current())return open(k)};
- if(k==='prefs'){
+ if(!shop&&k==='prefs'){
   const settings=shop?card(root,txt('Veri kullanımı','Data usage')):root;
   btn(settings,txt('Veri tasarrufu','Data saver')+' · '+(localStorage.pvLite==='1'?txt('Açık','On'):txt('Kapalı','Off')),()=>{localStorage.pvLite=localStorage.pvLite==='1'?'0':'1';again()});
   el('p',txt('Veri tasarrufu otomatik kontrolleri dakikada bire indirir.','Data saver checks for updates once a minute.'),settings);
@@ -118,6 +190,30 @@ async function open(k){
    await rpc('push',{...sub.toJSON(),rider});el('output',txt('Bildirimler açık','Enabled'),notifications);
   });
   btn(notifications,txt('Tüm cihazlarda bildirimleri kapat','Disable push on all devices'),async()=>{await rpc('off');el('output',txt('Bildirimler kapalı','Disabled'),notifications)});return
+ }
+ if(k==='prefs'){
+  if(shop)root.className='pvPrefs';
+  const settings=shop?card(root,txt('Daha az veri kullan','Use less data')):root;
+  const lite=localStorage.pvLite==='1';
+  const toggle=btn(settings,lite?txt('Açık','On'):txt('Kapalı','Off'),()=>{
+   localStorage.pvLite=localStorage.pvLite==='1'?'0':'1';again();surface.querySelector('.pvSwitch')?.focus()
+  });
+  toggle.className='pvSwitch';toggle.setAttribute('role','switch');toggle.setAttribute('aria-checked',String(lite));toggle.ariaLabel=txt('Veri tasarrufu','Data saver');
+  el('p',txt('Bu cihazda güncellemeleri dakikada bir kontrol ederiz. Yeni sipariş bilgileri biraz daha geç görünebilir.','We check for updates once a minute on this device. Order updates may appear a little later.'),settings);
+  const notifications=shop?card(root,txt('Cihaz bildirimleri','Device notifications')):root;
+  el('p',txt('Siparişinle ilgili gelişmeleri bu cihazda bildirim olarak al.','Receive order updates on this device.'),notifications);
+  const feedback=el('output','',notifications);
+  btn(notifications,txt('Bu cihazda bildirimleri aç','Enable on this device'),async()=>{
+   if(!window.pvPushKey||!('PushManager'in window)||!('Notification'in window)||!('serviceWorker'in navigator))throw Error(txt('Bildirimler şu anda bu cihazda kullanılamıyor.','Notifications are currently unavailable on this device.'));
+   if(await Notification.requestPermission()!=='granted')throw Error(txt('Tarayıcı ayarlarından bildirimlere izin ver.','Allow notifications in your browser settings.'));
+   await navigator.serviceWorker.register('pv-worker.js');const sw=await navigator.serviceWorker.ready;
+   const sub=await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:window.pvPushKey});
+   await rpc('push',{...sub.toJSON(),rider});feedback.textContent=txt('Bu cihazda bildirimler açıldı.','Notifications enabled on this device.');
+  });
+  btn(notifications,txt('Tüm cihazlarda kapat','Disable on all devices'),async()=>{
+   if(!confirm(txt('Tüm cihazlarında bildirimler kapatılsın mı?','Turn off notifications on all devices?')))return;
+   await rpc('off');feedback.textContent=txt('Tüm cihazlarda bildirimler kapatıldı.','Notifications disabled on all devices.')
+  }).className='pvOff';notifications.append(feedback);return
  }
  if(k==='calendar'){
   const d=input(root,'Tarih');d.type='date';const list=el('div','',root);
@@ -132,10 +228,7 @@ async function open(k){
   btn(f,'Kupon tanımla',async()=>{if(!to.value.trim()||!confirm(to.value.trim()==='*'?'Tüm uygun hesaplara kupon verilsin mi?':to.value+' için onaylıyor musunuz?'))return;
    await rpc('campaign',{target:to.value.trim(),text:code.value.trim()});again()});
  }
- if(k==='support'){
-  const f=card(root,txt('Yeni destek talebi','New support request')),msg=input(f,txt('Sorununuzu açıklayın. Şifre veya teslimat kodu paylaşmayın.','Describe your issue. Never share passwords or codes.'),true);
-  btn(f,txt('Gönder','Send'),async()=>{await rpc('ask',{text:msg.value});again()})
- }
+ if(k==='support')return supportPage(root,current);
  const wait=el('p','…',root);
  let rows;try{rows=await rpc(k)}catch(e){wait.textContent=e.message;return}
  if(!current())return;wait.remove();

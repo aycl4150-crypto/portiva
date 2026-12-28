@@ -10,7 +10,7 @@
     <button type="button" id="pvAvatarRemove" hidden><svg aria-hidden="true" class="pm-i pm-i-trash" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg><span data-en="Remove">Kaldır</span></button>
    </div>
   </div>
-  <div class="pfFields">
+  <h2 class="pfSection" data-en="Occupation and vessel">Görev ve gemi bilgileri</h2><div class="pfFields">
    <div class="pfWide"><label for="pvJob" data-en="Occupation or rank">Meslek / görev</label>
    <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-case" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM8 7V4h8v3M2 12q10 4 20 0M12 13v3"/></svg><input id="pvJob" placeholder="Örn. İkinci kaptan" maxlength="100" autocomplete="organization-title"></div></div>
    <div><label for="pvVessel" data-en="Vessel name">Gemi adı</label>
@@ -25,18 +25,18 @@
   </div>
  </form>
  <section class="pm-paper pv-account-settings" aria-labelledby="pvSettingsTitle">
-  <h2 id="pvSettingsTitle" data-en="Account settings">Hesap ayarları</h2>
+  <h2 id="pvSettingsTitle" data-en="Contact details">İletişim bilgileri</h2>
   <form id="pvContactSettings">
    <label for="pvSettingsName" data-en="Full name">Ad soyad</label><div class="pm-field"><input id="pvSettingsName" autocomplete="name" required maxlength="120"></div>
    <label for="pvSettingsPhone" data-en="Contact phone">İletişim telefonu</label><div class="pm-field"><input id="pvSettingsPhone" type="tel" autocomplete="tel" maxlength="32"></div>
    <label for="pvSettingsEmail" data-en="Email address">E-posta adresi</label><div class="pm-field"><input id="pvSettingsEmail" type="email" readonly></div>
    <button class="pm-btn pm-accent" type="submit" data-en="Save contact details">İletişim bilgilerini kaydet</button>
   </form>
-  <form id="pvSecuritySettings"><h3 data-en="Change password">Şifre değiştir</h3>
+  <details class="pvSecurity"><summary data-en="Change password">Şifre değiştir</summary><form id="pvSecuritySettings">
    <label for="pvNewPassword" data-en="New password">Yeni şifre</label><div class="pm-field"><input id="pvNewPassword" type="password" autocomplete="new-password" minlength="8" required></div>
    <label for="pvRepeatPassword" data-en="Repeat password">Yeni şifre tekrar</label><div class="pm-field"><input id="pvRepeatPassword" type="password" autocomplete="new-password" minlength="8" required></div>
    <button class="pm-btn pm-secondary" type="submit" data-en="Update password">Şifreyi güncelle</button>
-  </form><p id="pvSettingsStatus" role="status" aria-live="polite"></p>
+  </form></details><p id="pvSettingsStatus" role="status" aria-live="polite"></p>
  </section>
  <section id="prProfile" class="pm-paper" data-no-translate></section>
  <dialog id="pfCrop" aria-labelledby="pfTitle">
