@@ -44,6 +44,8 @@ function renderTracking(request) {
  const priced=request.quote_total!=null;
  const accepted=request.quote_decision==='accepted'||status.step>=4;
  const steps=TRACK_STEPS.slice(0,accepted?8:4);
+ const delivered=status.step===7;
+ const fold=(title,body)=>`<details class="pv-fold"><summary>${title}</summary>${body}</details>`;
  const note=request.status==='Fiyatlandırıldı'?t('Ürünleri ve toplam tutarı inceleyip teklifini yanıtlayabilirsin.','Review the items and total before responding to the quote.'):shipUi(status.note);
  const details=[['ship',t('Gemi adı','Vessel'),request.vessel_name],['pin',t('Teslimat limanı','Delivery port'),request.delivery_port],['date',t('Talep tarihi','Request date'),pmDate(request.created_at)],['clock',t('Tahmini varış','Estimated arrival'),pmDate(request.eta_date)]];
  const fromList=pmFromList&&shipAccountUser;
@@ -52,8 +54,9 @@ function renderTracking(request) {
  <button class="pm-btn pm-secondary" onclick="${fromList?'showShipAccount(true)':'showTracking()'}">${pmIcon(fromList?'left':'search')}${fromList?t('Siparişlerim','My orders'):t('Yeni sorgu','New search')}</button></div>
  <section class="pm-progress pm-paper">
   <div class="pm-metabar"><div>${pmLabel(request.status)}<p data-no-translate>${escapeHTML(note)}</p></div><div class="pm-num">${t('Talep no','Request no.')} ${pmCode(request.request_no)}</div></div>
-  <div class="track-steps" data-no-translate style="--steps:${steps.length}">${steps.map((s,i)=>`<div class="track-step ${i<=status.step?'active':''} ${i===status.step?'current':''}" ${i===status.step?'aria-current="step"':''}><div class="track-circle">${i<status.step||s.icon==='✓'?pmIcon('check'):s.icon}</div><span>${escapeHTML(shipUi(s.name))}</span></div>`).join('')}</div>
+  <div class="track-steps" data-no-translate style="--steps:${steps.length}">${steps.map((s,i)=>`<div class="track-step" data-stage="${i}"><div class="track-circle">${s.icon}</div><span>${escapeHTML(shipUi(s.name))}</span></div>`).join('')}</div>
  </section>
+ ${delivered?`<section class="pm-paper" id="pvReview" data-no-translate></section>`:""}
  <div class="pm-detailGrid">
   <div class="pm-column">
    <section class="pm-paper pm-products">
@@ -83,6 +86,14 @@ function pmPaintDetail(data,switching=false,conversation=null){
  pmDetail={data,lang:pmText('tr','en')};
  prPayment=null;closeShipDemoPayment();
  result.innerHTML=renderTracking(data);
+ pvProgress(data,false);
+ if(TRACK_STATUS[data.status]?.step===7){
+  for(const [selector,title] of [['.pm-products',pmText('Sipariş içeriği','Order items')],['.pm-route',pmText('Teslimat bilgileri','Delivery details')],['#shipPaymentTracking',pmText('Ödeme durumu','Payment status')]]){
+   const section=result.querySelector(selector);if(!section)continue;
+   const fold=document.createElement('details');fold.className='pv-fold';const summary=document.createElement('summary');summary.textContent=title;fold.append(summary);section.before(fold);fold.append(section);
+  }
+  void pvReviewLoad(no);
+ }
  const action=pmBy('shipDemoPayAction');
  window.pvPayLoading=action?prLoadPayment(action,no,phone):null;
  shipRefreshPrices();pmBy('pmLookup').hidden=true;result.style.display='block';
@@ -211,3 +222,28 @@ function openSuccessTracking(){
   document.getElementById("trackingPhone").focus();
 }
 
+
+function pvProgress(request,paid){
+ const step=TRACK_STATUS[request.status]?.step??0;
+ const completed=step>=7?7:step===6?5:step===5?4:paid&&step>=3?4:step;
+ const running=step===6?6:step===5||paid&&step===3?5:-1;
+ document.querySelectorAll('#trackingResult .track-step').forEach((el,i)=>{
+  el.classList.toggle('active',i<=completed);el.classList.toggle('pv-running',i===running);
+  el.querySelector('.track-circle').innerHTML=i<=completed?pmIcon('check'):TRACK_STEPS[i].icon;
+  if(i===running)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+ });
+}
+async function pvReviewLoad(no){
+ const box=pmBy('pvReview');if(!box)return;
+ const t=pmText, labels=[t('Hizmet kalitesi','Service quality'),t('Ürün memnuniyeti','Product satisfaction'),t('Teslimat performansı','Delivery performance')];
+ box.textContent=t('Değerlendirme yükleniyor…','Loading review…');
+ const fail=()=>{if(box.isConnected)box.textContent=t('Değerlendirme yüklenemedi. Sayfayı yenileyin.','Unable to load review. Refresh the page.');};
+ try{
+ const {data,error}=await supabaseClient.rpc('pv_review_get',{p_no:no});if(error)throw error;if(!box.isConnected)return;
+ if(data){box.innerHTML=`<details class="pv-fold"><summary>✓ ${t('Değerlendirmen kaydedildi','Review saved')}</summary>${labels.map((l,i)=>`<p>${l}: ${'★'.repeat([data.service,data.product,data.delivery][i])}</p>`).join('')}<p>${escapeHTML(data.comment||'')}</p></details>`;return;}
+ if(!shipAccountUser){box.textContent=t('Değerlendirmek için siparişin bağlı olduğu hesabına giriş yap.','Sign in to the account linked to this order.');return;}
+ box.innerHTML=`<h2>${t("PORTIVA’yı Değerlendir","Review PORTIVA")}</h2><form class="pv-review-form">${labels.map((l,i)=>`<fieldset><legend>${l}</legend>${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating${i}" value="${n}" required><span aria-hidden="true">★</span><span class="pv-sr">${n}/5</span></label>`).join('')}</fieldset>`).join('')}<label>${t('Yorumun (isteğe bağlı)','Comment (optional)')}<textarea maxlength="2000" rows="3"></textarea></label><p>${t('Yorumun yalnızca PORTIVA ekibine görünür. Gönderilen değerlendirme değiştirilemez.','Only PORTIVA staff can see your comment. Submitted reviews cannot be edited.')}</p><button class="pm-btn pm-primary" type="submit">${t('Değerlendirmeyi gönder','Submit review')}</button><p role="status"></p></form>`;
+ const form=box.querySelector('form');form.onchange=()=>form.querySelectorAll('fieldset').forEach(f=>{const n=Number(f.querySelector('input:checked')?.value||0);f.querySelectorAll('label').forEach((l,i)=>l.classList.toggle('chosen',i<n));});
+ form.onsubmit=async e=>{e.preventDefault();if(!confirm(t('Değerlendirme değiştirilemez. Gönderilsin mi?','Submit this permanent review?')))return;const btn=form.querySelector('button');btn.disabled=true;const values=new FormData(form);try{const {error}=await supabaseClient.rpc('pv_review_submit',{p_no:no,p_service:Number(values.get('rating0')),p_product:Number(values.get('rating1')),p_delivery:Number(values.get('rating2')),p_comment:form.querySelector('textarea').value});if(error)throw error;if(box.isConnected)await pvReviewLoad(no);}catch(e){form.querySelector('[role=status]').textContent=t('Kaydedilemedi. Tekrar deneyin.','Could not save. Try again.');btn.disabled=false;}};
+ }catch(e){fail();}
+}

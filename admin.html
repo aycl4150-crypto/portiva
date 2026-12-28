@@ -1064,6 +1064,10 @@ async function renderRequests(live=false){
   details.id="request-details-"+String(r.id).replace(/[^a-zA-Z0-9-]/g,"");
   while(head.nextSibling)details.appendChild(head.nextSibling);
   card.appendChild(details);
+  if(['Teslim Edildi','Tamamlandı'].includes(r.status)){
+   const review=document.createElement('section');review.className='quote-panel';const btn=document.createElement('button');btn.type='button';btn.textContent='Müşteri değerlendirmesini görüntüle';const output=document.createElement('p');review.append(btn,output);details.prepend(review);
+   btn.onclick=async()=>{btn.disabled=true;try{const {data,error}=await db.rpc('pv_review_admin',{p_no:r.request_no});if(error)throw error;output.textContent=data?`Hizmet: ${data.service}/5 · Ürün: ${data.product}/5 · Teslimat: ${data.delivery}/5 — ${data.comment||'Yorum yok'}`:'Henüz değerlendirme yok.';}catch(e){output.textContent='Değerlendirme alınamadı: '+e.message;}finally{btn.disabled=false;}};
+  }
   const deliveryPanel=document.createElement('section');
   deliveryPanel.className='quote-panel';
   deliveryPanel.style.cssText='margin-top:15px;padding:15px;border:1px solid #d7dce3;border-radius:12px';
@@ -1105,10 +1109,31 @@ async function renderRequests(live=false){
    toggle.setAttribute("aria-expanded",String(opened));
    toggle.textContent=opened?"Detayları Kapat −":"Detayları Aç +";
   }
-  toggle.addEventListener("click",()=>{
-   if(expandedRequestIds.has(String(r.id)))expandedRequestIds.delete(String(r.id));
-   else expandedRequestIds.add(String(r.id));
-   updateExpanded();
+  toggle.addEventListener("click",async()=>{
+   const id=String(r.id);
+   if(expandedRequestIds.has(id)){
+    expandedRequestIds.delete(id);updateExpanded();
+    if(!matchesTab(r,activeTab)&&!card.liveDirty)void renderRequests(true);
+    return;
+   }
+   if(r.status==="Yeni"){
+    toggle.disabled=true;toggle.textContent="İnceleme başlatılıyor…";
+    ++adminVersion;
+    try{
+     const {error}=await db.rpc('shipshop_set_fulfillment_status',{p_request_id:r.id,p_status:'İnceleniyor'});
+     if(error)throw error;
+     ++adminVersion;
+     if(r.status==="Yeni")r.status="İnceleniyor";
+     headingRight.textContent=r.status;
+     const select=card.querySelector('.statusSelect');
+     select.replaceChildren(new Option(r.status,r.status,true,true));
+     updateStats();renderNotificationPanel();
+    }catch(error){
+     alert("İnceleme başlatılamadı: "+error.message);
+     return;
+    }finally{toggle.disabled=false;updateExpanded();}
+   }
+   expandedRequestIds.add(id);updateExpanded();
   });
   updateExpanded();
   const grid=card.querySelector(".item-grid");

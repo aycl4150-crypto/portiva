@@ -12,6 +12,7 @@ async function loadShipPaymentTracking(requestNo,phone,quiet=false){
   const {data:demoInfo}=await supabaseClient.rpc('shipshop_demo_payment_status',{p_request_no:requestNo,p_phone:phone});
   if(!box.isConnected)return;
   const key=JSON.stringify([data,demoInfo,english]);
+  if(pmDetail?.data)pvProgress(pmDetail.data,demoInfo===true||(total>0&&paid>=total));
   if(quiet&&box.liveKey===key)return;
   box.liveKey=key;
   const demoDone=demoInfo===true;

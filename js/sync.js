@@ -66,7 +66,7 @@
   if(!data?.request_no){
    pmResetLookup();pmBy('trackingMessage').textContent=pmText('Sipariş artık görüntülenemiyor.','Order no longer available.');return;
   }
-  const busy=()=>pmBy('shipConversationSend')?.disabled||document.querySelector('.track-decision-actions button:disabled');
+  const busy=()=>pmBy('pvReview')?.querySelector('form')||pmBy('shipConversationSend')?.disabled||document.querySelector('.track-decision-actions button:disabled');
   if(!same(data,detail.data)&&!busy()){
    const old=pmBy('shipConversation'),input=pmBy('shipConversationText'),focused=input&&document.activeElement===input;
    notify(pmText('Sipariş bilgileri güncellendi.','Order details updated.'));offer.revision=data.quote_revision;
