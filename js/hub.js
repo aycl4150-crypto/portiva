@@ -13,7 +13,12 @@ css.textContent=`
 #pvHub small{display:block;color:#536a80;margin:4px 0}#pvHub p{white-space:pre-wrap;margin:6px 0}#pvHub button,.hubAction{background:#112f4c;color:white;padding:11px 14px;font:600 14px system-ui;border:0;cursor:pointer;border-radius:9px;margin:4px 5px 4px 0}
 #pvHub button:disabled{opacity:.6}#pvHub input,#pvHub textarea{box-sizing:border-box;width:100%;padding:11px;color:#081d32;background:white;border:1px solid #cddbe6;border-radius:9px;font:16px system-ui;margin:8px 0}#pvHub textarea{min-height:90px}#pvHub article.unread{border-left:4px solid #ff531b}
 #pvHub output{display:block;color:#913100}#pvHub header{background:none;color:inherit;font-weight:bold;margin:12px 0}
-#dash>.hubAction{margin-bottom:15px}.pm-links .hubAction{background:white;color:#12304d;text-align:left;width:100%;display:flex;justify-content:flex-start;padding:12px}
+#dash>.hubAction{margin-bottom:15px}
+.pm .pm-links .hubAction{background:transparent;color:inherit;margin:0;display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-size:14px;font-weight:700;color:#31495f;text-align:left;padding:10px 13px}
+.pm .pm-links .hubAction:hover{background:#f6f8fa}
+.pm .pm-links .hubAction .pm-i{flex:none;width:24px;height:24px}
+@media(max-width:820px){.pm .pm-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}.pm .pm-links button,.pm .pm-links .hubAction,.pm .pm-links #shipLogout{box-sizing:border-box;width:100%;min-width:0;min-height:76px;height:100%;margin:0;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;text-align:center;font-size:12px;line-height:1.3}.pm .pm-links button .pm-i:not(.pm-i-chev){width:24px;height:24px;flex:none}.pm .pm-links button span{max-width:100%;overflow-wrap:normal}.pm .pm-links .pm-i-chev{display:none}}
+
 `;
 const dialog=el('dialog','',document.body);dialog.id='pvHub';dialog.dataset.noTranslate='';
 const bar=el('div','',dialog),title=el('strong','',bar);
@@ -26,13 +31,19 @@ const when=d=>new Date(d).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dat
 const day=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
 const input=(p,s,m=false)=>{const a=el(m?'textarea':'input','',p);a.placeholder=s;a.ariaLabel=s;a.maxLength=1500;return a};
 const card=(p,a,b,c)=>{const box=el('article','',p);el('b',a,box);if(b)el('small',b,box);if(c)el('p',c,box);return box};
-const menu=staff?{calendar:'Teslimat takvimi',tickets:'Destek talepleri',campaigns:'Kampanyalar',audit:'İşlem geçmişi'}:rider?{history:'Teslimat geçmişi',prefs:'Bildirim ayarları'}:{inbox:'Bildirim merkezi',coupons:'Kuponlarım',support:'Destek merkezi',prefs:'Bağlantı ve bildirimler'};
-const english={inbox:'Notifications',coupons:'My coupons',support:'Support',prefs:'Connection and alerts'};
+const menu=staff?{calendar:'Teslimat takvimi',tickets:'Destek talepleri',campaigns:'Kampanyalar',audit:'İşlem geçmişi'}:rider?{history:'Teslimat geçmişi',prefs:'Bildirim ayarları'}:{inbox:'Bildirim merkezi',coupons:'Kuponlarım',support:'Destek merkezi',prefs:'Veri tasarrufu'};
+const english={inbox:'Notifications',coupons:'My coupons',support:'Support',prefs:'Data saver'};
 const label=k=>txt(menu[k],english[k]);
 const host=staff?$('[data-tab=settings]').parentNode:rider?$('#dash'):$('.pm-links');
 for(const k of Object.keys(menu)){
  const b=btn(host,label(k),()=>open(k));b.className=staff?'nav-tab hubAction':'hubAction';b.dataset.noTranslate='';
- if(shop){host.insertBefore(b,$('#shipLogout'));new MutationObserver(()=>b.textContent=label(k)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}
+ if(shop){
+  const ns='http://www.w3.org/2000/svg';
+  const paths={inbox:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',coupons:'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M13 7v2m0 3v1m0 3v1',support:'M3 13v-2a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-3M3 12h4v6H5a2 2 0 0 1-2-2z M21 12h-4v6h2a2 2 0 0 0 2-2z',prefs:'M3 9a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0M9 15a5 5 0 0 1 6 0M12 19h.01'};
+  const svg=document.createElementNS(ns,'svg');for(const [a,v] of Object.entries({class:'pm-i',viewBox:'0 0 24 24',stroke:'currentColor',fill:'none','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(a,v);
+  const path=document.createElementNS(ns,'path');path.setAttribute('d',paths[k]);svg.append(path);b.replaceChildren(svg);const caption=el('span',label(k),b);
+  host.insertBefore(b,$('#shipLogout'));new MutationObserver(()=>caption.textContent=label(k)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ }
  if(rider)host.insertBefore(b,$('#empty'));
 }
 async function open(k){
