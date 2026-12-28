@@ -1623,3 +1623,40 @@ body.pv-start>:not(#pvLoader):not(#pvBar){visibility:hidden}
 .pv-account-settings{margin-top:20px;padding:24px;display:grid;gap:18px}.pv-account-settings h2,.pv-account-settings h3{margin:0;color:inherit}.pv-account-settings form{display:grid;gap:10px;min-width:0}.pv-account-settings form+form{border-top:1px solid var(--edge);padding-top:20px}.pv-account-settings label{font-weight:600;font-size:14px}.pv-account-settings input{min-width:0;width:100%}.pv-account-settings input[readonly]{opacity:.75}.pv-account-settings .pm-btn{justify-self:start;margin-top:6px}.pv-account-settings p{margin:0;overflow-wrap:anywhere}.pv-account-settings :focus-visible{outline:2px solid #087d96;outline-offset:3px}@media(max-width:600px){.pv-account-settings{padding:17px}.pv-account-settings .pm-btn{width:100%}}
 
 #trackingResult .track-step.pv-running .track-circle{background:#fff;color:#167b5d;border:1px solid #d8e7df;outline:none}#trackingResult .pv-running .track-circle:after{content:"";position:absolute;inset:2px;border:3px solid transparent;border-top-color:#167b5d;border-right-color:#167b5d;border-radius:50%;animation:pv-spin 1s linear infinite}#trackingResult .pv-running{color:#167b5d;font-weight:700}@keyframes pv-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#trackingResult .pv-running .track-circle:after{animation:none}}.pv-fold{background:white;border:1px solid #dfe6ed;border-radius:14px;margin-bottom:12px}.pv-fold>summary{padding:16px;font-weight:700;cursor:pointer}.pv-fold>.pm-paper{border:0;box-shadow:none}.pv-fold>p{padding:0 16px;overflow-wrap:anywhere}#pvReview{margin-bottom:18px}.pv-review-form fieldset{border:0;padding:8px 0;margin:0 0 12px}.pv-review-form legend{font-weight:700}.pv-review-form fieldset label{display:inline-block;position:relative;margin-right:8px;cursor:pointer;font-size:32px;color:#cbd5e1}.pv-review-form fieldset label.chosen{color:#ff591f}.pv-review-form input[type=radio],.pv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pv-review-form label:focus-within{outline:2px solid #0b2034}.pv-review-form textarea{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px}.pv-review-form p{font-size:13px;margin:12px 0}
+
+/* PORTIVA order review refinement */
+#trackingResult .pv-running .track-circle{position:relative;display:grid;place-items:center;box-sizing:border-box}
+#trackingResult .pv-running .track-circle > svg,#trackingResult .pv-running .track-circle .pm-i,#trackingResult .pv-running .track-circle .i{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42%;height:42%;margin:0;max-width:17px;max-height:17px}
+#trackingResult .pv-running .track-circle:after{inset:2px;border-width:2px;pointer-events:none}
+#trackingResult #pvReview{box-sizing:border-box;min-width:0;width:100%;padding:clamp(16px,4vw,26px);overflow:hidden;color:#0b2034;margin-bottom:18px}
+#pvReview .pv-review-heading{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #e5eaf0;margin-bottom:16px}
+#pvReview .pv-review-emblem{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;background:#fff1e9;color:#d94a14;font-size:24px}
+#pvReview h2{font-size:clamp(18px,4.5vw,23px);line-height:1.25;margin:0;font-weight:750;letter-spacing:-.4px}
+#pvReview .pv-review-heading p{font-size:13px;color:#607286;margin:5px 0 0}
+#pvReview .pv-review-form{display:grid;gap:14px;margin:0;min-width:0}
+#pvReview fieldset{min-width:0;margin:0;padding:10px 12px 6px;border:1px solid #e4eaf0;border-radius:10px;background:#f8fafc}
+#pvReview legend{padding:0 5px;font-size:14px;font-weight:650;color:#233b52}
+#pvReview fieldset label{display:inline-grid;place-items:center;width:20%;max-width:52px;min-height:44px;margin:0;font-size:29px;line-height:1;color:#c7d1dc;vertical-align:middle;border-radius:6px}
+#pvReview fieldset label.chosen,#pvReview .pv-review-stars .chosen{color:#f35a20}
+#pvReview fieldset label:focus-within{outline:2px solid #f35a20;outline-offset:-2px}
+#pvReview textarea{box-sizing:border-box;resize:vertical;min-height:88px;margin-top:8px;font:inherit;font-size:16px;background:#f8fafc;color:#0b2034;padding:12px}
+#pvReview .pv-review-form>label{font-size:14px;font-weight:650}
+#pvReview .pv-review-form>p{margin:0;font-size:12px;line-height:1.55;color:#607286}
+#pvReview .pv-review-form>button{display:block;width:100%;min-height:46px;background:#f4511e;color:white;border:0;border-radius:10px;font-size:15px;font-weight:700;padding:12px;cursor:pointer}
+#pvReview .pv-review-form>button:disabled{opacity:.6;cursor:wait}
+#pvReview [role=status]:empty{display:none}
+#trackingResult #pvReview.pv-review-saved{padding:0}
+#pvReview .pv-review-details{margin:0;border:0;min-width:0}
+#pvReview .pv-review-details>summary{display:flex;align-items:center;gap:10px;list-style:none;padding:17px 18px;font-weight:700;cursor:pointer;min-height:58px;box-sizing:border-box}
+#pvReview summary::-webkit-details-marker{display:none}
+#pvReview .pv-review-check{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;background:#e1f5eb;color:#167b5d}
+#pvReview .pv-review-chevron{margin-left:auto;width:9px;height:9px;border-right:2px solid #65778a;border-bottom:2px solid #65778a;transform:rotate(45deg);flex:none}
+#pvReview details[open] .pv-review-chevron{transform:rotate(225deg)}
+#pvReview .pv-review-body{padding:0 18px 18px;min-width:0;overflow-wrap:anywhere}
+#pvReview .pv-review-score{display:flex;align-items:baseline;gap:8px;background:#f5f8fb;border-radius:10px;padding:12px;margin-bottom:8px;color:#607286;font-size:13px}
+#pvReview .pv-review-score strong{font-size:28px;color:#0b2034}
+#pvReview .pv-review-result{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:12px 0;border-bottom:1px solid #e5eaf0;font-size:14px}
+#pvReview .pv-review-stars{white-space:nowrap;color:#c7d1dc;font-size:21px;letter-spacing:2px}
+#pvReview .pv-review-comment{background:#f5f8fb;border-radius:10px;padding:12px;margin-top:14px;font-size:14px}
+#pvReview .pv-review-comment p{white-space:pre-wrap;margin:6px 0 0;line-height:1.5}
+#pvReview .pv-review-note{font-size:12px;color:#167b5d;margin:14px 0 0}
