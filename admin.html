@@ -1137,7 +1137,13 @@ async function renderRequests(live=false){
    if(payload.url&&!/^https:\/\//i.test(payload.url)){feedback('Takip bağlantısı https:// ile başlamalı.');return;}
    if(payload.eta){const eta=new Date(payload.eta);if(!Number.isFinite(eta.getTime())){feedback('Tahmini teslimat tarihi geçersiz.');return;}payload.eta=eta.toISOString();}
    let code='';
-   if(movement==='delivered'&&payload.method!=='cargo'){code=prompt('Müşterinin 6 haneli teslimat kodu:')||'';if(!/^\d{6}$/.test(code)){feedback('Geçerli teslimat kodunu girin.');return;}}
+   if(movement==='delivered'&&payload.method!=='cargo'){
+    const port=payload.method==='port';
+    const entered=prompt(port?'Müşterinin 4 haneli liman teslimat kodu (eski gönderilerde 6 hane)':'Müşterinin 6 haneli teslimat kodu');
+    if(entered===null)return;
+    code=entered.trim();
+    if(!(port?/^(?:\d{4}|\d{6})$/:/^\d{6}$/).test(code)){feedback(port?'4 haneli kodu girin. Eski gönderilerde 6 hane kabul edilir.':'6 haneli kodu girin.');return;}
+   }
    if(movement&&!confirm(stages[movement]+' olarak kaydedilsin mi?'))return;
    const button=dField('save');busy=true;button.disabled=true;feedback('Kaydediliyor…',true);
    ++adminVersion;

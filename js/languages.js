@@ -197,6 +197,25 @@ async function shipLoadConversation(requestNo){
  });
 }
 
+function pvPortPanel(target,code,en){
+ const root=target.closest('#trackingResult'), progress=root?.querySelector('.pm-progress');
+ if(!progress)return;
+ let panel=root.querySelector('#pvPortCode');
+ if(!code){panel?.remove();return;}
+ if(!panel){
+  panel=document.createElement('section');panel.id='pvPortCode';panel.setAttribute('data-no-translate','');panel.setAttribute('aria-live','polite');
+  progress.before(panel);
+ }
+ const valid=/^(?:[0-9]{4}|[0-9]{6})$/.test(code);
+ const title=en?'Port delivery code':'Liman teslimat kodun';
+ const note=valid?(en?'Share this code only when you receive your order.':'Kodu yalnızca siparişini teslim alırken görevliye söyle.'):(code==='login'?(en?'Sign in to the account linked to this order to see the code.':'Kodu görmek için siparişin bağlı olduğu hesaba giriş yap.'):(en?'Unable to load the code. We’ll try again shortly.':'Kod yüklenemedi. Birazdan tekrar deneyeceğiz.'));
+ panel.innerHTML='<div><h2>'+title+'</h2><p>'+note+'</p></div>';
+ if(valid){
+  const digits=document.createElement('strong');digits.setAttribute('aria-label',code.split('').join(' '));digits.className='pvPortDigits';
+  for(const digit of code){const tile=document.createElement('span');tile.textContent=digit;tile.setAttribute('aria-hidden','true');digits.append(tile);}
+  panel.append(digits);
+ }
+}
 async function loadShipDeliveryTracking(requestNo,phone){
  const target=document.getElementById('shipDeliveryTracking'), offer=currentShipShopOffer, owner=shipAccountUser?.id;
  const current=()=>target?.isConnected&&offer===currentShipShopOffer&&offer?.request_no===requestNo&&owner===shipAccountUser?.id;
@@ -204,7 +223,18 @@ async function loadShipDeliveryTracking(requestNo,phone){
  const {data,error}=await supabaseClient.rpc('shipshop_delivery_customer_get',{p_request_no:requestNo,p_phone:phone});
  if(!current())return;
  if(error){console.warn('Teslimat bilgisi:',error.message);return;}
- if(!data){target.style.display='none';target.liveKey=null;return}
+ if(!data){pvPortPanel(target,null);target.style.display='none';target.liveKey=null;return}
+ const port=data.method==='port'&&data.state==='in_transit'&&!['Teslim Edildi','Tamamlandı'].includes(pmDetail?.data?.status);
+ if(!port)pvPortPanel(target,null);
+ if(port){
+  const result=owner?await supabaseClient.rpc('pv_delivery_code',{p_no:requestNo}):{data:null};
+  if(!current())return;
+  const value=result.error?'retry':result.data||'login';
+  const signature=JSON.stringify([value,shipLang]);
+  if(target.portSignature!==signature||!document.getElementById('pvPortCode')){
+   pvPortPanel(target,value,shipLang==='en');target.portSignature=signature;
+  }
+ }
  const history=shipAccountUser?await supabaseClient.rpc('pv_delivery_history',{p_no:requestNo}):{data:[]};
  if(!current())return;
  const key=JSON.stringify([data,shipLang,history.data]);
@@ -221,7 +251,7 @@ async function loadShipDeliveryTracking(requestNo,phone){
  target.innerHTML=`<strong>${en?'Delivery and courier details':'Teslimat ve kurye bilgileri'}</strong>`+lines.map(([k,v])=>`<p style="margin:6px 0"><b>${safe(k)}:</b> ${safe(v)}</p>`).join('')+link;
  if(Array.isArray(history.data)&&history.data.length){const panel=document.createElement('section');panel.style.cssText='margin-top:16px;border-top:1px solid #dce3e9;padding-top:12px';panel.innerHTML=`<strong>${en?'Shipment history':'Gönderi hareketleri'}</strong>`+history.data.slice().reverse().map((h,i)=>`<div style="padding:10px 0 10px 12px;border-left:2px solid ${i===0?'#147D5C':'#dce3e9'};margin-left:5px"><b>${safe(movementLabels[h.stage]||h.stage)}</b><br><small>${safe(new Date(h.at).toLocaleString(en?'en-GB':'tr-TR'))}</small></div>`).join('');target.append(panel);}
  target.style.display='block';
- if(shipAccountUser&&data.method!=='cargo'&&data.state==='in_transit'){
+ if(shipAccountUser&&data.method==='courier'&&data.state==='in_transit'){
   const {data:code}=await supabaseClient.rpc('pv_delivery_code',{p_no:requestNo});
   if(code&&current()){const el=document.createElement('p');el.style.cssText='padding:12px;background:#e6f6ef;border-radius:8px;font-weight:700';el.textContent=(en?'Delivery code (share only at handover): ':'Teslimat kodu (yalnızca teslim alırken paylaş): ')+code;target.append(el);}
  }
