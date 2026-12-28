@@ -3,6 +3,19 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
+<script>
+function pvReadConfirmation(){
+ const h=new URLSearchParams(location.hash.slice(1)), q=new URLSearchParams(location.search);
+ let value=h.get('pv-confirm');
+ if(value===null && !h.has('pv-recovery') && [h,q].some(p=>p.get('error_code')==='otp_expired'||(p.get('error')==='access_denied'&&/expired|invalid/i.test(p.get('error_description')||''))))value='';
+ if(value!==null)history.replaceState(history.state,'',location.pathname);
+ return value;
+}
+let pvConfirmKey=pvReadConfirmation();
+function pvEmailOptions(){return location.protocol==='https:'?{emailRedirectTo:new URL('./',location.href).href}:{}}
+let pvResetFragment=new URLSearchParams(location.hash.slice(1)).get('pv-recovery');
+if(pvResetFragment!==null)history.replaceState(history.state,'',location.pathname+location.search);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PORTIVA - Denizcilerin Alışveriş Noktası</title>
 <meta name="application-name" content="PORTIVA">
@@ -2145,7 +2158,7 @@ function pvSyncTel(register){
      <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-mail" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3ZM3 6l9 7 9-7"/></svg><input id="shipEmail" type="email" autocomplete="email" placeholder="E-posta adresini gir" maxlength="254" required></div>
      <label for="shipPassword">Şifre</label>
      <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-lock" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3Zm0 0V7a5 5 0 0 1 10 0v3m-5 4v3"/></svg><input id="shipPassword" type="password" autocomplete="current-password" placeholder="En az 6 karakter" minlength="6" required><button type="button" id="pmEye" onclick="pmPassword()" title="Şifreyi göster" aria-pressed="false"><svg aria-hidden="true" class="pm-i pm-i-eye" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12q10-15 20 0-10 15-20 0Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button></div>
-     <div id="shipAuthMessage" role="status" class="pm-notice" data-no-translate></div><button type="button" id="pvResend" hidden data-no-translate style="background:none;border:0;color:#b83d12;font-weight:700;cursor:pointer;padding:8px 0;text-align:left" onclick="pvResendVerification()">Doğrulama e-postasını tekrar gönder</button>
+     <button id="pvForgot" type="button" data-no-translate>Şifremi unuttum</button><div id="shipAuthMessage" role="status" class="pm-notice" data-no-translate></div><button type="button" id="pvResend" hidden data-no-translate style="background:none;border:0;color:#b83d12;font-weight:700;cursor:pointer;padding:8px 0;text-align:left" onclick="pvResendVerification()">Doğrulama e-postasını tekrar gönder</button>
      <button class="pm-btn pm-main" id="shipAuthSubmit" type="submit"><span data-no-translate></span><svg aria-hidden="true" class="pm-i pm-i-right" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
     </form>
     <div class="pm-cross"><svg aria-hidden="true" class="pm-i pm-i-package" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4"/></svg> <span>Üye olmadan sipariş mi verdin?</span><button onclick="showTracking()">Siparişi sorgula <svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
@@ -3023,6 +3036,7 @@ function shipAccountRender(){
  for(const [btn,on] of [['shipLoginTab',!register],['shipRegisterTab',register]]){
   pmBy(btn).classList.toggle('active',on);pmBy(btn).setAttribute('aria-pressed',String(on));
  }
+ pmBy('pvForgot').hidden=register;pmBy('pvForgot').textContent=pmText('Şifremi unuttum','Forgot password?');
  pmBy('pvRegisterContact').hidden=!register;
  requestAnimationFrame(pvSizeAuth);
  for(const field of ['pvRegisterName','pvRegisterPhone']){pmBy(field).disabled=!register;pmBy(field).required=register;}
@@ -3159,7 +3173,7 @@ async function pvResendVerification(){
  if(!email.reportValidity())return;
  if(Date.now()<pvResendUntil){shipAuthMsg(pmText('Tekrar göndermek için 60 saniye bekle.','Wait 60 seconds before resending.'),true);pvShowResend();return;}
  b.disabled=true;
- try{const {error}=await supabaseClient.auth.resend({type:'signup',email:email.value.trim()});if(error)throw error;pvResendUntil=Date.now()+60000;shipAuthMsg(pmText('Doğrulama e-postası talebin alındı. Gelen kutunu ve spam klasörünü kontrol et.','Verification email requested. Check your inbox and spam folder.'));}
+ try{const {error}=await supabaseClient.auth.resend({type:'signup',email:email.value.trim(),options:pvEmailOptions()});if(error)throw error;pvResendUntil=Date.now()+60000;shipAuthMsg(pmText('Doğrulama e-postası talebin alındı. Gelen kutunu ve spam klasörünü kontrol et.','Verification email requested. Check your inbox and spam folder.'));}
  catch(error){shipAuthMsg(pvAuthError(error),true);}
  finally{b.disabled=false;if(shipAccountMode==='login'&&!shipAccountUser)pvShowResend();}
 }
@@ -3169,7 +3183,7 @@ pmBy('shipAuthForm').addEventListener('submit',async e=>{
  try{
   const email=pmBy('shipEmail').value.trim(),password=pmBy('shipPassword').value;
   if(register&&!pvTel.isValidNumber()){shipAuthMsg(pmText('Seçtiğin ülkeye uygun bir telefon numarası gir.','Enter a valid number for the selected country.'),true);pmBy('pvRegisterPhone').focus();return;}
-  const {data,error}=register?await supabaseClient.auth.signUp({email,password,options:{data:{full_name:pvNormalizeRegisterName(pmBy('pvRegisterName').value).trim(),phone:pvTel.getNumber()}}}):await supabaseClient.auth.signInWithPassword({email,password});
+  const {data,error}=register?await supabaseClient.auth.signUp({email,password,options:{...pvEmailOptions(),data:{full_name:pvNormalizeRegisterName(pmBy('pvRegisterName').value).trim(),phone:pvTel.getNumber()}}}):await supabaseClient.auth.signInWithPassword({email,password});
   if(error)throw error;
   if(register&&!data.session){shipAuthMode('login');shipAuthMsg(shipT('verify'));pvShowResend();pmBy('shipPassword').value='';return}
   shipAccountUser=data.session?.user||data.user||null;
@@ -3815,6 +3829,174 @@ function pvNormalizeRegisterName(value) {
   field.addEventListener('input', normalize);
   field.addEventListener('compositionend', normalize);
   field.addEventListener('blur', normalize);
+})();
+</script>
+<style>
+#shipAuthGuest #pvForgot{color:#ac370e;font-size:13px;font-weight:700;display:block;margin:10px 0 0 auto;padding:3px 0}
+#shipAuthGuest #pvForgot[hidden],#pvReset [hidden]{display:none!important}
+#pvReset{position:fixed;inset:0;margin:auto;width:min(424px,calc(100% - 30px));max-height:92dvh;background:white;border:0;border-radius:18px;padding:0;color:#091e35;box-shadow:0 18px 65px #06182e44;text-align:left}
+#pvReset::backdrop{background:#061b32a6}
+#pvReset header{display:flex;background:#091e35;padding:16px 24px;justify-content:space-between;align-items:center;position:static}
+#pvReset button{font:inherit;cursor:pointer;border:0}
+#pvReset header button{background:none;color:white;font-size:25px;width:34px}
+#pvReset form{padding:26px clamp(20px,5vw,30px)}
+#pvReset h2{font-size:24px;letter-spacing:-.7px}
+#pvReset p{font-size:14px;line-height:1.55;color:#53667c;margin:9px 0 18px}
+#pvReset label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+#pvReset input{width:100%;padding:12px;border:1px solid #cdd7e1;border-radius:9px;font-size:16px;color:#091e35}
+#pvReset input:focus{outline:2px solid #ff531b}
+#pvReset #prSubmit{background:#091e35;color:white;width:100%;border-radius:9px;padding:14px 8px;font-size:14px;font-weight:700;margin-top:18px}
+#pvReset button:disabled{opacity:.6;cursor:wait}
+#prError:not(:empty){margin-top:12px;color:#962411;background:#fff1ec;border-radius:8px;padding:10px;font-size:14px}
+</style>
+<dialog id="pvReset" data-no-translate aria-labelledby="prTitle" aria-describedby="prHint">
+<header><img width="128" alt="PORTIVA" id="prLogo"><button type="button" id="prClose">×</button></header>
+<form id="prForm">
+<h2 id="prTitle"></h2><p id="prHint"></p>
+<div id="prAsk"><label for="prMail">E-posta adresi</label><input required id="prMail" type="email" maxlength="254" autocomplete="email"></div>
+<div id="prEdit"><label for="prPass">Yeni şifre</label><input id="prPass" required type="password" autocomplete="new-password" minlength="6">
+<label for="prRepeat">Yeni şifreyi tekrar gir</label><input required id="prRepeat" type="password" autocomplete="new-password" minlength="6"></div>
+<div id="prError" role="alert"></div>
+<button type="submit" id="prSubmit"></button>
+</form></dialog>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), dialog=$('pvReset'), t=pmText;
+ let token=pvResetFragment, client=null, verified=false, busy=false, mode, next=0;
+ pvResetFragment=null;
+ $('prLogo').src=document.querySelector('.pv-logo img').src;
+ function clear(){token=null;client=null;verified=false;$('prPass').value=$('prRepeat').value=''}
+ function draw(state){
+  mode=state;
+  const copy={
+   ask:[t('Şifremi unuttum','Forgot password'),t('Hesabında kullandığın e-posta adresini gir. Sana şifreni yenileyebileceğin bir bağlantı gönderelim.','Enter your account email to request a password reset link.'),t('Sıfırlama bağlantısı gönder','Send reset link')],
+   sent:[t('Gelen kutunu kontrol et','Check your inbox'),t('Bu adresle kayıtlı bir hesabın varsa sıfırlama bağlantısı e-postana gelecek. Spam klasörüne de bakabilirsin.','If an account exists, a reset link will arrive by email. Check your spam folder too.'),t('Girişe dön','Back to login')],
+   edit:[t('Yeni şifreni belirle','Set a new password'),t('En az 6 karakterli, daha önce kullanmadığın bir şifre seç.','Choose a new password with at least 6 characters.'),t('Şifremi güncelle','Update password')],
+   invalid:[t('Bağlantı geçersiz','Invalid link'),t('Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış olabilir.','The link may have expired or already been used.'),t('Yeni bağlantı iste','Request another link')],
+   done:[t('Şifren güncellendi','Password updated'),t('Yeni şifrenle PORTIVA’ya giriş yapabilirsin.','You can now sign in with your new password.'),shipAccountUser?t('Tamam','Done'):t('Giriş yap','Log in')]
+  }[state];
+  ['prTitle','prHint','prSubmit'].forEach((id,i)=>$(id).textContent=copy[i]);
+  $('prError').textContent='';$('prClose').ariaLabel=t('Kapat','Close');
+  $('prAsk').hidden=$('prMail').disabled=state!=='ask';
+  $('prEdit').hidden=$('prPass').disabled=$('prRepeat').disabled=state!=='edit';
+  dialog.querySelectorAll('label').forEach((l,i)=>l.textContent=t(['E-posta adresi','Yeni şifre','Yeni şifreyi tekrar gir'][i],['Email address','New password','Repeat password'][i]));
+  if(!dialog.open)dialog.showModal();
+  $(state==='ask'?'prMail':state==='edit'?'prPass':'prSubmit').focus();
+ }
+ $('pvForgot').onclick=()=>{$('prMail').value=$('shipEmail').value;draw('ask')};
+ $('prClose').onclick=()=>{if(!busy)dialog.close()};
+ dialog.oncancel=e=>{if(busy)e.preventDefault()};
+ dialog.onclose=()=>{clear();$('prForm').reset()};
+ $('prForm').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  if(mode==='invalid'){draw('ask');return}
+  if(mode==='sent'||mode==='done'){
+   dialog.close();if(!shipAccountUser){showShipAccount();shipAuthMode('login');$('shipEmail').value=$('prMail').value;$('shipPassword').value='';$('shipPassword').focus()}return
+  }
+  const err=$('prError');err.textContent='';
+  if(mode==='ask'&&Date.now()<next){err.textContent=t('Yeni bağlantı istemeden önce biraz bekle.','Wait before requesting another link.');return}
+  if(mode==='edit'&&$('prPass').value!==$('prRepeat').value){err.textContent=t('Şifreler eşleşmiyor.','Passwords do not match.');$('prRepeat').focus();return}
+  busy=true;$('prSubmit').disabled=$('prClose').disabled=true;
+  try{
+   if(!window.supabase)throw Error('network');
+   if(mode==='ask'){
+    const r=await supabaseClient.auth.resetPasswordForEmail($('prMail').value.trim());
+    if(r.error)throw r.error;
+    next=Date.now()+60000;draw('sent');return
+   }
+   if(!verified){
+    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'portiva-recovery'}});
+    const r=await client.auth.verifyOtp({type:'recovery',token_hash:token});
+    if(r.error)throw r.error;
+    if(!r.data.session){clear();draw('invalid');return}
+    token=null;verified=true;
+   }
+   const r=await client.auth.updateUser({password:$('prPass').value});
+   if(r.error)throw r.error;
+   void client.auth.signOut({scope:'local'}).catch(()=>{});
+   clear();draw('done');
+  }catch(ex){
+   if(mode==='edit'&&(['otp_expired','session_not_found','bad_jwt','validation_failed'].includes(ex.code)&&!verified||ex.status===401||ex.status===403)){clear();draw('invalid')}
+   else err.textContent=ex.code==='same_password'?t('Öncekinden farklı bir şifre seç.','Choose a different password.'):pvAuthError(ex);
+  }finally{busy=false;$('prSubmit').disabled=$('prClose').disabled=false}
+ };
+ window.addEventListener("hashchange",()=>{const nextToken=new URLSearchParams(location.hash.slice(1)).get("pv-recovery");if(nextToken===null)return;history.replaceState(history.state,"",location.pathname+location.search);if(busy)return;clear();token=nextToken;draw(token?"edit":"invalid")});
+ if(token!==null)draw(token?'edit':'invalid');
+})();
+</script>
+<style>
+#pvConfirm{background:white;color:#091e35;margin:auto;padding:0;border:none;border-radius:18px;width:min(430px,92vw);max-height:92vh;text-align:center;box-shadow:0 15px 55px #091e3540}
+#pvConfirm::backdrop{background:#06192dbd}
+#pvConfirm img{display:block;width:100%;background:#091e35}
+#pvConfirm section{margin:0;padding:23px 24px 26px;display:block}
+#pvConfirm h2{font-size:23px;letter-spacing:-.6px}
+#pvConfirm p{line-height:1.55;font-size:15px;color:#53667c;margin:12px 0 19px}
+#pvConfirm button{font:bold 15px Arial;background:#091e35;color:white;border:0;width:100%;border-radius:9px;padding:15px;cursor:pointer}
+#pvConfirm #pcBack{color:#435970;background:white;margin-top:6px;padding:10px}
+#pvConfirm button:disabled{opacity:.65;cursor:wait}
+#pvConfirm input{padding:12px;border:1px solid #cdd7e1;border-radius:8px;font-size:16px;width:100%;margin-bottom:12px}
+#pvConfirm [hidden]{display:none!important}
+</style>
+<dialog id="pvConfirm" aria-labelledby="pcTitle" data-no-translate>
+<img src="portiva-mail.png" alt="PORTIVA">
+<section><div aria-live="polite"><h2 id="pcTitle"></h2><p id="pcText"></p></div>
+<form id="pcForm"><input required id="pcMail" autocomplete="email" maxlength="254" type="email" hidden disabled><button id="pcNext" type="submit"></button></form>
+<button id="pcBack" type="button"></button></section></dialog>
+<script>
+(()=>{
+ const d=pmBy('pvConfirm'),go=pmBy('pcNext'),back=pmBy('pcBack'),mail=pmBy('pcMail'),t=pmText;
+ let key=null,state,busy=false;
+ function paint(mode,reason){
+  state=mode;
+  const labels={
+   ready:[t('E-posta adresini doğrula','Confirm your email'),t('PORTIVA hesabını sen oluşturduysan doğrulamayı tamamla.','If you created this PORTIVA account, confirm your email below.'),t('E-postamı doğrula','Confirm my email')],
+   ok:[t('E-posta adresin doğrulandı!','Email confirmed!'),t('PORTIVA’ya hoş geldin. Artık hesabına giriş yapabilirsin.','Welcome to PORTIVA. You can now sign in.'),shipAccountUser?t('Ana sayfaya dön','Go home'):t('Giriş yap','Sign in')],
+   invalid:[t('Bağlantı kullanılamıyor','Link unavailable'),t('Bağlantı kullanılmış veya süresi dolmuş olabilir. Önce giriş yapmayı dene. Hesabın doğrulanmadıysa yeni bağlantı iste.','This link may have expired or already been used. Try signing in first, or request another link.'),t('Yeni bağlantı gönder','Send another link')],
+   sent:[t('Gelen kutunu kontrol et','Check your inbox'),t('Adresin doğrulama bekliyorsa yeni bir e-posta alacaksın. En son gelen bağlantıyı kullan.','If your address is awaiting verification, use the latest link in your inbox.'),t('Giriş yap','Sign in')]
+  }[mode];
+  pmBy('pcTitle').textContent=labels[0];pmBy('pcText').textContent=reason||labels[1];go.textContent=labels[2];
+  mail.disabled=mail.hidden=mode!=='invalid';mail.placeholder=t('E-posta adresin','Your email address');mail.ariaLabel=mail.placeholder;
+  back.hidden=mode==='ok'||mode==='sent';back.textContent=mode==='ready'?t('Vazgeç','Cancel'):t('Giriş yap','Sign in');
+  if(!d.open)d.showModal();
+ }
+ function start(value){
+  if(busy)return;
+  key=value;mail.value='';paint(key?'ready':'invalid');
+ }
+ function login(){
+  d.close();
+  if(shipAccountUser){showHome();return}
+  showShipAccount();shipAuthMode('login');pmBy('shipPassword').value='';
+  if(mail.value)pmBy('shipEmail').value=mail.value;
+ }
+ d.oncancel=e=>{if(busy)e.preventDefault()};
+ d.onclose=()=>{key=null;mail.value=''};
+ back.onclick=()=>state==='ready'?d.close():login();
+ pmBy('pcForm').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  if(state==='ok'||state==='sent')return login();
+  busy=go.disabled=back.disabled=true;go.textContent=t('Lütfen bekle…','Please wait…');
+  try{
+   if(!window.supabase)throw Error('network');
+   if(state==='invalid'){
+    if(Date.now()<pvResendUntil){paint('invalid',t('Yeni bağlantı için biraz bekle.','Please wait before retrying.'));return}
+    const {error}=await supabaseClient.auth.resend({type:'signup',email:mail.value.trim(),options:pvEmailOptions()});
+    if(error)throw error;
+    pvResendUntil=Date.now()+60000;paint('sent');return
+   }
+   const temp=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'portiva-confirm',persistSession:false,detectSessionInUrl:false,autoRefreshToken:false}});
+   const {data,error}=await temp.auth.verifyOtp({token_hash:key,type:'email'});
+   if(error)throw error;
+   key=null;
+   if(data.session)void temp.auth.signOut({scope:'local'}).catch(()=>{});
+   paint(data.user?.email_confirmed_at?'ok':'invalid');
+  }catch(ex){
+   if(state==='ready'&&(ex.code==='otp_expired'||[400,403,422].includes(ex.status))){key=null;paint('invalid')}
+   else paint(state,pvAuthError(ex));
+  }finally{busy=go.disabled=back.disabled=false}
+ };
+ if(pvConfirmKey!==null){start(pvConfirmKey);pvConfirmKey=null}
+ window.addEventListener('hashchange',()=>{const k=pvReadConfirmation();if(k!==null)start(k)});
 })();
 </script>
 </body>
