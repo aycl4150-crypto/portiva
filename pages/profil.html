@@ -24,6 +24,20 @@
    <button class="pm-btn pm-accent" id="pvProfileSave" type="submit"><svg aria-hidden="true" class="pm-i pm-i-check" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span data-en="Save changes">Değişiklikleri kaydet</span></button>
   </div>
  </form>
+ <section class="pm-paper pv-account-settings" aria-labelledby="pvSettingsTitle">
+  <h2 id="pvSettingsTitle" data-en="Account settings">Hesap ayarları</h2>
+  <form id="pvContactSettings">
+   <label for="pvSettingsName" data-en="Full name">Ad soyad</label><div class="pm-field"><input id="pvSettingsName" autocomplete="name" required maxlength="120"></div>
+   <label for="pvSettingsPhone" data-en="Contact phone">İletişim telefonu</label><div class="pm-field"><input id="pvSettingsPhone" type="tel" autocomplete="tel" maxlength="32"></div>
+   <label for="pvSettingsEmail" data-en="Email address">E-posta adresi</label><div class="pm-field"><input id="pvSettingsEmail" type="email" readonly></div>
+   <button class="pm-btn pm-accent" type="submit" data-en="Save contact details">İletişim bilgilerini kaydet</button>
+  </form>
+  <form id="pvSecuritySettings"><h3 data-en="Change password">Şifre değiştir</h3>
+   <label for="pvNewPassword" data-en="New password">Yeni şifre</label><div class="pm-field"><input id="pvNewPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+   <label for="pvRepeatPassword" data-en="Repeat password">Yeni şifre tekrar</label><div class="pm-field"><input id="pvRepeatPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+   <button class="pm-btn pm-secondary" type="submit" data-en="Update password">Şifreyi güncelle</button>
+  </form><p id="pvSettingsStatus" role="status" aria-live="polite"></p>
+ </section>
  <section id="prProfile" class="pm-paper" data-no-translate></section>
  <dialog id="pfCrop" aria-labelledby="pfTitle">
    <div class="pfBar"><h2 id="pfTitle" data-en="Crop profile photo">Fotoğrafı kırp</h2>

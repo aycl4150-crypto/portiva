@@ -1618,3 +1618,6 @@ body.pv-start>:not(#pvLoader):not(#pvBar){visibility:hidden}
 ::view-transition-old(pvheader){display:none}
 ::view-transition-new(pvheader){animation:none}
 #how,#faq{scroll-margin-top:12px}
+
+/* Account settings: responsive, keyboard-accessible controls */
+.pv-account-settings{margin-top:20px;padding:24px;display:grid;gap:18px}.pv-account-settings h2,.pv-account-settings h3{margin:0;color:inherit}.pv-account-settings form{display:grid;gap:10px;min-width:0}.pv-account-settings form+form{border-top:1px solid var(--edge);padding-top:20px}.pv-account-settings label{font-weight:600;font-size:14px}.pv-account-settings input{min-width:0;width:100%}.pv-account-settings input[readonly]{opacity:.75}.pv-account-settings .pm-btn{justify-self:start;margin-top:6px}.pv-account-settings p{margin:0;overflow-wrap:anywhere}.pv-account-settings :focus-visible{outline:2px solid #087d96;outline-offset:3px}@media(max-width:600px){.pv-account-settings{padding:17px}.pv-account-settings .pm-btn{width:100%}}

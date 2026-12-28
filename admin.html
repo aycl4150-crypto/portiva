@@ -414,6 +414,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #e9a43b;outline-offset:2p
 .research-mini strong{font-size:19px;color:#172b43}
 .research-mini small{display:block;font-size:11px;color:#738297;margin-top:5px;overflow-wrap:anywhere}
 @media(max-width:780px){.source-research-controls{grid-template-columns:1fr}.source-research-compare{grid-template-columns:1fr}.source-research-workspace{padding:14px}}
+ .pv-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.pv-overview-tile,.pv-overview-recent{background:#fff;border:1px solid #dce5ed;border-radius:12px;color:#091e35;padding:16px;text-align:left;cursor:pointer;display:flex;gap:10px;flex-direction:column}.pv-overview-tile strong{font-size:28px}.pv-overview-recent{width:100%;flex-direction:row;justify-content:space-between;margin-top:8px;flex-wrap:wrap}.pv-overview-tile:hover,.pv-overview-recent:hover{border-color:#087d96}.pv-overview-tile:focus-visible,.pv-overview-recent:focus-visible{outline:2px solid #087d96;outline-offset:2px}
 </style>
 
 <style>
@@ -483,7 +484,8 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
  <div class="workspace">
   <aside class="sidebar">
    <div class="side-title">ÇALIŞMA ALANI</div>
-   <button class="nav-tab active" data-tab="new" type="button">📥 Yeni Talepler <span class="nav-count" id="navNew">0</span></button>
+   <button class="nav-tab active" data-tab="overview" type="button">▦ Genel Yönetim</button>
+   <button class="nav-tab" data-tab="new" type="button">📥 Yeni Talepler <span class="nav-count" id="navNew">0</span></button>
    <button class="nav-tab" data-tab="review" type="button">🔎 İncelenenler <span class="nav-count" id="navReview">0</span></button>
    <button class="nav-tab" data-tab="quotes" type="button">💬 Teklif Bekleyenler <span class="nav-count" id="navQuotes">0</span></button>
    <button class="nav-tab" data-tab="orders" type="button">📦 Aktif Siparişler <span class="nav-count" id="navOrders">0</span></button>
@@ -500,6 +502,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
   <section class="work-main">
    <div class="section-header"><div><div class="eyebrow" id="sectionKicker">TALEP YÖNETİMİ</div><h3 id="sectionTitle">Yeni Talepler</h3><p id="sectionDescription" class="muted">Henüz incelenmemiş müşteri talepleri.</p></div></div>
 
+   <div id="overviewPanel" class="hidden"><div class="settings-card"><h4>Operasyon özeti</h4><p id="pvOverviewStatus" role="status">Talepler yükleniyor…</p><div id="pvOverviewCards" class="pv-overview-grid"></div></div><div class="settings-card"><h4>Son talepler</h4><div id="pvOverviewRecent"></div></div></div>
    <div id="sourcingPanel" class="hidden">
     <button class="pv-research" type="button" id="sourceReturn" hidden>← Talebe dön</button>
     <div class="settings-card"><h4>🔎 Ürün Araştırma ve Tedarik Merkezi</h4><p>Gelen talep ve ürünü seç, mağazalarda ara, tedarikçi tekliflerini kaydet ve en uygun seçeneği işaretle. Mağaza fiyatları otomatik çekilmez; fiyat ve stok bilgilerini sen doğrularsın.</p>
@@ -696,6 +699,7 @@ async function showAdmin(){
  loginSection.classList.add("hidden");
  adminSection.classList.remove("hidden");
  logoutBtn.classList.remove("hidden");
+ setActiveTab("overview");
  await loadRequests();
  await initializeManagement();void refreshApproaching();
 
@@ -713,6 +717,7 @@ async function fetchRequests(){
  const list = document.getElementById("requestList");
 
  list.textContent = "Talepler yükleniyor...";
+ document.getElementById("pvOverviewStatus").textContent="Talepler yükleniyor…";
 
  const {data,error} = await db
 
@@ -723,6 +728,7 @@ async function fetchRequests(){
   .order("created_at",{ascending:false});
 
  if(error){
+  document.getElementById("pvOverviewStatus").textContent="Talepler alınamadı; güncelle düğmesini kullanın.";
 
   list.innerHTML = '<p class="error">Talepler alınamadı: ' +
 
@@ -738,7 +744,9 @@ async function fetchRequests(){
    await loadSavedQuotes();
    await loadQuoteDecisions();
  } catch (itemsError) {
-   console.error("PORTIVA ürün listeleme hatası:", itemsError);
+   updateStats();
+  document.getElementById("pvOverviewStatus").textContent="Talepler alındı; ürün detayları yüklenemedi.";
+  console.error("PORTIVA ürün listeleme hatası:", itemsError);
    list.innerHTML = '<p class="error">Siparişler alındı ancak sepet ürünleri yüklenemedi: ' + escapeHTML(itemsError.message) + '. Yönetici hesabının request_items okuma yetkisini kontrol et.</p>';
    return;
  }
@@ -748,7 +756,15 @@ async function fetchRequests(){
 
 }
 
+function renderOverview(){
+ const root=document.getElementById('pvOverviewCards'),recent=document.getElementById('pvOverviewRecent');root.replaceChildren();recent.replaceChildren();
+ for(const [tab,label] of [['new','Yeni talepler'],['review','İncelenenler'],['quotes','Teklifler'],['orders','Aktif siparişler'],['completed','Teslim edilenler']]){const b=document.createElement('button');b.type='button';b.className='pv-overview-tile';const n=document.createElement('strong');n.textContent=requests.filter(r=>matchesTab(r,tab)).length;const l=document.createElement('span');l.textContent=label;b.append(l,n);b.onclick=()=>setActiveTab(tab);root.append(b);}
+ for(const r of requests.slice(0,8)){const b=document.createElement('button');b.type='button';b.className='pv-overview-recent';const title=document.createElement('strong');title.textContent=r.request_no||'Talep';const detail=document.createElement('span');detail.textContent=r.status||'Yeni';b.append(title,detail);b.onclick=()=>{const tab=['new','review','quotes','orders','completed'].find(t=>matchesTab(r,t));if(!tab)return;setActiveTab(tab);document.getElementById('search').value=r.request_no||'';renderRequests();};recent.append(b);}
+ if(!requests.length)recent.textContent='Henüz talep yok.';
+ document.getElementById('pvOverviewStatus').textContent=requests.length+' kayıt · '+new Date().toLocaleTimeString('tr-TR')+' itibarıyla';
+}
 function updateStats(){
+ renderOverview();
 
  document.getElementById("total").textContent = requests.length;
 
@@ -866,8 +882,9 @@ function recalcQuote(card){
  card.querySelector(".quote-profit").textContent=complete?`Tahmini brüt fark: ${fmtMoney(total-cost)} (diğer giderler hariç)`:"";
  return {total,complete};
 }
-let activeTab="new";
+let activeTab="overview";
 const tabDescriptions={
+ overview:["GENEL BAKIŞ","Genel Yönetim","Mevcut talepler ve operasyon durumları."],
  messages:["İLETİŞİM","Sipariş Mesajları","Müşterilerle sipariş bazında güvenli mesajlaşma."],
  payments:["FİNANS","Ödeme Takibi","Tahsilatlar, iadeler ve kalan sipariş bakiyeleri."],
  sourcing:["TEDARİK","Tedarik Merkezi","Ürün araştırması, tedarikçi teklifleri ve alış fiyatı karşılaştırması."],
@@ -940,6 +957,7 @@ function setActiveTab(tab,restore=false){
  activeTab=tab;
  document.querySelectorAll(".nav-tab").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));
  const meta=tabDescriptions[tab];
+ document.getElementById("overviewPanel").classList.toggle("hidden",tab!=="overview");
  document.getElementById("sectionKicker").textContent=meta[0];
  document.getElementById("sectionTitle").textContent=meta[1];
  document.getElementById("sectionDescription").textContent=meta[2];
@@ -949,10 +967,11 @@ function setActiveTab(tab,restore=false){
  document.getElementById("paymentsPanel").classList.toggle("hidden",tab!=="payments");
  document.getElementById("messagesPanel").classList.toggle("hidden",tab!=="messages");
  document.getElementById("sourcingPanel").classList.toggle("hidden",tab!=="sourcing");
- document.getElementById("ordersPanel").classList.toggle("hidden",tab==="notifications"||tab==="settings"||tab==="finance"||tab==="sourcing"||tab==="payments"||tab==="messages");
+ document.getElementById("ordersPanel").classList.toggle("hidden",tab==="overview"||tab==="notifications"||tab==="settings"||tab==="finance"||tab==="sourcing"||tab==="payments"||tab==="messages");
  document.getElementById("search").value="";
  document.getElementById("filter").value="";
- if(tab==="notifications")renderNotificationPanel();
+ if(tab==="overview")renderOverview();
+ else if(tab==="notifications")renderNotificationPanel();
  else if(tab==="settings")loadManagementSettings();
  else if(tab==="finance")loadFinanceReport();
  else if(tab==="payments")loadPaymentReport();
