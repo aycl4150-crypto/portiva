@@ -152,7 +152,7 @@ pmBy('shipAuthForm').addEventListener('submit',async e=>{
 async function shipSignOut(){
  const btn=pmBy('shipLogout');btn.disabled=true;
  try{
-  const {error}=await supabaseClient.auth.signOut();if(error)throw error;
+  const {error}=await supabaseClient.auth.signOut({scope:'local'});if(error)throw error;
   shipAccountUser=null;shipAccountMode='login';shipAccountRender();shipAuthMsg(shipT('out'));window.scrollTo(0,0);
  }catch(e){shipAuthMsg(shipT('error')+e.message,true)}
  finally{btn.disabled=false}

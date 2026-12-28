@@ -10,7 +10,7 @@ if (!SUPABASE_URL?.startsWith('https://') || !SUPABASE_KEY?.startsWith('sb_publi
   throw new Error('PORTIVA configuration missing');
 }
 
-const supabaseClient = window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY) || (() => {
+const supabaseClient = window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'portiva-customer-'+new URL(SUPABASE_URL).hostname+'-auth'}}) || (() => {
   // Keep browsing available on an interrupted connection. Never simulate a successful write.
   const failed=async()=>({data:null,error:{message:document.documentElement.lang==='en'?'Service unavailable. Reconnect and reload the page.':'Bağlantı kurulamadı. İnternet bağlantını kontrol edip sayfayı yenile.'}});
   document.getElementById('pvOffline').hidden=false;
