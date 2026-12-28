@@ -1,0 +1,21 @@
+<section id="cartSection" class="request-form">
+  <div class="journey" data-step="2" aria-label="Sipariş oluşturma aşamaları"></div>
+  <h2>Sepetim</h2>
+  <p style="color:#657386;margin-top:10px">Onayladığın ürünler tek talep numarasıyla gönderilecek.</p>
+  <div class="cart-layout">
+    <div>
+      <div id="cartItems" class="cart-list" aria-live="polite"></div>
+      <div class="cart-actions" style="margin-top:17px">
+        <button class="main-button" type="button" onclick="showCategories()">+ Başka Ürün Ekle</button>
+      </div>
+    </div>
+    <aside class="cart-summary">
+      <h3>Talep özeti</h3>
+      <div class="cart-summary-row"><span>Ürün çeşidi</span><strong id="cartSummaryTypes">0</strong></div>
+      <div class="cart-summary-row"><span>Toplam adet</span><strong id="cartSummaryQuantity">0</strong></div>
+      <p class="cart-summary-note">Tüm ürünlerin tek talep numarasıyla iletilir. Fiyat teklifi inceleme sonrasında hazırlanır.</p>
+      <button class="submit-button" type="button" onclick="showCheckout()" id="finishShopping">Teslimat Bilgilerine Geç →</button>
+    </aside>
+  </div>
+</section>
+

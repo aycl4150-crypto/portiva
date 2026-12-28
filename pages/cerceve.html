@@ -1,0 +1,82 @@
+
+
+
+<header class="pv-header" id="pageTop">
+ <div class="pv-top pv-wrap">
+  <button class="pv-menu" type="button" id="mobileMenuToggle" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="siteNav" aria-label="Kategoriler ve menü" data-en-label="Categories and menu" data-tr-label="Kategoriler ve menü"><svg class="i i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg><svg class="i i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  <button class="pv-logo logo" type="button" onclick="showHome()" title="Ana Sayfa"><img src="assets/ui/image-06.svg" width="2048" height="432" alt="PORTIVA"></button>
+  <form class="pv-find" role="search" id="quickForm">
+   <div class="pv-searchbar">
+    <input type="search" autocomplete="off" enterkeyhint="search" id="quickItem" maxlength="1800" spellcheck="false" placeholder="Ürün veya kategori ara, ürün linki yapıştır" aria-label="Ürün, kategori veya bağlantı" data-en-label="Product, category or link" data-tr-label="Ürün, kategori veya bağlantı" aria-expanded="false" role="combobox" aria-controls="quickList" aria-autocomplete="list">
+    <button type="submit" aria-label="Ara" data-en-label="Search" data-tr-label="Ara"><svg class="i i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></button>
+   </div>
+   <div class="pv-results" id="quickList" role="listbox" aria-label="Öneriler" data-en-label="Suggestions" data-tr-label="Öneriler" hidden></div>
+  </form>
+  <div class="pv-actions">
+   <button type="button" id="accountNavButton" class="pv-action" onclick="pvOpenProfile()"><svg class="i i-me" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg><span id="accountLabel" data-no-translate>Giriş Yap</span></button>
+   <button type="button" class="pv-action pv-track" onclick="pvOrderNavigation()"><svg class="i i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.8 12 2l9 4.8v10.4L12 22l-9-4.8zM3.3 7l8.7 4.6L20.7 7M12 11.6v10M7.5 4.6l9 4.7v4"/></svg><span data-pv-order-nav data-no-translate>Sipariş Takibi</span></button>
+   <button type="button" class="pv-action pv-cart" onclick="showCart()"><span class="pv-basket"><svg class="i i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h2.8l2.5 12.1a1.6 1.6 0 0 0 1.6 1.3h9.6a1.6 1.6 0 0 0 1.6-1.3L22 7H6"/><circle cx="9" cy="20.4" r="1.1"/><circle cx="18" cy="20.4" r="1.1"/></svg><b id="cartCount" data-no-translate>0</b></span><span>Sepetim</span></button>
+  </div>
+  <div class="pv-languages" data-no-translate>
+    <button type="button" class="pv-lang" id="chooseLang" aria-expanded="false" aria-controls="langOptions" aria-label="Dil seçimi" data-en-label="Choose language" data-tr-label="Dil seçimi"><svg class="i i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.7"/><ellipse cx="12" cy="12" rx="4.2" ry="9.7"/><path d="M2.5 12h19"/></svg><b id="langName">TR</b><svg class="i i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="langOptions" hidden><button type="button" id="langTR" onclick="setShipLanguage('tr')">Türkçe</button><button type="button" id="langEN" onclick="setShipLanguage('en')">English</button></div>
+  </div>
+ </div>
+ <nav id="siteNav" aria-label="Kategoriler ve yardım" data-en-label="Categories and help" data-tr-label="Kategoriler ve yardım">
+  <div class="pv-nav pv-wrap">
+   <button type="button" class="pv-cats-link" onclick="showCategories()"><svg class="i i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.25"/><rect x="14" y="3" width="7" height="7" rx="1.25"/><rect x="3" y="14" width="7" height="7" rx="1.25"/><rect x="14" y="14" width="7" height="7" rx="1.25"/></svg>Tüm Kategoriler</button>
+   <button type="button" onclick="selectCategory('Elektronik')">Elektronik</button><button type="button" onclick="selectCategory('Giyim')">Giyim</button><button type="button" onclick="selectCategory('Kişisel İhtiyaçlar')">Kişisel İhtiyaçlar</button><button type="button" onclick="selectCategory('Teknik Malzemeler')">Teknik Malzemeler</button><button type="button" onclick="selectCategory('Yiyecek ve İçecek')">Yiyecek ve İçecek</button><button type="button" onclick="selectCategory('Diğer')">Diğer</button>
+   <button type="button" class="pv-guide" onclick="pvGo('how')"><svg class="i i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3.1 3.1 0 1 1 4.4 2.8c-1 .6-1.4 1-1.4 2.2M12 17h.01"/></svg>Nasıl Çalışır?</button>
+   <button type="button" class="pv-menu-track" onclick="pvOrderNavigation()"><svg class="i i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.8 12 2l9 4.8v10.4L12 22l-9-4.8zM3.3 7l8.7 4.6L20.7 7M12 11.6v10M7.5 4.6l9 4.7v4"/></svg><span data-pv-order-nav data-no-translate>Sipariş Takibi</span></button>
+  </div>
+ </nav>
+</header>
+<main class="pv-wrap">
+<div hidden id="pvOffline" role="status">Sipariş hizmetine bağlanılamadı. İnternet bağlantını kontrol edip sayfayı yenile.</div>
+<template data-page="ana"></template>
+<template data-page="siparis-olustur"></template>
+<template data-page="urun"></template>
+<template data-page="sepetim"></template>
+<template data-page="teslimat"></template>
+<template data-page="basarili"></template>
+<template data-page="siparis-takip"></template>
+<template data-page="hesabim"></template>
+</main>
+
+<template data-page="odeme"></template>
+<footer class="site-footer">
+  <div class="footer-inner pv-wrap">
+   <div class="pv-brand-info"><button type="button" class="footer-brand" onclick="showHome()" title="Ana Sayfa"><img src="assets/ui/image-06.svg" width="2048" height="432" alt="PORTIVA"></button><p>Denizciler için ürün tedariki ve limanda teslimat.</p></div>
+   <div><h4>Alışveriş</h4><button type="button" onclick="showCategories()">Talep Oluştur</button><button type="button" onclick="showCart()">Sepetim</button><button type="button" onclick="pvOrderNavigation()" data-pv-order-nav data-no-translate>Sipariş Takibi</button></div>
+   <div><h4>Yardım</h4><button type="button" onclick="pvGo('how')">Nasıl Çalışır?</button><button type="button" onclick="pvGo('faq')">Sık sorulan sorular</button><button type="button" onclick="showShipAccount()">Hesabım</button></div>
+   <div class="pv-portnote"><h4>Teslimat bilgisi</h4><p>Fiyat ve teslimat koşulları, ürün ve liman bilgileri incelendikten sonra netleştirilir.</p></div>
+  </div>
+  <div class="footer-bottom pv-wrap"><span>© 2026 PORTIVA</span><button type="button" onclick="window.scrollTo(0,0)">Başa dön<svg class="i i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V3M5 10l7-7 7 7"/></svg></button></div>
+</footer>
+
+
+
+
+
+
+
+
+<dialog id="pvReset" data-no-translate aria-labelledby="prTitle" aria-describedby="prHint">
+<header><img width="128" alt="PORTIVA" id="prLogo"><button type="button" id="prClose">×</button></header>
+<form id="prForm">
+<h2 id="prTitle"></h2><p id="prHint"></p>
+<div id="prAsk"><label for="prMail">E-posta adresi</label><input required id="prMail" type="email" maxlength="254" autocomplete="email"></div>
+<div id="prEdit"><label for="prPass">Yeni şifre</label><input id="prPass" required type="password" autocomplete="new-password" minlength="6">
+<label for="prRepeat">Yeni şifreyi tekrar gir</label><input required id="prRepeat" type="password" autocomplete="new-password" minlength="6"></div>
+<div id="prError" role="alert"></div>
+<button type="submit" id="prSubmit"></button>
+</form></dialog>
+
+
+<dialog id="pvConfirm" aria-labelledby="pcTitle" data-no-translate>
+<img src="portiva-mail.png" alt="PORTIVA">
+<section><div aria-live="polite"><h2 id="pcTitle"></h2><p id="pcText"></p></div>
+<form id="pcForm"><input required id="pcMail" autocomplete="email" maxlength="254" type="email" hidden disabled><button id="pcNext" type="submit"></button></form>
+<button id="pcBack" type="button"></button></section></dialog>
+
+

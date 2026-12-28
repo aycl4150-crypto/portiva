@@ -1,0 +1,15 @@
+PORTIVA • Müşteri sitesi / sayfa geçişleri
+
+1. Mevcut sürümün yedeğini veya GitHub commit numarasını sakla.
+2. ZIP'i aç. İçeriğin tamamını dizin yapısını bozmadan eski index.html ile aynı seviyeye ekle. Ayrı bir PORTIVA-Moduler-Sayfalar klasörü oluşturma. index.html ile birlikte portiva.css, pages, js, vendor, assets ve adres klasörleri de bulunmalı. GitHub'a tek commit olarak yükle. KURULUM.txt yüklenmek zorunda değil.
+3. Mevcut dizinlerin içine ekle. Admin dosyalarını, ExcelJS'yi, assets/portiva/admin dizinini, alan adı ayarlarını veya depodaki diğer dosyaları silme. Bu pakette admin.html yok. portiva-config.js yüklenen arşivle birebir aynı. Canlı projede bağlantı ayarlarını değiştirdiysen güncel ayar dosyanı koru.
+4. Yeni SQL yok. Önceki referans, teslimat ve diğer Supabase kurulumları kullanılmaya devam eder.
+5. GitHub Pages dağıtımı bittikten sonra ana sayfada bir kez tam yenileme yap. Yerelde denemek için ZIP'i açtığın dizinde python -m http.server 8000 çalıştırıp http://localhost:8000/ aç. HTML'ye çift tıklayarak file:// üzerinden çalıştırma.
+
+Adresler ve dosyalar
+Ana sayfa / • /giris/ • /kayit/ • /hesabim/ (profil kısayolu) • /profil/ • /siparislerim/ • /siparis-bagla/ • /siparis-olustur/ • /urun/?kategori=elektronik • /sepetim/ • /teslimat/ • /siparis-takip/ • /siparis-detayi/ • /odeme/ • /basarili/
+GitHub Pages'te bu adreslerin başına /portiva eklenir. Her dizinin index.html dosyası uygulama girişidir. Görsel içerikler pages/*.html içinde, ortak menü ve alt alan pages/cerceve.html içinde. Giriş ve kayıt aynı formu kullanır. Sipariş detayı takip ekranında oluşturulur. js/router.js gezinmeyi, js/drafts.js taslakları yönetir. Ortak şablonlar başlangıçta birlikte alınır. Telefon seçici kayıt sırasında yüklenir. Görseller assets/ui altında.
+Ödeme mevcut demo akışıdır. Sipariş bilgileri ve telefon URL'ye yazılmaz. Özel sipariş detayı, ödeme ve başarı ekranı adresleri aynı sekmedeki geçerli işlemle açılır. Geçerli işlem yoksa takip formu açılır. Giriş gerektiren sayfalar oturum yoksa giriş ekranına gider.
+Sepet, son açık ürün taslağı ve teslimat formu aynı sekmede yenilemeye dayanır. Taslak için tarayıcı depolaması gerekir. Fotoğraflar IndexedDB içinde saklanır. 24 saatten eski kayıtlar bir sonraki başlangıçta temizlenir. Paylaşılan cihazlarda çıkış yap ve sekmeyi kapat. Sunucuda cihazlar arası sepet senkronizasyonu yoktur.
+Test kapsamı
+Chromium masaüstü ve mobil ekran boyutlarında yerel testler. Alt dizin ve kök dizin, tarayıcı geçmişi, yenileme, kayıt formu, fotoğraflı sepet, profil, sipariş, kupon ve demo ödeme akışı kontrol edildi. Supabase işlemleri test yanıtlarıyla denendi. Canlı hesap, sipariş, ödeme veya e-posta üzerinde işlem yapılmadı.

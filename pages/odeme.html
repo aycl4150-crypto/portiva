@@ -1,0 +1,15 @@
+<div id="shipDemoPayOverlay" role="dialog" aria-modal="true" aria-label="Demo payment" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(9,22,38,.7);align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)closeShipDemoPayment()">
+ <div style="width:min(100%,480px);max-height:90vh;overflow:auto;background:white;border-radius:16px;padding:24px;color:#152a44;box-shadow:0 16px 48px #0003">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 data-demo-title style="margin:0;font-size:23px">Demo Kart Ödemesi</h2><button type="button" onclick="closeShipDemoPayment()" aria-label="Close" style="border:0;background:#e9eef5;border-radius:8px;padding:8px 12px;cursor:pointer">✕</button></div>
+  <div id="prAmount" data-no-translate></div>
+  <p data-demo-notice style="margin:14px 0;background:#fff2d8;color:#6e4600;padding:12px;border-radius:9px;font-weight:600">YALNIZCA TEST EKRANI — Gerçek kart bilgilerinizi girmeyin.</p>
+  <div style="display:grid;gap:12px">
+   <label><span data-demo-number>Kart Numarası</span><input type="text" value="4242 4242 4242 4242" readonly autocomplete="off" style="width:100%;padding:11px;border:1px solid #ccd6e2;border-radius:8px;margin-top:5px;background:#f2f5f9"></label>
+   <label><span data-demo-name>Kart Üzerindeki İsim</span><input type="text" value="PORTIVA TEST" readonly autocomplete="off" style="width:100%;padding:11px;border:1px solid #ccd6e2;border-radius:8px;margin-top:5px;background:#f2f5f9"></label>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label><span data-demo-expiry>Son Kullanma Tarihi</span><input type="text" value="12/30" readonly autocomplete="off" style="width:100%;padding:11px;border:1px solid #ccd6e2;border-radius:8px;margin-top:5px;background:#f2f5f9"></label><label><span data-demo-cvv>Güvenlik Kodu (CVV)</span><input type="text" value="***" readonly autocomplete="off" style="width:100%;padding:11px;border:1px solid #ccd6e2;border-radius:8px;margin-top:5px;background:#f2f5f9"></label></div>
+   <button type="button" data-demo-submit onclick="simulateShipDemoPayment()" style="background:#f6a832;border:0;padding:13px;border-radius:8px;font-weight:700;cursor:pointer">Ödemeyi Simüle Et</button>
+   <div data-demo-result role="status" style="font-size:13px;color:#27613e"></div>
+  </div>
+ </div>
+</div>
+

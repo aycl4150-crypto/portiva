@@ -1,0 +1,46 @@
+<section id="checkoutSection" class="request-form">
+  <div class="journey" data-step="3" aria-label="Sipariş oluşturma aşamaları"></div>
+  <h2>Talebi Tamamla</h2>
+  <p style="color:#657386;margin-top:10px">Müşteri ve gemi bilgilerini yalnızca bir kez gir.</p>
+  <div class="pv-checkout-grid">
+  <aside class="pv-review">
+   <div class="pv-review-top"><h3>Sepet özeti</h3><button type="button" onclick="showCart()">Düzenle</button></div>
+   <div id="checkoutSummary" class="checkout-summary"></div>
+   <div id="pvCheckoutItems"></div>
+  </aside>
+  <form id="checkoutForm" class="form-card">
+    <div class="field-section"><div class="field-section-title">İletişim bilgileri</div><p class="field-section-help">Talebinle ilgili sana ulaşabilmemiz için.</p><div class="field-grid">
+    <label>Ad soyad *</label>
+    <input type="text" name="customer_name"
+      placeholder="Adınız soyadınız" maxlength="120" required>
+
+    <label>Telefon numarası *</label>
+    <input type="tel" name="phone" autocomplete="tel"
+      placeholder="05XX XXX XX XX" maxlength="30" required>
+
+    </div></div>
+    <div class="field-section"><div class="field-section-title">Gemi ve teslimat bilgileri</div><p class="field-section-help">Teslimat seçeneklerini değerlendirmek için gemi ve liman bilgilerini gir.</p><div class="field-grid">
+    <label>Gemi adı *</label>
+    <input type="text" name="vessel_name" placeholder="Örn: MV Ocean Star" maxlength="150" required>
+
+    <label>IMO numarası (isteğe bağlı)</label>
+    <input type="text" name="imo_number" placeholder="7 haneli IMO numarası" inputmode="numeric" pattern="[0-9]{7}" maxlength="7" title="IMO numarası 7 rakam olmalıdır">
+
+    <label>Teslimat limanı *</label>
+    <input type="text" name="delivery_port" placeholder="Örn: İstanbul Ambarlı Limanı" maxlength="150" required>
+
+    <label>Tahmini varış tarihi - ETA (isteğe bağlı)</label>
+    <input type="date" name="eta_date">
+
+    <label>Teslimat notu (isteğe bağlı)</label>
+    <textarea name="delivery_note" maxlength="1000" placeholder="Teslimatla ilgili ek bilgiler..."></textarea>
+
+    </div></div>
+    <button type="submit" class="submit-button" id="checkoutButton">Talebimi Gönder →</button>
+    <div id="checkoutMessage" class="message" role="status"></div>
+    <p class="form-note">Bu adımda ödeme alınmaz. Fiyat teklifini daha sonra inceleyebilirsin.</p>
+  </form>
+  </div>
+  <button class="back-button" onclick="showCart()">← Sepete dön</button>
+</section>
+

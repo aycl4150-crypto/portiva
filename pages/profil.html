@@ -1,0 +1,40 @@
+<div id="pvProfilePane" hidden data-no-translate>
+ <div class="pm-title"><h1 data-en="My profile">Profilim</h1></div>
+ <form id="pvProfileForm" class="pm-paper">
+  <div class="pfHead">
+   <input id="pvAvatar" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+   <button type="button" id="pfFace" aria-label="Profil fotoğrafı seç"><span id="pfLetters"></span><img id="pvAvatarPreview" alt="" hidden><i><svg aria-hidden="true" class="pm-i pm-i-camera" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4v13H3Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg></i></button>
+   <div class="pfCaption"><h2 data-en="Profile photo">Profil fotoğrafı</h2><small data-en="JPG, PNG or WebP · Up to 5 MB">JPG, PNG veya WebP · En fazla 5 MB</small></div>
+   <div class="pfActions">
+    <button class="pm-btn pm-secondary" type="button" id="pfUpload"><svg aria-hidden="true" class="pm-i pm-i-upload" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span></span></button>
+    <button type="button" id="pvAvatarRemove" hidden><svg aria-hidden="true" class="pm-i pm-i-trash" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg><span data-en="Remove">Kaldır</span></button>
+   </div>
+  </div>
+  <div class="pfFields">
+   <div class="pfWide"><label for="pvJob" data-en="Occupation or rank">Meslek / görev</label>
+   <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-case" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM8 7V4h8v3M2 12q10 4 20 0M12 13v3"/></svg><input id="pvJob" placeholder="Örn. İkinci kaptan" maxlength="100" autocomplete="organization-title"></div></div>
+   <div><label for="pvVessel" data-en="Vessel name">Gemi adı</label>
+   <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-ship" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14l9-4 9 4-2 5M5 19l-2-5M6 12V6h12v6M10 6V3h4v3M12 10v7M2 20q2 2 5 0 2 2 5 0 2 2 5 0 2 2 5 0"/></svg><input id="pvVessel" placeholder="Örn. M/V KARAN" maxlength="120" autocomplete="off"></div></div>
+   <div><label for="pvIMO"><span data-en="IMO number">IMO numarası</span> <small data-en="(optional)">(isteğe bağlı)</small></label>
+   <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-hash" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17"/></svg><input id="pvIMO" placeholder="7 haneli numara" maxlength="7" inputmode="numeric" pattern="[0-9]{7}" autocomplete="off" aria-describedby="pfFeedback"></div>
+   <small id="pfFeedback" role="alert"></small></div>
+  </div>
+  <div class="pfFoot"><div id="pvProfileStatus" role="status"></div>
+   <button type="button" id="pfUndo" hidden data-en="Discard changes">Vazgeç</button>
+   <button class="pm-btn pm-accent" id="pvProfileSave" type="submit"><svg aria-hidden="true" class="pm-i pm-i-check" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span data-en="Save changes">Değişiklikleri kaydet</span></button>
+  </div>
+ </form>
+ <section id="prProfile" class="pm-paper" data-no-translate></section>
+ <dialog id="pfCrop" aria-labelledby="pfTitle">
+   <div class="pfBar"><h2 id="pfTitle" data-en="Crop profile photo">Fotoğrafı kırp</h2>
+    <button type="button" id="pfClose" aria-label="Kapat"><svg aria-hidden="true" class="pm-i pm-i-close" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+   <p id="pfHelp" data-en="Drag or use arrow keys to position the photo.">Fotoğrafı sürükleyerek veya yön tuşlarıyla konumlandır.</p>
+   <div id="pfSquare"><canvas id="pfCanvas" width="840" height="840" tabindex="0" aria-describedby="pfHelp" aria-label="Kare kırpma alanı"></canvas><div class="pfMask"></div></div>
+   <div class="pfZoom"><button type="button" id="pfMinus" aria-label="Uzaklaştır"><svg aria-hidden="true" class="pm-i pm-i-minus" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button>
+    <input type="range" id="pfRange" min="1" max="5" step="0.01" value="1" aria-label="Yakınlaştırma">
+    <button type="button" id="pfPlus" aria-label="Yakınlaştır"><svg aria-hidden="true" class="pm-i pm-i-plus" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button id="pfTurn" type="button" aria-label="Sağa döndür"><svg aria-hidden="true" class="pm-i pm-i-turn" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10a9 9 0 1 0 0 5 M21 4v6h-6"/></svg></button></div>
+   <div class="pfBar pfBottom"><canvas id="pfRound" width="120" height="120" aria-label="Profil önizlemesi"></canvas><small data-en="1:1 preview">1:1 önizleme</small>
+    <button type="button" class="pm-btn pm-accent" id="pfApply"><svg aria-hidden="true" class="pm-i pm-i-check" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span data-en="Apply crop">Uygula</span></button></div>
+ </dialog>
+</div>

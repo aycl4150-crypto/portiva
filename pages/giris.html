@@ -1,0 +1,30 @@
+<div id="shipAuthGuest" class="pm-gate">
+  <div class="pm-crumb"><button onclick="showHome()" id="shipAuthBack">Ana Sayfa</button><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg> <strong>Hesabım</strong></div>
+  <div class="pm-split pm-login">
+   <div class="pv-auth-art" aria-hidden="true"><div class="pv-auth-shade"></div><div class="pv-auth-caption"><span id="pvAuthArtTitle">Giriş yap</span></div></div>
+   <div class="pm-inner">
+    <h1 id="shipAuthTitle" data-no-translate></h1><p id="shipAuthIntro" class="pm-lead" data-no-translate></p>
+    <div class="pm-toggles"><button type="button" class="active" id="shipLoginTab" onclick="shipAuthMode('login')">Giriş yap</button><button type="button" id="shipRegisterTab" onclick="shipAuthMode('register')">Kayıt ol</button></div>
+    <form id="shipAuthForm">
+     <div id="pvRegisterContact" hidden>
+      <label for="pvRegisterName">Ad soyad</label>
+      <div class="pm-field"><input id="pvRegisterName" type="text" autocomplete="name" maxlength="120" disabled></div>
+      <label for="pvRegisterPhone">Telefon numarası</label>
+      <div class="pm-field pvTel" data-no-translate><input id="pvRegisterPhone" type="tel" autocomplete="tel" maxlength="30" disabled></div>
+     </div>
+     <label for="shipEmail">E-posta adresi</label>
+     <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-mail" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3ZM3 6l9 7 9-7"/></svg><input id="shipEmail" type="email" autocomplete="email" placeholder="E-posta adresini gir" maxlength="254" required></div>
+     <label for="shipPassword">Şifre</label>
+     <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-lock" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3Zm0 0V7a5 5 0 0 1 10 0v3m-5 4v3"/></svg><input id="shipPassword" type="password" autocomplete="current-password" placeholder="En az 6 karakter" minlength="6" required><button type="button" id="pmEye" onclick="pmPassword()" title="Şifreyi göster" aria-pressed="false"><svg aria-hidden="true" class="pm-i pm-i-eye" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12q10-15 20 0-10 15-20 0Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button></div>
+     <div id="prSignup" hidden data-no-translate>
+      <label id="prFlag"><input type="checkbox" id="prHasCode" aria-controls="prCodeLine"><span id="prLabel"></span></label>
+      <div id="prCodeLine" hidden><div class="pm-field"><input id="prCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-describedby="prHelp" disabled></div><small id="prHelp"></small></div>
+     </div>
+     <button id="pvForgot" type="button" data-no-translate>Şifremi unuttum</button><div id="shipAuthMessage" role="status" class="pm-notice" data-no-translate></div><button type="button" id="pvResend" hidden data-no-translate style="background:none;border:0;color:#b83d12;font-weight:700;cursor:pointer;padding:8px 0;text-align:left" onclick="pvResendVerification()">Doğrulama e-postasını tekrar gönder</button>
+     <button class="pm-btn pm-main" id="shipAuthSubmit" type="submit"><span data-no-translate></span><svg aria-hidden="true" class="pm-i pm-i-right" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+    </form>
+    <div class="pm-cross"><svg aria-hidden="true" class="pm-i pm-i-package" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4"/></svg> <span>Üye olmadan sipariş mi verdin?</span><button onclick="showTracking()">Siparişi sorgula <svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
+   </div>
+  </div>
+ </div>
+ 

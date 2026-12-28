@@ -1,0 +1,25 @@
+<section class="pm" id="tracking" style="display:none">
+ <div id="pmLookup" class="pm-gate">
+  <div class="pm-crumb"><button onclick="showHome()">Ana Sayfa</button> <svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg> <strong>Sipariş Takibi</strong></div>
+  <div class="pm-split">
+   <div class="pm-inner">
+    <div class="pm-symbol"><svg aria-hidden="true" class="pm-i pm-i-package" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4"/></svg></div>
+    <h1>Siparişini takip et</h1>
+    <p class="pm-lead">Teklifini ve teslimat durumunu görmek için sipariş bilgilerini gir.</p>
+    <form id="trackingForm">
+     <div class="pm-lab"><label for="trackingNumber">Talep numarası</label>
+     <button type="button" class="pm-help" id="pmHint" aria-controls="pmHintText" aria-expanded="false" onclick="pmShowHint()"> <svg aria-hidden="true" class="pm-i pm-i-help" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4.2 2.8q-1.2.7-1.2 2.2M12 17v.1"/></svg> Nerede bulurum?</button></div>
+     <p class="pm-info" id="pmHintText" hidden>Talebini oluşturduğunda ekranda görünen, 8 karakterli kodu (veya eski talep kodunu) gir. Hesabına bağlıysa kodu Siparişlerim bölümünden de kopyalayabilirsin.</p>
+     <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-hash" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 6 21 M18 3l-4 18 M4 9h17M3 15h17"/></svg><input id="trackingNumber" type="text" placeholder="Örn. K7M2-9R4A" maxlength="9" autocomplete="off" spellcheck="false" autocapitalize="characters" required></div><label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:400;margin:6px 0 12px"><input type="checkbox" id="trackingNumberLegacy" style="width:auto;min-height:0;margin:0"> <span>Eski takip kodum var</span></label>
+     <label for="trackingPhone">Siparişteki telefon numarası</label>
+     <div class="pm-field"><svg aria-hidden="true" class="pm-i pm-i-phone" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.6C3.6 13 11 20.5 19.3 21a1.5 1.5 0 0 0 1.7-1.5v-3a1.6 1.6 0 0 0-1.2-1.6l-3.4-1a1.7 1.7 0 0 0-1.6.4L13 16a16 16 0 0 1-5-5l1.7-1.8a1.7 1.7 0 0 0 .4-1.6l-1-3.4A1.6 1.6 0 0 0 7.5 3Z"/></svg><input id="trackingPhone" type="tel" placeholder="Telefon numaranı gir" autocomplete="tel" maxlength="40" required></div>
+     <div id="trackingMessage" class="message" role="status"></div>
+     <button type="submit" class="pm-btn pm-main" id="trackingButton"><span>Siparişimi sorgula</span><svg aria-hidden="true" class="pm-i pm-i-right" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+    </form>
+    <div class="pm-cross"><svg aria-hidden="true" class="pm-i pm-i-user" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2.2c0-7.2 16-7.2 16 0V21"/></svg> <span id="pmCrossLabel" data-no-translate></span><button onclick="pvCrossNavigation()"><span id="pmCrossCTA" data-no-translate></span><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
+   </div>
+   <div class="pm-photo" aria-hidden="true"></div>
+  </div>
+ </div>
+ <div id="trackingResult" style="display:none" aria-live="polite"></div>
+</section>

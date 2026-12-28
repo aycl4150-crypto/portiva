@@ -1,0 +1,27 @@
+<section class="pm" id="shipAccount" style="display:none">
+ <template data-page="giris"></template>
+<div id="shipAuthMember" style="display:none">
+  <div class="pm-crumb"><button onclick="showHome()">Ana Sayfa</button><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg> <span>Hesabım</span><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg> <strong id="pmHere" data-no-translate></strong></div>
+  <div class="pm-board">
+   <aside class="pm-side pm-paper">
+    <div class="pm-cover"><div class="pv-scene" aria-hidden="true"></div>
+     <div class="pm-id"><span class="pm-initial" id="pmInitial" aria-hidden="true" data-no-translate></span><div><h2>Hesabım</h2><p id="shipMemberEmail" data-no-translate></p></div></div>
+    </div>
+    <div class="pm-links">
+     <button id="pvProfileBtn" type="button" aria-controls="pvProfilePane" onclick="pvOpenProfile()"><svg aria-hidden="true" class="pm-i pm-i-user" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2c0-7 16-7 16 0v2"/></svg><span>Profilim</span><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button><button id="pmListBtn" aria-controls="pmOrderPane" onclick="pmSwitch(false)"><svg aria-hidden="true" class="pm-i pm-i-package" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4"/></svg> <span>Siparişlerim</span><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+     <button id="pmLinkBtn" aria-controls="pmClaimPane" onclick="pmSwitch(true)"><svg aria-hidden="true" class="pm-i pm-i-link" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 13 4-4m-4-1 4-4a4.3 4.3 0 0 1 6 6l-4 4m-2 2-4 4a4.3 4.3 0 0 1-6-6l4-4m2 3-2 2"/></svg> <span>Sipariş bağla</span><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+     <button onclick="showTracking()"><svg aria-hidden="true" class="pm-i pm-i-scan" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M15 11a4 4 0 1 1-8 0 4 4 0 1 1 8 0m-1 3 3.5 3.5"/></svg> <span class="pm-wideLabel" data-no-translate data-pv-manual-label>Sipariş no ile takip</span><span class="pm-compactLabel" data-no-translate data-pv-manual-label>Sipariş no ile takip</span><svg aria-hidden="true" class="pm-i pm-i-chev" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+     <button onclick="shipSignOut()" id="shipLogout"><svg aria-hidden="true" class="pm-i pm-i-exit" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M10 12h11m-5-5 5 5-5 5"/></svg> <span>Çıkış yap</span></button>
+    </div>
+   </aside>
+   <div class="pm-space">
+    <div id="pmMemberMsg" class="pm-notice" role="status" data-no-translate></div>
+    <template data-page="profil"></template>
+<template data-page="siparislerim"></template>
+<template data-page="siparis-bagla"></template>
+
+   </div>
+  </div>
+ </div>
+</section>
+

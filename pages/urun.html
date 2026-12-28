@@ -1,0 +1,54 @@
+<section class="request-form" id="requestForm">
+  <div class="journey" data-step="1" aria-label="Sipariş oluşturma aşamaları"></div>
+  <h2 id="formTitle">Ürün talebi</h2>
+  <div class="pv-order-grid">
+   <aside class="pv-product-panel">
+    <div id="pvActiveImage" aria-hidden="true"></div>
+    <div class="pv-category-info">
+     <label for="pvCategory">Ürün kategorisi</label>
+     <div class="pv-select">
+      <select id="pvCategory" data-no-translate></select>
+      <svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+     </div>
+     <p>Ürün ve liman bilgilerini inceledikten sonra fiyat teklifini hazırlayacağız.</p>
+    </div>
+   </aside>
+   <form class="form-card" id="productForm">
+    <div class="field-section">
+      <div class="field-section-title">Ürün bilgileri</div>
+      <p class="field-section-help">Yıldızlı alanları doldur. Marka ve diğer özellikleri istersen ekle.</p>
+      <div id="categoryFields" class="field-grid"></div>
+    </div>
+
+    <div class="field-section">
+      <div class="field-section-title">Ek detaylar</div>
+      <label for="productDescription">Ürün bağlantısı veya açıklama</label>
+      <textarea id="productDescription" name="description" maxlength="2000" placeholder="Ürün bağlantısını veya eklemek istediğin detayları yaz."></textarea>
+      <label for="productPhoto">Ürün fotoğrafı (isteğe bağlı)</label>
+      <div class="photo-drop" id="photoDrop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        <strong>Fotoğraf seç veya buraya sürükle</strong>
+        <span>JPG, PNG veya WEBP · En fazla 5 MB</span>
+        <input id="productPhoto" type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-label="Ürün fotoğrafı yükle">
+      </div>
+      <div id="photoPreview" class="photo-preview" aria-live="polite"></div>
+    </div>
+    <div class="pv-buy">
+     <div class="pv-amount">
+      <label for="productQuantity">Adet *</label>
+      <div class="pv-qty">
+       <button type="button" data-step-qty="-1" aria-label="Adedi azalt" data-tr-label="Adedi azalt" data-en-label="Decrease quantity">−</button>
+       <input id="productQuantity" name="quantity" type="number" value="1" min="1" max="10000" inputmode="numeric" required>
+       <button type="button" data-step-qty="1" aria-label="Adedi artır" data-tr-label="Adedi artır" data-en-label="Increase quantity">+</button>
+      </div>
+     </div>
+     <button type="submit" class="submit-button" id="submitButton">Sepete Ekle →</button>
+    </div>
+    <div id="formMessage" class="message" role="status"></div>
+
+   </form>
+  </div>
+  <button class="back-button" id="pvReturn" type="button" onclick="pvBackFromProduct()">← Kategorilere dön</button>
+</section>
+
+
