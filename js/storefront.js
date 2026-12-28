@@ -277,4 +277,3 @@ pvLocalize(shipLang);syncRail();
 })();
 
 
-Object.assign(shipTranslations,{'Profilim':'My profile','Profil resmi':'Profile photo','Resmi kaldır':'Remove photo','Meslek / görev':'Occupation / rank','Değişiklikleri kaydet':'Save changes'});

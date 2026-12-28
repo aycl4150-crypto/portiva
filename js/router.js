@@ -12,6 +12,8 @@ window.pvRoute=(()=>{
   giris:['Giriş yap','Log in'],kayit:['Kayıt ol','Sign up'],profil:['Profilim','My profile'],siparislerim:['Siparişlerim','My orders'],
   'siparis-bagla':['Sipariş bağla','Link order']
  };
+ const english={"siparis-olustur": "create-order", "urun": "product", "sepetim": "cart", "teslimat": "delivery", "basarili": "success", "siparis-takip": "track-order", "siparis-detayi": "order-details", "odeme": "payment", "giris": "login", "kayit": "register", "profil": "profile", "siparislerim": "orders", "siparis-bagla": "link-order", "hesabim": "account", "": ""};
+ const enCats=['electronics','clothing','personal-essentials','technical-supplies','food-and-drinks','other'];
  const cats=['elektronik','giyim','kisisel-ihtiyaclar','teknik-malzemeler','yiyecek-icecek','diger'];
  const names=Object.keys(fields),members=['profil','siparislerim','siparis-bagla'],auth=['giris','kayit'];
  const ns='pvRoute:'+root.pathname;
@@ -36,8 +38,9 @@ window.pvRoute=(()=>{
   if(document.title!==t)document.title=t;
  }
  function url(page){
-  const u=new URL(page?page+'/':'./',root);
-  if(page==='urun')u.searchParams.set('kategori',cats[names.indexOf(selectedCategory)]);
+  const en=shipLang==='en', path=en?'en/'+(english[page]?english[page]+'/':''):page?page+'/':'./';
+  const u=new URL(path,root);
+  if(page==='urun')u.searchParams.set(en?'category':'kategori',(en?enCats:cats)[names.indexOf(selectedCategory)]);
   return u;
  }
  function remember(){
@@ -45,6 +48,10 @@ window.pvRoute=(()=>{
  }
  function identify(){
   const p=location.pathname.slice(root.pathname.length).replace(/(?:index\.html)?\/?$/,'').replace(/\/$/,'');
+  if(p==='en'||p.startsWith('en/')){
+   const part=p.slice(3);
+   return part==='account'?'profil':Object.keys(english).find(k=>english[k]===part)||'';
+  }
   return p==='hesabim'?'profil':Object.hasOwn(titles,p)?p:'';
  }
  function rememberView(){
@@ -54,7 +61,7 @@ window.pvRoute=(()=>{
    const {request_no,phone}=currentShipShopOffer;
    data={request_no,phone,list:pmFromList,choice:prPayment?.id};
   }else if(current.page==='basarili'){
-   data={no:$('successRequestNo').textContent,summary:$('successSummary').innerText};
+   data={no:$('successRequestNo').textContent,types:Number($('successSummary').dataset.types),units:Number($('successSummary').dataset.units),summary:$('successSummary').innerText};
   }
   if(data){
    privateData[current.key]={...data,owner:identity()};
@@ -106,7 +113,7 @@ window.pvRoute=(()=>{
    switch(page){
     case 'siparis-olustur':showCategories();break;
     case 'urun':{
-     const c=names[cats.indexOf(new URLSearchParams(location.search).get('kategori'))];
+     const q=new URLSearchParams(location.search),c=names[enCats.indexOf(q.get('category'))]||names[cats.indexOf(q.get('kategori'))];
      if(c)selectCategory(c);else showCategories();break;
     }
     case 'sepetim':showCart();break;
@@ -114,7 +121,9 @@ window.pvRoute=(()=>{
     case 'basarili':
      if(!valid||!data.no){showTracking();break}
      hideAll();$('success').style.display='block';$('successRequestNo').textContent=data.no;
-     $('successSummary').innerText=data.summary;$('copyFeedback').textContent='';break;
+     if(Number.isSafeInteger(data.types)&&Number.isSafeInteger(data.units))pvShowSummary(data.types,data.units);
+     else $('successSummary').innerText=data.summary;
+     $('copyFeedback').textContent='';break;
     case 'profil':pvOpenProfile();break;
     case 'siparislerim':showShipAccount(true);break;
     case 'siparis-bagla':showShipAccount(true);pmSwitch(true);break;

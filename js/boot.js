@@ -1,20 +1,31 @@
 // Mount trusted local templates once. Subsequent navigation never fetches the shell.
 (async()=>{
- const pages=['cerceve',...["giris", "profil", "siparislerim", "siparis-bagla", "odeme", "ana", "siparis-olustur", "urun", "sepetim", "teslimat", "basarili", "siparis-takip", "hesabim"]], scripts=["portiva-config.js", "vendor/supabase.js", "js/phone-setup.js", "js/payment-status.js", "js/backend.js", "js/catalog.js", "js/cart.js", "js/offers.js", "js/payment.js", "js/tracking.js", "js/account.js", "js/profile.js", "js/referral.js", "js/auth.js", "js/orders.js", "js/languages.js", "js/storefront.js", "js/names.js", "js/password.js", "js/confirmation.js", "js/sync.js", "js/drafts.js", "js/router.js"];
+ const pages=['cerceve',...["giris", "profil", "siparislerim", "siparis-bagla", "odeme", "ana", "siparis-olustur", "urun", "sepetim", "teslimat", "basarili", "siparis-takip", "hesabim"]], scripts=["portiva-config.js", "vendor/supabase.js", "js/phone-setup.js", "js/payment-status.js", "js/backend.js", "js/catalog.js", "js/cart.js", "js/offers.js", "js/payment.js", "js/tracking.js", "js/account.js", "js/profile.js", "js/referral.js", "js/auth.js", "js/languages.js", "js/orders.js", "js/storefront.js", "js/names.js", "js/password.js", "js/confirmation.js", "js/sync.js", "js/drafts.js", "js/router.js"];
+ window.pvEnglishLink=document.documentElement.lang==='en';
+ const saved=localStorage.getItem('shipshop_language');
+ window.pvInitialLang=window.pvEnglishLink?'en':['tr','en'].includes(saved)?saved:/^tr(-|$)/i.test(navigator.language||'tr')?'tr':'en';
+ document.documentElement.lang=window.pvInitialLang;
  const loader=document.getElementById('pvLoader');
  window.pvStartError=()=>{
-  loader.innerHTML='PORTIVA yüklenemedi. Bağlantını kontrol et. <button type="button">Tekrar dene</button>';
+  loader.innerHTML=window.pvInitialLang==='en'?'Unable to load PORTIVA. Check your connection. <button type="button">Try again</button>':'PORTIVA yüklenemedi. Bağlantını kontrol et. <button type="button">Tekrar dene</button>';
   loader.querySelector('button').onclick=()=>location.reload();
  };
  try{
   for(const src of scripts){
    const link=document.createElement('link');link.rel='preload';link.as='script';link.href=src;document.head.append(link);
   }
-  const parts=new Map(await Promise.all(pages.map(async key=>{
+  const locales=Promise.all(['tr','en'].map(async lang=>{
+   const res=await fetch('locales/'+lang+'.json',{signal:AbortSignal.timeout?.(20000)});
+   if(!res.ok)throw Error(lang);
+   return res.json();
+  }));
+  const [strings,templates]=await Promise.all([locales,Promise.all(pages.map(async key=>{
    const res=await fetch('pages/'+key+'.html',{signal:AbortSignal.timeout?.(20000)});
    if(!res.ok)throw Error(key);
    return [key,await res.text()];
-  })));
+  }))]);
+  window.pvStrings=strings;
+  const parts=new Map(templates);
   function expand(key){
    return parts.get(key).replace(/<template data-page="([a-z-]+)"><\/template>/g,(_,name)=>expand(name));
   }

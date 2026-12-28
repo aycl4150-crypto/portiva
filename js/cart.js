@@ -108,7 +108,7 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
         const path = crypto.randomUUID() + "." + ext;
         const {data,error} = await supabaseClient.storage.from("product-photos")
           .upload(path,item.photo,{contentType:item.photo.type,upsert:false});
-        if (error) throw new Error("Fotoğraf yüklenemedi: " + error.message);
+        if (error) throw new Error(pmText('Fotoğraf yüklenemedi: ','Photo upload failed: ') + error.message);
         photo_path = data.path;
       }
       const {photo, ...details} = item;
@@ -126,7 +126,7 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
     };
     const contactUser=shipAccountUser;
     const {data,error} = await supabaseClient.rpc("create_shipshop_cart_request", {p_payload:payload});
-    if (error) throw new Error("Talep kaydedilemedi: " + error.message);
+    if (error) throw new Error(pmText('Talep kaydedilemedi: ','Could not save your request: ') + error.message);
     const requestNo = typeof data === "string" ? data : data?.request_no;
     if (!requestNo) throw new Error("Talep numarası alınamadı. Yöneticiyle iletişime geç.");
     void pvSaveContact(contactUser,payload);
@@ -141,7 +141,7 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
     hideAll();
     document.getElementById("success").style.display = "block";
     document.getElementById("successRequestNo").textContent = requestNo;
-    document.getElementById("successSummary").innerHTML = `<strong>Talep özeti</strong><div>${completedItemTypes} ürün çeşidi · ${completedQuantity} toplam adet</div><div>Fiyat teklifi, ürünler incelendikten sonra hazırlanır.</div><div>Sorgulama için talep numaran ve telefon numaran gerekir.</div>`;
+    pvShowSummary(completedItemTypes,completedQuantity);
     document.getElementById("copyFeedback").textContent = "";
     window.scrollTo(0,0);
   } catch(err) {
@@ -156,3 +156,10 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
   }
 });
 
+
+function pvShowSummary(completedItemTypes,completedQuantity){
+ const section=document.getElementById('successSummary');
+ section.dataset.types=completedItemTypes;
+ section.dataset.units=completedQuantity;
+    document.getElementById("successSummary").innerHTML = `<strong>Talep özeti</strong><div>${completedItemTypes} ürün çeşidi · ${completedQuantity} toplam adet</div><div>Fiyat teklifi, ürünler incelendikten sonra hazırlanır.</div><div>Sorgulama için talep numaran ve telefon numaran gerekir.</div>`;
+}

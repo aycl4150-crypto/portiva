@@ -94,7 +94,18 @@ function shipAccountRender(){
    if(pmOwner===id&&!pmLoading&&!pmRows.length)void shipLoadOrders();
   },0);
  }
- if(pmDetail&&pmDetail.lang!==pmText('tr','en')&&pmBy('tracking').style.display!=='none')pmPaintDetail(pmDetail.data,true);
+ if(pmDetail&&pmDetail.lang!==pmText('tr','en')&&pmBy('tracking').style.display!=='none'){
+  const choice=prPayment?.id;
+  pmPaintDetail(pmDetail.data,true);
+  const loading=window.pvPayLoading;
+  if(choice&&loading)loading.then(()=>{
+   if(loading!==window.pvPayLoading)return;
+   const sel=document.querySelector('.prPick select');
+   if(sel&&Array.from(sel.options).some(o=>o.value===choice)){
+    sel.value=choice;document.querySelector('.prPick button')?.click();
+   }
+  }).catch(()=>{});
+ }
 }
 async function showShipAccount(keep=false){
  pvProfileActive=false;
