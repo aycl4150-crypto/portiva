@@ -11,29 +11,38 @@
 <link rel="manifest" href="./kurye.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/portiva/kurye/icon-180.png">
 <link rel="icon" sizes="32x32" type="image/png" href="./assets/portiva/kurye/icon-32.png">
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#0b243e;font:15px/1.5 system-ui,sans-serif}button,input{font:inherit}button,a{touch-action:manipulation}button{border:0;cursor:pointer;border-radius:10px;font-weight:650;padding:12px 17px;color:white;background:#102d48}button:disabled{opacity:.55;cursor:wait}button:hover{filter:brightness(1.1)}:focus-visible{outline:3px solid #e96527;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.035em;line-height:1.2}h1{font-size:clamp(25px,4vw,34px)}h2{font-size:23px}small,.dim{font-size:13px;color:#53697f}a{color:#135b89}header{background:#091e35;color:white}header>div,.frame{max-width:1110px;margin:auto;padding:0 24px}.bar,.brand,.line{display:flex;align-items:center;gap:12px}.bar,.line{justify-content:space-between}.bar{height:76px}.brand img{width:164px;display:block}.brand b{font-style:italic;font-size:14px;letter-spacing:1px;color:#ff7846}.bar button{background:#193853;font-size:13px}
-#entry{display:grid;grid-template-columns:1.14fr 1fr;max-width:940px;margin:clamp(28px,9vh,110px) auto;background:white;border:1px solid #e0e6ee;border-radius:24px;overflow:hidden;box-shadow:0 18px 60px #1132550c}.photo{background:linear-gradient(0deg,#091e35b8,transparent 60%),url(assets/ui/portiva-bogaz.webp) 54% center/cover;display:flex;align-items:end;padding:32px;color:white}.photo strong{font-size:24px;letter-spacing:-1px}
-#login{padding:clamp(22px,4vw,44px);display:grid;gap:18px}label{display:grid;gap:6px;font-size:14px;font-weight:650}input{border:1px solid #ccd6e1;border-radius:10px;padding:12px;color:inherit;background:white;min-width:0;width:100%;font-size:16px;font-weight:450}input:focus{outline:2px solid #ff7042;outline-offset:1px}.orange{background:#ff632b;color:#081c30}.link{background:none;color:#1c537c;padding:5px;font-size:14px}.error{color:#a43220;font-size:14px;overflow-wrap:anywhere}.error:empty{display:none}
-#dash{padding:32px 0 64px}.intro{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:22px}.intro h1{margin:4px 0}.soft{background:white;color:#153753;border:1px solid #dae3eb;font-size:14px}#notice button{background:transparent;color:inherit;padding:6px 0;text-align:left;text-decoration:underline;text-underline-offset:3px;font-size:14px}#notice{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 18px;border-radius:12px;margin-bottom:18px;background:#fff1e6;color:#89370c;border-left:4px solid #ff632b;font-weight:650;overflow-wrap:anywhere}#notice.ok{background:#e1f4ec;color:#116145;border-color:#137a59}
-#grid{display:grid;grid-template-columns:minmax(260px, .8fr) minmax(0,1.3fr);gap:22px;align-items:start}#list{display:grid;gap:12px}.job,#detail,#empty{background:white;border:1px solid #dce5ee;border-radius:16px;padding:20px;box-shadow:0 4px 14px #0a203506;overflow-wrap:anywhere}.job{width:100%;text-align:left;color:inherit;display:grid;gap:8px;filter:none}.job[aria-pressed=true]{border-color:#f65a20;box-shadow:inset 4px 0 #ff632b}.job b{font-size:18px}.job small{font-weight:500}.tag{color:#a23b08;font-size:12px;background:#fff0e5;border-radius:20px;padding:4px 10px}.job time{font-size:14px;color:#1a526f}
-#detail{padding:0;overflow:hidden}.top{background:#0d2945;color:white;padding:24px;display:grid;gap:10px}.top small{color:#d6e5f1}.top time{font-weight:650;color:#ffab80}.inside{padding:24px}.person{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}.person b{font-size:18px}.person a{display:inline-block;padding:11px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#e9f5f1;color:#10654b}.note{margin-top:16px;white-space:pre-wrap;padding:12px;background:#f4f7fa;border-radius:10px}
-#verify{border-top:1px solid #e2e9ef;margin-top:20px;padding-top:20px;display:grid;gap:12px}#verify input{letter-spacing:.35em;text-align:center;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}#verify h3{font-size:18px}#empty{padding:46px 20px;text-align:center}#empty p{margin-top:8px}
-@media(max-width:720px){header>div,.frame{padding:0 15px}.bar{height:64px}.brand img{width:129px}.brand{gap:8px}.brand b{font-size:11px}.bar button,.intro button{padding:10px 12px}#entry,#grid{grid-template-columns:minmax(0,1fr)}.photo{min-height:134px;padding:16px;background-position:center 60%}.photo strong{font-size:19px}#entry{margin:22px auto;max-width:440px}#dash{padding-top:22px}#grid{gap:14px}#list{grid-auto-flow:column;grid-auto-columns:min(82%,310px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:5px}#list:has(:only-child){grid-auto-columns:100%}.job{scroll-snap-align:start;padding:15px;gap:4px}.inside,.top{padding:18px}.intro{margin-bottom:16px}.intro h1{font-size:24px}.intro>div{min-width:0;overflow-wrap:anywhere}}
+<style>*{box-sizing:border-box}body{margin:0;font:15px/1.48 system-ui,sans-serif;color:#081d32;background:#f2f5f8;--line:#dce4eb;--ink:#081d32;--muted:#546a7e;--orange:#ff531b}button,input,a{font:inherit;touch-action:manipulation}button,a{cursor:pointer;color:inherit;text-decoration:none}button{border:0;background:none;padding:0;font-weight:650}button:disabled{opacity:.6;cursor:wait}button:hover,a:hover{filter:brightness(.95)}input{display:block;width:100%;min-width:0;background:white;color:inherit;padding:13px;border:1px solid #c9d5df;border-radius:10px;font-size:16px;font-weight:400}input[readonly]{background:#f4f7f9}input:focus{outline:2px solid #ff7747;outline-offset:1px}button:focus-visible,a:focus-visible{outline:3px solid #ff7949;outline-offset:2px}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.23;letter-spacing:-.035em}h1{font-size:30px}h2{font-size:25px}h3{font-size:18px}.dim,small{color:var(--muted);font-size:13px}svg{height:19px;width:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.bar,.line,.intro,.brand,.call,.soft,.person,.row,#notice,#success,.back,.label{display:flex;gap:10px;align-items:center}.line,.bar,.intro,.person,#notice{justify-content:space-between}
+header{background:var(--ink);color:white;padding-top:env(safe-area-inset-top)}.bar,.frame{width:min(1160px,92%);margin:auto}.bar{height:72px}.brand img{width:152px}.brand b{font-size:12px;letter-spacing:.13em;font-weight:650;border-left:1px solid #ffffff57;padding:3px 0 3px 15px;margin-left:5px}.profile{display:flex;align-items:center;gap:18px;font-size:14px}#logout,.soft,.call{border-radius:10px;min-height:44px;padding:0 15px;font-size:14px;font-weight:650;justify-content:center}#logout{background:#1a344e;display:flex;align-items:center;gap:8px}
+#entry,#detail,#empty,.queue{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 5px 18px #14355605}
+#entry{display:grid;grid-template-columns:1.08fr 1fr;max-width:960px;margin:9vh auto;box-shadow:0 20px 60px #081d3210}.photo{background:linear-gradient(0deg,#081d32e6,transparent 50%),url(assets/ui/portiva-bogaz.webp) 56% center/cover;display:flex;align-items:end;padding:36px;color:white}.photo strong{font-size:25px;letter-spacing:-.04em}.photo strong:before{content:'';display:block;width:38px;height:4px;background:var(--orange);margin-bottom:14px}
+#login{padding:46px;display:grid;gap:20px;min-width:0}#help{margin-top:-12px;font-size:14px}label{display:grid;font-weight:600;gap:7px;min-width:0;font-size:14px}.orange{background:#ff602b;color:#081d32;border-radius:10px;min-height:50px;padding:10px 18px;font-weight:750}.error{font-size:14px;color:#ad3118;overflow-wrap:anywhere}.error:empty{display:none}.link{color:#28567a;font-size:14px}
+#dash{padding:32px 0 calc(48px + env(safe-area-inset-bottom))}.intro{margin-bottom:22px}.intro h1{display:flex;align-items:center;gap:12px}#count{background:#e0e7ef;padding:4px 10px;font-size:15px;border-radius:8px;letter-spacing:0}#sync{display:block;margin-top:6px}#sync:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#128267;margin-right:7px}#sync.off:before{background:#da4b18}.soft{border:1px solid var(--line);background:white}
+#notice,#success{margin-bottom:16px;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600}#notice{color:#85320b;background:#fff2e9;border:1px solid #ffd7bb}#notice button{font-size:14px;text-decoration:underline;text-underline-offset:3px;flex:none;padding:6px}#success{background:#def4eb;color:#0b614c;overflow-wrap:anywhere}
+#empty{text-align:center;padding:72px 20px}#empty svg{width:50px;height:50px;color:#668197;stroke-width:1.2}#empty h2{margin:20px 0 8px;font-size:21px}
+#grid{display:grid;grid-template-columns:minmax(300px, .83fr) minmax(0,1.4fr);gap:24px;align-items:start}.queue{min-width:0}.search{margin:16px;position:relative}.search svg{position:absolute;left:13px;top:14px;color:var(--muted)}.search input{padding:11px 10px 11px 40px;border-color:var(--line);background:#f7f9fb}#list{max-height:65vh;overflow:auto}.day{background:#f3f6f9;color:#496175;font-size:12px;font-weight:700;padding:9px 20px;border-block:1px solid #e6ecf1}.job{width:100%;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:13px;text-align:left;align-items:center;padding:20px 16px;background:white;overflow-wrap:anywhere}.job+.job{border-top:1px solid #e7edf2}.job time{font-size:16px;align-self:start;font-variant-numeric:tabular-nums}.job b{display:block;font-size:16px;letter-spacing:-.02em}.job small{display:block;font-weight:450;margin-top:3px}.job svg{color:#8296a9;width:16px}.tag{color:#a83c0a;background:#fff0e4;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;margin-left:6px;display:inline-block}.job[aria-pressed=true]{background:#fff8f4;box-shadow:inset 4px 0 var(--orange)}#none{padding:24px;text-align:center}
+#detail{overflow-wrap:anywhere}.top{position:relative;background:#0d2a45;color:white;padding:24px 28px;isolation:isolate}.top:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0a243e 25%,#0a243e99),url(assets/ui/portiva-bogaz.webp) 52% 58%/cover;z-index:-1}.top small{color:#e2ecf6;font-weight:550}.top h2{margin:20px 0 6px;font-size:28px}.top .label{font-size:15px}.top .label svg{color:#ffa27b}.inside{padding:0 28px 26px}.row,.person{padding:19px 0;border-bottom:1px solid #e2e9ef;gap:14px}.row svg,.person>svg{color:#55728c;width:22px;height:22px}.row b,.person b{display:block;font-size:17px;margin-top:2px}.person div{flex:1;min-width:0}.call{color:#08604e;background:#e3f5ee}.note{margin-top:18px;white-space:pre-wrap;padding:14px 16px;background:#f1f5f9;border-radius:10px;font-size:14px}.note strong{display:block;margin-bottom:4px}
+#verify{padding-top:23px}#verify h3 svg{margin-right:7px;color:#3c5871}#verify .dim{margin:7px 0 16px;font-size:14px}.confirm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}#verify input{font-size:23px;font-weight:650;letter-spacing:.28em;text-align:center;padding:9px 6px;font-variant-numeric:tabular-nums}#verify .error{margin-top:9px}.back{display:none}
+@media(max-width:780px){
+.bar{height:62px}.brand img{width:123px}.brand b{font-size:10px;padding-left:10px;margin-left:0}.profile{gap:0}#who{display:none}#logout{padding:0 10px;min-height:40px;font-size:13px}#entry,#grid{grid-template-columns:minmax(0,1fr)}#entry{margin:22px auto;max-width:450px}.photo{min-height:138px;padding:20px}.photo strong{font-size:20px}#login{padding:24px;gap:17px}h1{font-size:24px}#dash{padding-top:20px}.intro{margin-bottom:16px}.intro h1{gap:8px}.soft{padding:0 11px;font-size:13px;gap:6px}#notice,#success{padding:10px 12px;font-size:13px}#notice button{font-size:13px}.queue,#detail{border-radius:14px}#list{max-height:none}.job{padding:18px 14px;gap:8px}.job[aria-pressed=true]{background:white;box-shadow:none}
+#dash:not(.view) #detail,.view .queue,.view .intro{display:none}.view .back{display:flex;font-size:14px;margin:-8px 0 6px;min-height:44px}.top{padding:19px}.top h2{font-size:24px;margin-top:16px}.inside{padding:0 18px 19px}.row,.person{padding:15px 0;gap:10px}.row b,.person b{font-size:16px}.call{padding:0 12px;gap:6px}.confirm{grid-template-columns:1fr}#verify{padding-top:18px}#verify input{height:52px}.top small{font-size:12px}.view #notice{overflow-wrap:anywhere}
+}
+@media(max-width:370px){.brand img{width:103px}.soft span,#logout svg,.person>svg{display:none}.job{grid-template-columns:48px minmax(0,1fr) auto}.job time{font-size:14px}.intro h1{font-size:22px}}
 </style></head>
 <body>
-<header><div class="bar"><div class="brand"><img src="assets/portiva/logo-on-navy.svg" alt="PORTIVA"><b>KURYE</b></div><button id="logout" hidden>Çıkış yap</button></div></header>
+<header><div class="bar"><div class="brand"><img src="assets/portiva/logo-on-navy.svg" alt="PORTIVA"><b>KURYE</b></div><div class="profile"><span id="who"></span><button id="logout" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3H4v18h6 M9 12h12m-5-5 5 5-5 5"/></svg> Çıkış</button></div></div></header>
 <main class="frame">
 <section id="entry"><div class="photo"><strong>Liman teslimatları</strong></div>
-<form id="login"><h1 id="title">Kurye girişi</h1><p id="help" class="dim">İlk girişinde yöneticinin verdiği 8 haneli geçici şifreyi kullan.</p>
+<form id="login"><h1 id="title">Kurye girişi</h1><p id="help" class="dim">İlk girişte yöneticinizin verdiği 8 haneli geçici şifreyi kullanın.</p>
 <label>E-posta<input required id="mail" type="email" autocomplete="username" placeholder="ad@ornek.com"></label>
 <label>Şifre<input required id="pass" type="password" autocomplete="current-password"></label>
-<label hidden id="repeatRow">Yeni şifreyi tekrarla<input type="password" id="repeat" autocomplete="new-password"></label><p id="authMsg" role="status" class="error"></p><button class="orange" id="submit">Giriş yap</button><button type="button" class="link" id="mode" hidden>Girişe dön</button></form></section>
+<label hidden id="repeatRow">Yeni şifre (tekrar)<input type="password" id="repeat" autocomplete="new-password"></label><p id="authMsg" role="status" class="error"></p><button class="orange" id="submit">Giriş yap</button><button type="button" class="link" id="mode" hidden>Girişe dön</button></form></section>
 <section id="dash" hidden>
-<div class="intro"><div><p class="dim" id="who"></p><h1>Teslimatlarım <span id="count"></span></h1><small id="sync"></small></div><button id="refresh" class="soft">Yenile</button></div>
-<div role="status" id="notice" hidden></div>
-<section id="empty" hidden><h2>Aktif teslimatın yok</h2><p class="dim">Yeni görevler atandığında burada görünecek.</p></section>
-<div id="grid" hidden><nav aria-label="Atanan teslimatlar" id="list"></nav><article id="detail"></article></div>
+<div class="intro"><div><h1>Teslimatlarım <span id="count"></span></h1><small id="sync"></small></div><button id="refresh" class="soft" aria-label="Yenile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7 M20 4v7h-7"/></svg> <span>Yenile</span></button></div>
+<button class="back" id="back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Tüm teslimatlar</button><div role="status" id="success" hidden></div><div role="status" id="notice" hidden></div>
+<section id="empty" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7 5l9 5"/></svg><h2>Aktif teslimat yok</h2><p class="dim">Size atanan yeni teslimatlar burada görünecek.</p></section>
+<div id="grid" hidden><section class="queue"><div class="search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6"/></svg><input type="search" id="query" aria-label="Teslimat ara" placeholder="Liman, gemi, alıcı veya sipariş no"></div><nav aria-label="Atanan teslimatlar" id="list"></nav><p class="dim" id="none" hidden>Aramanızla eşleşen teslimat yok.</p></section><article id="detail"></article></div>
 </section></main>
 <script src="portiva-config.js"></script><script src="vendor/supabase.js"></script>
 <script>
@@ -47,24 +56,35 @@ async function rpc(op,args={}){
  const {data,error}=await client.rpc('pv_fleet',{op,args});
  if(error)throw error;return data;
 }
+let timer;
+const mobile=matchMedia('(max-width:780px)');
+mobile.addEventListener('change',()=>{if(active)newJobs()});
 function notify(message,ok=false){
- $('notice').textContent=message;$('notice').hidden=!message;$('notice').className=ok?'ok':'';
+ const node=$(ok?'success':'notice');
+ node.textContent=message;node.hidden=!message;
+ if(ok){clearTimeout(timer);timer=setTimeout(()=>node.hidden=true,8000)}
 }
+function closeDetail(){
+ $('dash').classList.remove('view');
+ if(location.hash==='#teslimat')history.replaceState(null,'',location.pathname+location.search);
+}
+$('back').onclick=()=>{if(!saving){if(history.state?.delivery&&location.hash==='#teslimat')history.back();closeDetail();newJobs();$('list').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})}};
+window.addEventListener('popstate',()=>{if(location.hash!=='#teslimat'){closeDetail();newJobs()}});
 function clearView(){
- ++version;activeUid="";active=loading=saving=false;selected=previous='';jobs=[];
+ ++version;activeUid="";active=loading=saving=false;selected=previous='';jobs=[];shown=[];closeDetail();$('query').value='';$('success').hidden=true;
  $('list').replaceChildren();$('detail').replaceChildren();$('who').textContent='';notify('');
  $('dash').hidden=$('logout').hidden=true;$('entry').hidden=false;$('pass').value='';
 }
 function passwordMode(t){
  ticket=t;$('pass').value=$('repeat').value=$('authMsg').textContent='';
- $('title').textContent=t?'Yeni şifreni belirle':'Kurye girişi';
- $('help').textContent=t?'Hesabını etkinleştirmek için 15 dakika içinde en az 8 karakterli, harf ve rakam içeren bir şifre belirle.':'İlk girişinde yöneticinin verdiği 8 haneli geçici şifreyi kullan.';
+ $('title').textContent=t?'Yeni şifre oluşturun':'Kurye girişi';
+ $('help').textContent=t?'15 dakika içinde harf ve rakam içeren en az 8 karakterli bir şifre oluşturun.':'İlk girişte yöneticinizin verdiği 8 haneli geçici şifreyi kullanın.';
  $('mail').readOnly=!!t;$('pass').parentNode.firstChild.nodeValue=t?'Yeni şifre':'Şifre';
  $('pass').autocomplete=t?'new-password':'current-password';
  $('repeatRow').hidden=$('mode').hidden=!t;$('repeat').required=!!t;
- $('submit').textContent=t?'Şifremi kaydet ve hesabımı aç':'Giriş yap';$('pass').focus();
+ $('submit').textContent=t?'Hesabı etkinleştir':'Giriş yap';$('pass').focus();
 }
-$('mode').onclick=()=>{if(confirm('Geri dönersen yöneticinden yeni geçici şifre alman gerekir. Devam edilsin mi?'))passwordMode(null)};
+$('mode').onclick=()=>{if(confirm('Geri dönerseniz yeni geçici şifre almanız gerekir. Devam edilsin mi?'))passwordMode(null)};
 $('login').onsubmit=async e=>{
  e.preventDefault();$('submit').disabled=$('mode').disabled=true;
  const password=$('pass').value,email=$('mail').value.trim().toLowerCase(),msg=$('authMsg');
@@ -73,7 +93,7 @@ $('login').onsubmit=async e=>{
   let login;
   if(ticket){
    if(password!==$('repeat').value){msg.textContent='Şifreler eşleşmiyor.';return}
-   if(password.length<8||!/[0-9]/.test(password)||!/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(password)){msg.textContent='En az 8 karakter, bir harf ve bir rakam kullan.';return}
+   if(password.length<8||!/[0-9]/.test(password)||!/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(password)){msg.textContent='En az 8 karakter, bir harf ve bir rakam kullanın.';return}
    const {data,error}=await client.functions.invoke('kurye-aktif',{body:{ticket,password}});
    if(error)throw error;
    if(!data.login){msg.textContent=data.message;return}
@@ -85,23 +105,34 @@ $('login').onsubmit=async e=>{
    login=data.login;
   }
   const res=login?await client.auth.signInWithPassword({email:login,password}):null;
-  if(!res?.data?.session){msg.textContent='Giriş yapılamadı. Bilgilerini kontrol et. Geçici şifren kullanılmışsa veya süresi dolmuşsa yöneticinden yenisini iste.';return}
+  if(!res?.data?.session){msg.textContent='Giriş yapılamadı. Bilgilerinizi kontrol edin. Geçici şifreniz geçersizse yöneticinizden yenisini isteyin.';return}
   await start(res.data.session);
- }catch{msg.textContent='İşlem tamamlanamadı. Bağlantını ve kurye kurulumunu kontrol et.'}
+ }catch{msg.textContent='İşlem tamamlanamadı. Bağlantınızı kontrol edin.'}
  finally{$('submit').disabled=$('mode').disabled=false}
 };
+const fmt=(x,options)=>Number.isFinite(Date.parse(x))?new Date(x).toLocaleString('tr-TR',{...options,timeZone:'Europe/Istanbul'}):'—';
+const day=x=>fmt(x,{day:'numeric',month:'long',weekday:'long',year:'numeric'});
+const fold=x=>String(x||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
+$('query').oninput=()=>{drawList();if(!saving&&!shown.some(j=>j.rid===selected)){selected=shown[0]?.rid||'';drawJob(shown[0]);drawList()}};
+let shown=[];
 function drawList(){
- $('count').textContent='('+jobs.length+')';$('empty').hidden=!!jobs.length;$('grid').hidden=!jobs.length;
- const list=$('list'),offset=list.scrollLeft;
- list.innerHTML=jobs.map(j=>`<button type="button" class="job" aria-pressed="${j.rid===selected}"><div class="line"><small>#${esc(j.no)}</small>${j.fresh?'<span class="tag">Yeni</span>':''}</div><b>${esc(j.port||'Liman belirtilmedi')}</b><small>${esc(j.ship)}</small><time>${date(j.eta)}</time></button>`).join('');
- list.scrollLeft=offset;
- Array.from(list.children).forEach((b,i)=>b.onclick=()=>openJob(jobs[i]));
+ $('count').textContent=jobs.length;$('empty').hidden=!!jobs.length;$('grid').hidden=!jobs.length;
+ const list=$('list'),query=fold($('query').value),offset=list.scrollTop;
+ shown=jobs.filter(j=>[j.no,j.name,j.ship,j.port].some(x=>fold(x).includes(query)));
+ $('none').hidden=!!shown.length;
+ list.innerHTML=shown.map((j,i)=>`${i&&day(j.eta)===day(shown[i-1].eta)?'':'<div class="day">'+day(j.eta)+'</div>'}<button class="job" aria-pressed="${j.rid===selected}"><time>${fmt(j.eta,{hour:'2-digit',minute:'2-digit'})}</time><span><b>${esc(j.port||'Liman belirtilmedi')}</b><small>${esc(j.ship||'Gemi belirtilmedi')}</small><small>#${esc(j.no)}${j.fresh?'<span class="tag">Yeni</span>':''}</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
+ list.scrollTop=offset;list.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>openJob(shown[i]));
 }
 function openJob(j){
  if(saving||!jobs.includes(j))return;
+ if(!shown.includes(j))$('query').value='';
  if(selected!==j.rid){selected=j.rid;drawJob(j)}
- drawList();$('list').children[jobs.indexOf(j)]?.scrollIntoView({block:'nearest',inline:'nearest'});
- if(j.fresh)markSeen(j);
+ drawList();
+ if(mobile.matches){
+  if(location.hash!=='#teslimat')history.pushState({delivery:true},'','#teslimat');
+  $('dash').classList.add('view');scrollTo(0,0);
+ }
+ newJobs();if(j.fresh)void markSeen(j);
 }
 async function markSeen(j){
  const token=version;
@@ -109,23 +140,23 @@ async function markSeen(j){
   await rpc('seen',{rid:j.rid,assigned:j.assigned});
   if(token!==version||!jobs.includes(j))return;
   j.fresh=false;previous=JSON.stringify(jobs);drawList();newJobs();
- }catch{if(token===version)$('sync').textContent='Bildirim güncellenemedi. Yeniden dene.'}
+ }catch{if(token===version)$('sync').textContent='Bildirim güncellenemedi. Tekrar deneyin.'}
 }
 function newJobs(){
- const fresh=jobs.filter(x=>x.fresh);
- if(!fresh.length){if(!$('notice').classList.contains('ok'))notify('');return}
- notify(fresh.length===1?'Yeni görev · '+fresh[0].port+' · '+date(fresh[0].eta):fresh.length+' yeni teslimat atandı.');
- const open=document.createElement('button');open.type='button';open.textContent='Görevi aç';open.onclick=()=>openJob(fresh[0]);$('notice').append(open);
+ const fresh=jobs.filter(x=>x.fresh&&(!mobile.matches||!$('dash').classList.contains('view')||x.rid!==selected));
+ if(!fresh.length){notify('');return}
+ notify(fresh.length===1?'Yeni teslimat · '+(fresh[0].port||fresh[0].no):fresh.length+' yeni teslimat');
+ const open=document.createElement('button');open.type='button';open.textContent='İncele';open.onclick=()=>openJob(fresh[0]);$('notice').append(open);
 }
 function drawJob(j){
- const root=$('detail');if(!j){root.replaceChildren();return}
+ const root=$('detail');if(!j){root.innerHTML='<p style="padding:24px">Görüntülenecek teslimat yok.</p>';return}
  const n=j.digits===6?6:4,num=String(j.phone||'').replace(/[^0-9+]/g,'');
- root.innerHTML=`<div class="top"><div class="line"><small>Limanda elden teslim</small><small>#${esc(j.no)}</small></div><h2>${esc(j.port)} · ${esc(j.ship)}</h2><time>${date(j.eta)}</time></div>
- <div class="inside"><div class="person"><div><small>Teslim alacak kişi</small><br><b>${esc(j.name)}</b></div>${num?'<a href="tel:'+num+'">Ara · '+esc(j.phone)+'</a>':'Telefon belirtilmedi'}</div>
- ${j.note?'<p class="note">'+esc(j.note)+'</p>':''}
- <form id="verify"><h3>Teslimatı doğrula</h3><p class="dim">Paketi teslim ederken müşterinin ${n} haneli kodunu gir.</p>
- <input aria-label="Teslimat kodu" required inputmode="numeric" type="text" pattern="[0-9]{${n}}" maxlength="${n}" autocomplete="off" placeholder="${'•'.repeat(n)}">
- <p role="alert" class="error"></p><button class="orange">Doğrula ve teslim et</button></form></div>`;
+ root.innerHTML=`<div class="top"><div class="line"><small>Limanda elden teslim</small><small>#${esc(j.no)}</small></div><h2>${esc(j.port||'Liman belirtilmedi')}</h2><div class="label"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 13l10-4 10 4-3 6H5z M6 11V5h12v6 M12 5V2 M4 22h16 M12 9v7"/></svg> ${esc(j.ship||'Gemi belirtilmedi')}</div></div>
+ <div class="inside"><div class="row"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2"/></svg><div><small>Planlanan teslimat</small><b>${date(j.eta)}</b></div></div>
+ <div class="person"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0"/></svg><div><small>Teslim alacak kişi</small><b>${esc(j.name||'Belirtilmedi')}</b><small>${esc(j.phone||'Telefon belirtilmedi')}</small></div>${num?'<a class="call" href="tel:'+num+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h5l2 5-3 3 5 5 3-3 5 2v5c-9 4-21-8-17-17z"/></svg> Ara</a>':''}</div>
+ ${j.note?'<div class="note"><strong>Teslimat notu</strong>'+esc(j.note)+'</div>':''}
+ <form id="verify"><h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6"/></svg> Teslimat onayı</h3><p class="dim">Paketi teslim ederken alıcının ${n} haneli kodunu girin.</p>
+ <div class="confirm"><input aria-label="Teslimat kodu" required inputmode="numeric" type="text" pattern="[0-9]{${n}}" maxlength="${n}" autocomplete="off" placeholder="${'•'.repeat(n)}"><button class="orange">Doğrula ve teslim et</button></div><p role="alert" class="error"></p></form></div>`;
  const form=$('verify'),input=form.querySelector('input'),message=form.querySelector('p.error'),button=form.querySelector('button');
  input.onfocus=()=>{const current=jobs.find(x=>x.rid===j.rid);if(current?.fresh)void markSeen(current)};
  input.oninput=()=>input.value=input.value.replace(/\D/g,'');
@@ -135,10 +166,10 @@ function drawJob(j){
   saving=true;button.disabled=input.disabled=true;button.textContent='Doğrulanıyor…';const token=++version;loading=false;
   try{
    const result=await rpc('finish',{rid:j.rid,code});if(token!==version)return;
-   if(!result.ok){message.textContent=result.left?'Kod hatalı. Kalan deneme hakkı '+result.left+'.':'Kod kilitli. Yöneticine ulaş.';input.value='';return}
-   jobs=jobs.filter(x=>x.rid!==j.rid);selected=jobs[0]?.rid||'';drawList();drawJob(jobs[0]);previous='';
-   notify('#'+j.no+' teslim edildi.',true);
-  }catch(err){if(token===version)message.textContent='Teslimat doğrulanamadı. Görev durumunu yenileyip kontrol et.'}
+   if(!result.ok){message.textContent=result.left?'Kod hatalı. Kalan deneme hakkı '+result.left+'.':'Kod kilitli. Yöneticinizle iletişime geçin.';input.value='';return}
+   closeDetail();$('query').value='';jobs=jobs.filter(x=>x.rid!==j.rid);selected=jobs[0]?.rid||'';drawList();drawJob(jobs[0]);previous='';
+   notify('#'+j.no+' teslim edildi.',true);newJobs();scrollTo(0,0);
+  }catch(err){if(token===version)message.textContent='Teslimat doğrulanamadı. Teslimat listesini yenileyin.'}
   finally{if(token===version){saving=false;button.disabled=input.disabled=false;button.textContent='Doğrula ve teslim et';void refresh()}}
  };
 }
@@ -148,21 +179,21 @@ async function refresh(){
  try{
   const data=await rpc('jobs');if(token!==version)return;
   $('entry').hidden=true;$('dash').hidden=$('logout').hidden=false;
-  $('who').textContent=data.name;$('sync').textContent='Son kontrol '+new Date().toLocaleTimeString('tr-TR');
-  const signature=JSON.stringify(data.jobs);
+  $('who').textContent=data.name;$('sync').classList.remove('off');$('sync').textContent='Son güncelleme '+new Date().toLocaleTimeString('tr-TR');
+  data.jobs.sort((a,b)=>Date.parse(a.eta)-Date.parse(b.eta));const signature=JSON.stringify(data.jobs);
   if(previous===signature)return;
   const old=jobs.find(x=>x.rid===selected);
   previous=signature;jobs=data.jobs;
-  if(!jobs.some(x=>x.rid===selected))selected=jobs[0]?.rid||'';
+  if(!jobs.some(x=>x.rid===selected)){closeDetail();if(!jobs.length)$('query').value='';drawList();selected=shown[0]?.rid||'';}
   drawList();const current=jobs.find(x=>x.rid===selected);
   if(!old||!current||JSON.stringify({...old,fresh:false})!==JSON.stringify({...current,fresh:false})||!$('verify'))drawJob(current);
   newJobs();
  }catch(e){
   if(token!==version)return;
   if(e.code==='42501'||e.code==='PGRST301'||!$('entry').hidden){
-   clearView();$('authMsg').textContent=e.code==='42501'?'Bu hesapta aktif kurye yetkisi yok. Yöneticine ulaş.':'Görevler alınamadı. Bağlantını ve kurye kurulumunu kontrol et.';
+   clearView();$('authMsg').textContent=e.code==='42501'?'Bu hesapta aktif kurye yetkisi yok. Yöneticinizle iletişime geçin.':'Teslimatlar yüklenemedi. Bağlantınızı kontrol edin.';
    await client.auth.signOut({scope:'local'});
-  }else $('sync').textContent='Bağlantı kesildi. Yeniden deneniyor…';
+  }else {$('sync').classList.add('off');$('sync').textContent='Bağlantı kesildi. Yeniden deneniyor…';}
  }finally{if(token===version)loading=false}
 }
 async function start(session){clearView();activeUid=session.user.id;active=true;await refresh()}
@@ -173,4 +204,5 @@ client.auth.getSession().then(({data})=>{if(data.session&&!active)void start(dat
 setInterval(()=>{if(!document.hidden)void refresh()},8000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh()});
 window.addEventListener('online',refresh);
+window.addEventListener('offline',()=>{$('sync').classList.add('off');$('sync').textContent='Çevrimdışı · Bilgiler güncel olmayabilir'});
 </script></body></html>
