@@ -1409,10 +1409,10 @@ main .submit-button:not(:disabled):hover,main .ship-auth-action:hover,main .main
 .prod-photo.p12{background-image:url("assets/ui/image-18.webp");background-size:108% auto;background-position:50% 50%}
 
 
-.scene-0 .pv-scene:before{background:url("assets/ui/image-19.png") 83% center/cover no-repeat}
+.scene-0 .pv-scene:before{background:url("assets/ui/portiva-bogaz.webp") 83% center/cover no-repeat}
 .scene-0 .pv-scene:after{background:linear-gradient(90deg,#041b31ad,#041b3166 29%,transparent 53%),linear-gradient(0deg,#04192c44,transparent 16%)}
 @media(min-width:601px) and (max-width:1050px){
-.scene-0 .pv-scene:before{background-position:66% center}
+.scene-0 .pv-scene:before{background-position:92% center}
 .scene-0 .pv-scene:after{background:linear-gradient(90deg,#031931ed,#061b32ae 38%,transparent 69%)}
 }
 @media(max-width:600px){
