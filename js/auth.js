@@ -86,8 +86,9 @@ function shipAccountRender(){
  for(const el of document.querySelectorAll('[data-pv-manual-label]'))el.textContent=pmText('Sipariş no ile takip','Track by order number');
  for(const el of document.querySelectorAll('[data-pv-order-nav]'))el.textContent=logged?pmText('Siparişlerim','My orders'):pmText('Sipariş Takibi','Order Tracking');
  for(const el of document.querySelectorAll('[data-pv-order-cta]'))el.textContent=logged?pmText('Siparişlerim','My orders'):pmText('Siparişimi Sorgula','Track my order');
- pmBy('pmCrossLabel').textContent=logged?pmText('Başka bir siparişi mi arıyorsun?','Looking for another order?'):pmText('PORTIVA hesabın var mı?','Have a PORTIVA account?');
- pmBy('pmCrossCTA').textContent=logged?pmText('Sipariş no ile takip','Track by order number'):pmText('Giriş yap','Log in');
+ pmBy('pmCrossLabel').closest('.pm-cross').style.display=logged?'none':'';
+ pmBy('pmCrossLabel').textContent=pmText('PORTIVA hesabın var mı?','Have a PORTIVA account?');
+ pmBy('pmCrossCTA').textContent=pmText('Giriş yap','Log in');
  pmTab();
  pmTrackBtn(pmBy('trackingButton').disabled);
  if(logged){
