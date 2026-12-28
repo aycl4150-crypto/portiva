@@ -204,7 +204,9 @@ async function loadShipDeliveryTracking(requestNo,phone){
  if(!target.isConnected || shipConversationRequestNo!==requestNo)return;
  if(error){console.warn('Teslimat bilgisi:',error.message);return;}
  if(!data){target.style.display='none';target.liveKey=null;return}
- const key=JSON.stringify([data,shipLang]);
+ const history=shipAccountUser?await supabaseClient.rpc('pv_delivery_history',{p_no:requestNo}):{data:[]};
+ if(!target.isConnected||shipConversationRequestNo!==requestNo)return;
+ const key=JSON.stringify([data,shipLang,history.data]);
  if(target.liveKey===key)return;
  target.liveKey=key;
  const en=shipLang==='en';
@@ -215,6 +217,8 @@ async function loadShipDeliveryTracking(requestNo,phone){
  const lines=[[captions[0],methods[data.method]||'-'],[captions[1],labels[data.state]||'-'],[captions[2],data.company],[captions[3],data.number],[captions[4],data.courier],[captions[5],data.eta?new Date(data.eta).toLocaleString(en?'en-GB':'tr-TR'):'-'],[captions[6],data.note]];
  const link=typeof data.url==='string'&&/^https:\/\//i.test(data.url)?`<p><a href="${safe(data.url)}" target="_blank" rel="noopener noreferrer">${en?'Track shipment':'Kargo takip sayfası'}</a></p>`:'';
  target.innerHTML=`<strong>${en?'Delivery and courier details':'Teslimat ve kurye bilgileri'}</strong>`+lines.map(([k,v])=>`<p style="margin:6px 0"><b>${safe(k)}:</b> ${safe(v)}</p>`).join('')+link;
+ const movementLabels=en?{handed:'Handed to carrier',transit:'In transit',distribution:'Out for delivery',delivered:'Delivered'}:{handed:'Kargo firmasına teslim edildi',transit:'Gönderi yola çıktı',distribution:'Kurye dağıtıma çıktı',delivered:'Teslim edildi'};
+ if(Array.isArray(history.data)&&history.data.length){const panel=document.createElement('section');panel.style.cssText='margin-top:16px;border-top:1px solid #dce3e9;padding-top:12px';panel.innerHTML=`<strong>${en?'Shipment history':'Gönderi hareketleri'}</strong>`+history.data.slice().reverse().map((h,i)=>`<div style="padding:10px 0 10px 12px;border-left:2px solid ${i===0?'#147D5C':'#dce3e9'};margin-left:5px"><b>${safe(movementLabels[h.stage]||h.stage)}</b><br><small>${safe(new Date(h.at).toLocaleString(en?'en-GB':'tr-TR'))}</small></div>`).join('');target.append(panel);}
  target.style.display='block';
  if(shipAccountUser&&data.method!=='cargo'&&data.state==='in_transit'){
   const {data:code}=await supabaseClient.rpc('pv_delivery_code',{p_no:requestNo});

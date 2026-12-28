@@ -286,7 +286,7 @@ main{max-width:1460px;margin:22px auto;padding:20px}
 .settings-card{background:white;border:1px solid #e1e7ef;border-radius:14px;padding:20px;margin:0 0 17px}
 .settings-card h4{font-size:18px;margin:0 0 7px}.settings-card p{color:#607188;font-size:13px}
 .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.settings-grid label{font-size:13px;font-weight:700;color:#52647a}
-.settings-grid input,.settings-grid select,.settings-card input,.settings-card select{margin:7px 0 0;width:100%}
+.settings-grid label{min-width:0}.settings-grid input,.settings-grid select{box-sizing:border-box;min-width:0;max-width:100%}.settings-grid input,.settings-grid select,.settings-card input,.settings-card select{margin:7px 0 0;width:100%}
 .settings-table{width:100%;border-collapse:collapse;font-size:13px}.settings-table td,.settings-table th{padding:10px;border-bottom:1px solid #e8edf3;text-align:left}
 .settings-card button{margin:8px 5px 0 0}.settings-feedback{font-size:13px;margin-top:10px;min-height:18px}.settings-feedback.error{color:#ae2e2e}
 .settings-hint{padding:12px;background:#f4f8fc;border-radius:9px;font-size:12px;color:#4e6379}
@@ -1079,21 +1079,36 @@ async function renderRequests(live=false){
    <label>Takip bağlantısı<input class="delivery-url" maxlength="500" placeholder="https://..."></label>
    <label>Kurye adı<input class="delivery-courier" maxlength="120" placeholder="Kurye adı (isteğe bağlı)"></label>
    <label>Tahmini teslimat<input class="delivery-eta" type="datetime-local"></label>
-   <input type="hidden" class="delivery-state" value="preparing">
+   <label>Gönderi türü<select class="delivery-region"><option value="inside">Şehir içi</option><option value="outside">Şehir dışı</option></select></label><label>Teslimat hareketi<select class="delivery-state"></select></label>
    <label>Teslimat notu<input class="delivery-note" maxlength="500" placeholder="Müşterinin göreceği not"></label>
-  </div><button type="button" class="delivery-save">Teslimatı Kaydet</button><button type="button" class="saveStatus" hidden style="margin-top:10px;width:100%"></button><span class="delivery-feedback" style="margin-left:10px"></span>`;
+  </div><button type="button" class="delivery-save">Bilgileri Kaydet</button><button type="button" class="saveStatus" hidden style="margin-top:10px;width:100%"></button><span class="delivery-feedback" role="status" style="display:block;margin-top:10px;overflow-wrap:anywhere"></span>`;
   details.appendChild(deliveryPanel);
   const dField=(name)=>deliveryPanel.querySelector('.delivery-'+name);
   const dKeys=['method','company','number','url','courier','eta','state','note'];
-  let deliveryLoaded=false;
+  let deliveryLoaded=false, busy=false, savedStage='preparing';
+  const stages={handed:'Kargo firmasına teslim edildi',transit:'Gönderi yola çıktı',distribution:'Kurye dağıtıma çıktı',delivered:'Teslim edildi'};
+  function stageOptions(){
+   const cargo=dField('method').value==='cargo', outside=dField('region').value==='outside';
+   const flow=cargo?['handed',...(outside?['transit']:[]),'distribution','delivered']:['distribution','delivered'];
+   const idx=flow.indexOf(savedStage), next=flow.slice(idx+1).filter(x=>idx>=0||x!=='delivered');
+   dField('state').replaceChildren(...next.map(x=>new Option(stages[x],x)));
+   dField('region').closest('label').hidden=!cargo;
+  }
+  dField('method').onchange=stageOptions;dField('region').onchange=stageOptions;
+  function feedback(msg,ok=false){dField('feedback').textContent=msg;dField('feedback').style.color=ok?'#147D5C':'#a32929';}
+
   async function loadDeliveryAdmin(){
    const {data,error}=await db.rpc('shipshop_delivery_admin_get',{p_request_id:r.id});
    if(error){dField('feedback').textContent='Teslimat yüklenemedi: '+error.message;return;}
-   if(data){for(const k of dKeys){let v=data[k]||'';if(k==='eta'&&v)v=new Date(v).toLocaleString('sv-SE').replace(' ','T').slice(0,16);dField(k).value=v;}}
+   if(data){for(const k of dKeys.filter(k=>k!=='state')){let v=data[k]||'';if(k==='eta'&&v)v=new Date(v).toLocaleString('sv-SE').replace(' ','T').slice(0,16);dField(k).value=v;}}
+   const meta=await db.rpc('pv_delivery_history',{p_no:r.request_no});
+   if(meta.error){feedback('Teslimat altyapısı yüklenemedi. SQL kurulumunu kontrol edin.');return;}
+   const last=meta.data?.at(-1);savedStage=last?.stage|| (r.status==='Gönderiye Çıktı'?'handed':'preparing');
+   dField('region').value=last?.region||'inside';stageOptions();
    deliveryLoaded=true;
    const active=['Ürün Hazırlanıyor','Hazırlanıyor','Teslimat Planlandı'].includes(r.status), transit=r.status==='Gönderiye Çıktı';
-   const action=deliveryPanel.querySelector('.saveStatus');action.hidden=!(active||transit);action.style.display=action.hidden?"none":"block";action.textContent=active?'Gönderiyi Başlat':'Teslimatı Tamamla';
-   for(const k of dKeys)dField(k).disabled=!active;
+   const action=deliveryPanel.querySelector('.saveStatus');action.hidden=!(active||transit);action.style.display=action.hidden?"none":"block";action.textContent='Teslimat Hareketini Kaydet';
+   for(const k of dKeys)dField(k).disabled=!active;dField('state').disabled=!(active||transit);dField('region').disabled=!active;
    dField('save').hidden=!active;dField('save').style.display=active?'':'none';
    if(r.status==='Teklif Kabul Edildi'){
     const {data:changed,error:syncError}=await db.rpc('pv_auto_prepare',{p_no:r.request_no});
@@ -1103,29 +1118,31 @@ async function renderRequests(live=false){
 
   }
   dField('save').addEventListener('click',async()=>{
-   if(!deliveryLoaded||!['Ürün Hazırlanıyor','Hazırlanıyor','Teslimat Planlandı'].includes(r.status))return;
+   if(busy||!deliveryLoaded||!['Ürün Hazırlanıyor','Hazırlanıyor','Teslimat Planlandı'].includes(r.status))return;
    const payload={};for(const k of dKeys)payload[k]=dField(k).value.trim();
    payload.state='preparing';
    if(payload.eta)payload.eta=new Date(payload.eta).toISOString();
    if(payload.url&&!/^https:\/\//i.test(payload.url)){dField('feedback').textContent='Takip bağlantısı https:// ile başlamalı.';return;}
-   const b=dField('save');b.disabled=true;dField('feedback').textContent='Kaydediliyor...';
+   const b=dField('save');busy=true;b.disabled=true;action.disabled=true;dField('feedback').textContent='Kaydediliyor...';
    try{const {error}=await db.rpc('shipshop_delivery_admin_save',{p_request_id:r.id,p_details:payload});if(error)throw error;dField('feedback').textContent='Teslimat bilgileri kaydedildi.';card.liveDirty=false;}
-   catch(e){dField('feedback').textContent='Kaydedilemedi: '+e.message;}finally{b.disabled=false;}
+   catch(e){dField('feedback').textContent='Kaydedilemedi: '+e.message;}finally{busy=false;b.disabled=false;action.disabled=false;}
   });
   const action=deliveryPanel.querySelector('.saveStatus');
   action.onclick=async()=>{
-   if(!deliveryLoaded||action.disabled)return;
+   if(!deliveryLoaded||action.disabled||busy)return;
    const transit=r.status==='Gönderiye Çıktı';
    const payload={};for(const k of dKeys)payload[k]=dField(k).value.trim();
    if(payload.eta)payload.eta=new Date(payload.eta).toISOString();
    if(!transit&&(!payload.method||(payload.method==='cargo'&&(!payload.company||!payload.number)))){dField('feedback').textContent='Teslimat yöntemini, kargo ise firma ve takip numarasını girin.';return;}
    if(payload.url&&!/^https:\/\//i.test(payload.url)){dField('feedback').textContent='Takip bağlantısı https:// ile başlamalı.';return;}
    let code='';
-   if(transit&&payload.method!=='cargo'){code=prompt('Müşterinin 6 haneli teslimat kodu:')||'';if(!/^\d{6}$/.test(code))return;}
-   if(!confirm(transit?'Teslimatın gerçekleştiğini onaylıyor musunuz?':'Gönderiyi başlatmak istiyor musunuz?'))return;
+   if(payload.state==='delivered'&&payload.method!=='cargo'){code=prompt('Müşterinin 6 haneli teslimat kodu:')||'';if(!/^\d{6}$/.test(code))return;}
+   if(!payload.state||!confirm(stages[payload.state]+' olarak kaydedilsin mi?'))return;
+   payload.region=dField('region').value;
+   busy=true;dField('save').disabled=true;feedback('Kaydediliyor…');
    action.disabled=true;
-   try{const {data,error}=await db.rpc('pv_delivery_transition',{p_no:r.request_no,p_action:transit?'complete':'dispatch',p_details:payload,p_code:code});if(error)throw error;if(data!==true)throw Error('İşlem doğrulanamadı. Kod veya sipariş durumunu kontrol edin.');card.liveDirty=false;await loadRequests();}
-   catch(e){dField('feedback').textContent=e.message;}finally{action.disabled=false;}
+   try{const {data,error}=await db.rpc('pv_delivery_transition',{p_no:r.request_no,p_action:payload.state,p_details:payload,p_code:code});if(error)throw error;if(data!==true)throw Error('İşlem doğrulanamadı. Kod veya sipariş durumunu kontrol edin.');card.liveDirty=false;alert('Teslimat hareketi kaydedildi.');await loadRequests();}
+   catch(e){feedback('Kaydedilemedi: '+e.message);}finally{busy=false;action.disabled=false;dField('save').disabled=false;}
   };
   toggle.addEventListener('click',()=>{if(!deliveryLoaded)void loadDeliveryAdmin();});
 
