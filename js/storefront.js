@@ -274,7 +274,7 @@ $('#cartItems').addEventListener('click',event=>{
  const wrap=btn.closest('[data-cart-index]'),item=cart[Number(wrap.dataset.cartIndex)];
  if(!item)return;
  window.pvDraft?.discardEdits();item.quantity=Math.min(10000,Math.max(1,item.quantity+Number(btn.dataset.delta)));
- window.pvDraft?.save();$('output',wrap).textContent=item.quantity;
+ window.pvDraft?.save();window.pvCloud?.changed();$('output',wrap).textContent=item.quantity;
  $('[data-delta="-1"]',wrap).disabled=item.quantity<=1;
  $('[data-delta="1"]',wrap).disabled=item.quantity>=10000;
  $('#cartSummaryQuantity').textContent=String(cart.reduce((sum,x)=>sum+x.quantity,0));

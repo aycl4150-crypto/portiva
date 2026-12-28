@@ -13,7 +13,7 @@
   finally{
    running=false;
    if(again){again=false;wake()}
-   else if(!document.hidden)timer=setTimeout(tick,6000*2**misses);
+   else if(!document.hidden)timer=setTimeout(tick,(localStorage.pvLite==='1'?60000:6000)*2**misses);
   }
  }
  function wake(){clearTimeout(timer);timer=setTimeout(()=>tick(true),180)}

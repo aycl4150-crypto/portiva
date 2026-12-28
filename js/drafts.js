@@ -57,7 +57,7 @@ window.pvDraft=(()=>{
    if(by('cartSection').style.display==='block'||by('checkoutSection').style.display==='block')showCart();
    if(by('requestForm').style.display==='block'||by('success').style.display==='block')showHome();
   }
-  owner=next;pvFillContact();updateCartCount();
+  owner=next;pvFillContact();updateCartCount();window.pvCloud?.start();
  }
  async function start(){
   owner=shipAccountUser?.id||'';
@@ -95,7 +95,7 @@ window.pvDraft=(()=>{
     }
    }else{sessionStorage.removeItem(key);store('readwrite').delete(key)}
   }catch{warning()}
-  ready=true;ownerChanged();
+  ready=true;ownerChanged();window.pvCloud?.start();
  }
  function restoreProduct(category){
   submitted=false;

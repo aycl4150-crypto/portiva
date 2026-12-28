@@ -37,7 +37,7 @@ async function prLoadPayment(action,no,phone,snapshot=null){
    action.querySelector('.prBill').innerHTML=(coupon?`<div>${t('Kalan tutar','Balance')} <b>${trackMoney(due)}</b></div><div class="prSaving">${t('Kupon indirimi (%10)','Coupon discount (10%)')} <b>−${trackMoney(discount)}</b></div>`:'')+`<div>${t('Ödenecek tutar','Amount due')} <b>${trackMoney(pay.net)}</b></div>`;
   };
   if(pick){
-   list.forEach((c,i)=>pick.add(new Option((c.kind==='welcome'?t('Hoş geldin','Welcome'):t('Referans','Referral'))+' · '+(i+1),c.id)));
+   list.forEach((c,i)=>pick.add(new Option((c.kind==='campaign'?t('Kampanya','Campaign'):c.kind==='welcome'?t('Hoş geldin','Welcome'):t('Referans','Referral'))+' · '+(i+1),c.id)));
    toggle.onclick=()=>{action.querySelector('[role=alert]')?.remove();coupon=coupon?null:list[pick.selectedIndex];render()};
   }
   render();

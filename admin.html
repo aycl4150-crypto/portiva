@@ -427,7 +427,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
 #sourceReturn{margin-bottom:14px}
 #sourceReturn[hidden]{display:none}
 </style>
-<script defer src="./exceljs.min.js"></script><style>
+<style>
 #financePanel .finance-stat{padding:18px;background:white;overflow-wrap:anywhere}
 #financePanel .finance-stat:first-child{background:#091e35}
 #financePanel .finance-stat:first-child *{color:white}
@@ -1453,6 +1453,12 @@ function visualF(rows,t){
 for(const id of ['financeStart','financeEnd','fxPeriod'])fx(id).onchange=financeRender;
 fx('fxExcel').onclick=async()=>{
  if(managementRole!=='superadmin')return;
+ if(!window.ExcelJS){
+  const button=fx('fxExcel');button.disabled=true;
+  try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='./exceljs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
+  catch{alert('Excel bileşeni yüklenemedi. Bağlantınızı kontrol edin.');return}
+  finally{button.disabled=false}
+ }
  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Siparişler',{views:[{state:'frozen',ySplit:1}]});
  ws.addRow(['Tarih','Sipariş','Ürünler','Durum','Ciro','Alış','Kargo','Brüt kâr','Net kâr','Tahsilat','Bakiye','Demo indirimi','Diğer giderler']);
  for(const r of financeFiltered()){
@@ -1815,6 +1821,6 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
 
 })();
 </script>
-</body>
+<script src="./js/hub.js"></script></body>
 
 </html>

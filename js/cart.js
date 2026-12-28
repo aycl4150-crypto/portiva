@@ -1,8 +1,8 @@
-// SEPET: ÜRÜNLER GÖNDERİLENE KADAR TARAYICI BELLEĞİNDE TUTULUR
+// Oturum taslağı ve hesap bazlı sepet eşitlemesi
 const cart = [];
 
 function updateCartCount() {
-  window.pvDraft?.save();
+  window.pvDraft?.save();window.pvCloud?.changed();
   document.getElementById("cartCount").textContent = String(cart.length);
 }
 function showCart() {

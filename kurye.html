@@ -201,8 +201,8 @@ $('refresh').onclick=refresh;
 $('logout').onclick=async()=>{clearView();await client.auth.signOut({scope:'local'})};
 client.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(active&&s?.user?.id!==activeUid))clearView()});
 client.auth.getSession().then(({data})=>{if(data.session&&!active)void start(data.session)});
-setInterval(()=>{if(!document.hidden)void refresh()},8000);
+function auto(){setTimeout(()=>{if(!document.hidden&&navigator.onLine)void refresh();auto()},localStorage.pvLite==='1'?60000:8000)}auto();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh()});
 window.addEventListener('online',refresh);
 window.addEventListener('offline',()=>{$('sync').classList.add('off');$('sync').textContent='Çevrimdışı · Bilgiler güncel olmayabilir'});
-</script></body></html>
+</script><script src="./js/hub.js"></script></body></html>
