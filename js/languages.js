@@ -216,6 +216,10 @@ async function loadShipDeliveryTracking(requestNo,phone){
  const link=typeof data.url==='string'&&/^https:\/\//i.test(data.url)?`<p><a href="${safe(data.url)}" target="_blank" rel="noopener noreferrer">${en?'Track shipment':'Kargo takip sayfası'}</a></p>`:'';
  target.innerHTML=`<strong>${en?'Delivery and courier details':'Teslimat ve kurye bilgileri'}</strong>`+lines.map(([k,v])=>`<p style="margin:6px 0"><b>${safe(k)}:</b> ${safe(v)}</p>`).join('')+link;
  target.style.display='block';
+ if(shipAccountUser&&data.method!=='cargo'&&data.state==='in_transit'){
+  const {data:code}=await supabaseClient.rpc('pv_delivery_code',{p_no:requestNo});
+  if(code&&target.isConnected&&shipConversationRequestNo===requestNo){const el=document.createElement('p');el.style.cssText='padding:12px;background:#e6f6ef;border-radius:8px;font-weight:700';el.textContent=(en?'Delivery code (share only at handover): ':'Teslimat kodu (yalnızca teslim alırken paylaş): ')+code;target.append(el);}
+ }
 }
 
 /* PORTIVA FX display only. Canonical quote and payments remain TRY. */

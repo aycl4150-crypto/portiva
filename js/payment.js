@@ -78,6 +78,8 @@ async function simulateShipDemoPayment(){
   const {data,error}=await supabaseClient.rpc('pv_demo_finish',{...pay.args,p_coupon:pay.id,p_expected:pay.net});
   if(!pay.current()||prPayment!==pay)return;
   if(error||!data?.ok)throw error;
+  const prep=await supabaseClient.rpc('pv_auto_prepare',{p_no:pay.args.p_request_no});
+  if(prep.error)console.warn('Hazırlık senkronizasyonu:',prep.error.message);
   prPayment=null;
   output.textContent=pmText('Demo ödeme tamamlandı. Gerçek para tahsil edilmedi.','Demo payment completed. No real money was charged.');
   pay.action.textContent=output.textContent;

@@ -1039,7 +1039,7 @@ async function renderRequests(live=false){
    <h4>Talep edilen ürünler ve fiyatlandırma</h4><div class="item-grid"></div>
    <div class="quote-panel"><b>Fiyat teklifi özeti</b><div class="quote-total">—</div><div class="quote-profit muted"></div><label class="quote-note-label" style="margin-top:14px">Müşteriye gösterilecek teklif notu<textarea class="quote-note" maxlength="1000" placeholder="Örn: Fiyatlar TL cinsindendir; teslimat koşulları ayrıca teyit edilecektir.">${escapeHTML(r.quote_note||"")}</textarea></label>
    <div class="action-row"><button type="button" class="quote-save">Fiyat Teklifini Kaydet</button></div><div class="inline-feedback" aria-live="polite"></div></div>
-   ${decisionInfo(r)}<div class="action-row"><select class="statusSelect" aria-label="Talep durumu">${statuses.filter(x=>x===(r.status||"Yeni")||x===({"Yeni":"İnceleniyor","Teklif Kabul Edildi":"Ürün Hazırlanıyor","Ürün Hazırlanıyor":"Gönderiye Çıktı","Gönderiye Çıktı":"Teslim Edildi"}[r.status])).map(x=>`<option ${x===(r.status||"Yeni")?"selected":""}>${x}</option>`).join("")}</select><button type="button" class="saveStatus">Durumu Kaydet</button><button type="button" class="deleteRequest">Siparişi Sil</button></div>`;
+   ${decisionInfo(r)}<div class="action-row"><button type="button" class="deleteRequest">Siparişi Sil</button></div>`;
   // Başlık ve kısa özet her zaman görünür; form ve detaylar açılınca görünür.
   const head=card.querySelector(".request-head");
   const headingRight=head.querySelector(".pill");
@@ -1079,9 +1079,9 @@ async function renderRequests(live=false){
    <label>Takip bağlantısı<input class="delivery-url" maxlength="500" placeholder="https://..."></label>
    <label>Kurye adı<input class="delivery-courier" maxlength="120" placeholder="Kurye adı (isteğe bağlı)"></label>
    <label>Tahmini teslimat<input class="delivery-eta" type="datetime-local"></label>
-   <label>Teslimat durumu<select class="delivery-state"><option value="preparing">Hazırlanıyor</option><option value="assigned">Kurye / kargo atandı</option><option value="in_transit">Yolda</option><option value="at_port">Limana ulaştı</option><option value="delivered">Teslim edildi</option><option value="exception">Teslimat sorunu</option></select></label>
+   <input type="hidden" class="delivery-state" value="preparing">
    <label>Teslimat notu<input class="delivery-note" maxlength="500" placeholder="Müşterinin göreceği not"></label>
-  </div><button type="button" class="delivery-save">Teslimatı Kaydet</button><span class="delivery-feedback" style="margin-left:10px"></span>`;
+  </div><button type="button" class="delivery-save">Teslimatı Kaydet</button><button type="button" class="saveStatus" hidden style="margin-top:10px;width:100%"></button><span class="delivery-feedback" style="margin-left:10px"></span>`;
   details.appendChild(deliveryPanel);
   const dField=(name)=>deliveryPanel.querySelector('.delivery-'+name);
   const dKeys=['method','company','number','url','courier','eta','state','note'];
@@ -1091,15 +1091,42 @@ async function renderRequests(live=false){
    if(error){dField('feedback').textContent='Teslimat yüklenemedi: '+error.message;return;}
    if(data){for(const k of dKeys){let v=data[k]||'';if(k==='eta'&&v)v=new Date(v).toLocaleString('sv-SE').replace(' ','T').slice(0,16);dField(k).value=v;}}
    deliveryLoaded=true;
+   const active=['Ürün Hazırlanıyor','Hazırlanıyor','Teslimat Planlandı'].includes(r.status), transit=r.status==='Gönderiye Çıktı';
+   const action=deliveryPanel.querySelector('.saveStatus');action.hidden=!(active||transit);action.style.display=action.hidden?"none":"block";action.textContent=active?'Gönderiyi Başlat':'Teslimatı Tamamla';
+   for(const k of dKeys)dField(k).disabled=!active;
+   dField('save').hidden=!active;dField('save').style.display=active?'':'none';
+   if(r.status==='Teklif Kabul Edildi'){
+    const {data:changed,error:syncError}=await db.rpc('pv_auto_prepare',{p_no:r.request_no});
+    if(syncError)dField('feedback').textContent='Ödeme kontrolü: '+syncError.message;
+    else if(changed===true){card.liveDirty=false;await loadRequests();}
+   }
+
   }
   dField('save').addEventListener('click',async()=>{
+   if(!deliveryLoaded||!['Ürün Hazırlanıyor','Hazırlanıyor','Teslimat Planlandı'].includes(r.status))return;
    const payload={};for(const k of dKeys)payload[k]=dField(k).value.trim();
+   payload.state='preparing';
    if(payload.eta)payload.eta=new Date(payload.eta).toISOString();
    if(payload.url&&!/^https:\/\//i.test(payload.url)){dField('feedback').textContent='Takip bağlantısı https:// ile başlamalı.';return;}
    const b=dField('save');b.disabled=true;dField('feedback').textContent='Kaydediliyor...';
-   try{const {error}=await db.rpc('shipshop_delivery_admin_save',{p_request_id:r.id,p_details:payload});if(error)throw error;dField('feedback').textContent='Teslimat bilgileri kaydedildi.';}
+   try{const {error}=await db.rpc('shipshop_delivery_admin_save',{p_request_id:r.id,p_details:payload});if(error)throw error;dField('feedback').textContent='Teslimat bilgileri kaydedildi.';card.liveDirty=false;}
    catch(e){dField('feedback').textContent='Kaydedilemedi: '+e.message;}finally{b.disabled=false;}
   });
+  const action=deliveryPanel.querySelector('.saveStatus');
+  action.onclick=async()=>{
+   if(!deliveryLoaded||action.disabled)return;
+   const transit=r.status==='Gönderiye Çıktı';
+   const payload={};for(const k of dKeys)payload[k]=dField(k).value.trim();
+   if(payload.eta)payload.eta=new Date(payload.eta).toISOString();
+   if(!transit&&(!payload.method||(payload.method==='cargo'&&(!payload.company||!payload.number)))){dField('feedback').textContent='Teslimat yöntemini, kargo ise firma ve takip numarasını girin.';return;}
+   if(payload.url&&!/^https:\/\//i.test(payload.url)){dField('feedback').textContent='Takip bağlantısı https:// ile başlamalı.';return;}
+   let code='';
+   if(transit&&payload.method!=='cargo'){code=prompt('Müşterinin 6 haneli teslimat kodu:')||'';if(!/^\d{6}$/.test(code))return;}
+   if(!confirm(transit?'Teslimatın gerçekleştiğini onaylıyor musunuz?':'Gönderiyi başlatmak istiyor musunuz?'))return;
+   action.disabled=true;
+   try{const {data,error}=await db.rpc('pv_delivery_transition',{p_no:r.request_no,p_action:transit?'complete':'dispatch',p_details:payload,p_code:code});if(error)throw error;if(data!==true)throw Error('İşlem doğrulanamadı. Kod veya sipariş durumunu kontrol edin.');card.liveDirty=false;await loadRequests();}
+   catch(e){dField('feedback').textContent=e.message;}finally{action.disabled=false;}
+  };
   toggle.addEventListener('click',()=>{if(!deliveryLoaded)void loadDeliveryAdmin();});
 
   toggle.setAttribute("aria-controls",details.id);
@@ -1125,8 +1152,6 @@ async function renderRequests(live=false){
      ++adminVersion;
      if(r.status==="Yeni")r.status="İnceleniyor";
      headingRight.textContent=r.status;
-     const select=card.querySelector('.statusSelect');
-     select.replaceChildren(new Option(r.status,r.status,true,true));
      updateStats();renderNotificationPanel();
     }catch(error){
      alert("İnceleme başlatılamadı: "+error.message);
@@ -1196,20 +1221,10 @@ async function renderRequests(live=false){
     r.quote_note=card.querySelector(".quote-note").value.trim();
     card.querySelectorAll('.item-title .pv-research,.decision-box.rejected').forEach(el=>el.remove());
     delete quoteDecisions[r.id];
-    ++adminVersion;card.liveDirty=false;r.quote_revision=Number(r.quote_revision||0)+1;r.quote_decision=null;r.status="Fiyatlandırıldı";refreshNavigation();renderNotificationPanel();card.querySelector(".pill").textContent="Fiyatlandırıldı";card.querySelector(".statusSelect").value="Fiyatlandırıldı";updateStats();
+    ++adminVersion;card.liveDirty=false;r.quote_revision=Number(r.quote_revision||0)+1;r.quote_decision=null;r.status="Fiyatlandırıldı";refreshNavigation();renderNotificationPanel();card.querySelector(".pill").textContent="Fiyatlandırıldı";updateStats();
     for(const entry of entries){const item=(itemGroups[r.id]||[]).find(x=>String(x.id)===entry.item_id);if(item){item.cost_price=entry.cost_price;item.sale_price=entry.sale_price;item.offer_image_url=entry.offer_image_url;item.offer_product_url=entry.offer_product_url;item.offer_description=entry.offer_description;}}
    }catch(err){feedback.textContent="Teklif kaydedilemedi: "+err.message;feedback.className="inline-feedback error";}
    finally{btn.disabled=false;btn.textContent="Fiyat Teklifini Kaydet";}
-  });
-  card.querySelector(".saveStatus").addEventListener("click",async()=>{
-   const newStatus=card.querySelector(".statusSelect").value;
-   const allowedNext={"Yeni":"İnceleniyor","Teklif Kabul Edildi":"Ürün Hazırlanıyor","Ürün Hazırlanıyor":"Gönderiye Çıktı","Gönderiye Çıktı":"Teslim Edildi"};
-   const expected=allowedNext[r.status];
-   if(newStatus===r.status){alert("Sipariş zaten bu aşamada.");return;}
-   if(newStatus!==expected){alert(expected?`Sıradaki izin verilen aşama: ${expected}. Önce bunu kaydetmelisin.`:"Bu aşamadan manuel durum geçişi yapılamaz. Teklif onayı müşteriden gelmelidir.");return;}
-   const {error}=await db.rpc('shipshop_set_fulfillment_status',{p_request_id:r.id,p_status:newStatus});
-   if(error){alert("Durum güncellenemedi: "+error.message);return;}
-   await loadRequests();
   });
   card.querySelector(".deleteRequest").addEventListener("click",async()=>{
    const code=r.request_no||String(r.id);
