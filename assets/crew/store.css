@@ -83,3 +83,12 @@
 .crewGoals details,.crewGoals details .crewGoal{border-top:1px solid #e5edf3;margin-top:12px}
 .crewGoals details .crewGoal{margin-top:0;padding:12px 0}
 .crewPay .crewGoals>small{display:block;margin:8px 0 0;color:#55697b;font-size:12px}
+#shipDemoPayAction .pvExtra{margin:14px 0;border:1px solid #d9e4ed;border-radius:14px;padding:14px;background:#fff;color:#0d2943;font-size:14px;line-height:1.5;overflow-wrap:anywhere;text-align:left}
+#shipDemoPayAction .pvExtra :is(strong,small,label){display:block;margin:5px 0;font-size:14px}
+#shipDemoPayAction .pvExtra small{color:#52687a;font-size:13px}
+.pvExtra fieldset{min-width:0;margin:12px 0;padding:12px;border:0;border-radius:12px;background:#f3f7fb}
+#shipDemoPayAction .pvExtra :is(input,button){box-sizing:border-box;display:block;width:100%;min-height:44px;border-radius:9px;padding:10px;margin:6px 0;font:inherit;border:1px solid #ccd9e4;background:white;color:#102a43}
+#shipDemoPayAction .pvExtra input{font-size:16px}
+#shipDemoPayAction .pvExtra button{background:#102d47;color:white;font-weight:700;cursor:pointer}
+#shipDemoPayAction .pvExtra button.muted{background:#fff;color:#12324b}
+.pvExtra .extraError{color:#a53112}

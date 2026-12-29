@@ -84,3 +84,76 @@ window.crewAdmin=(()=>{
  };
  return {sync,load,label}
 })();
+
+(()=>{
+ const open=document.createElement('button');
+ open.type='button';open.className='nav-tab';open.textContent='Ek Ürün Talepleri';
+ document.querySelector('[data-tab=settings]').before(open);
+ const modal=document.createElement('dialog');modal.id='pvExtraAdmin';document.body.append(modal);
+ const el=(p,k,text='')=>{const x=document.createElement(k);x.textContent=text;p.append(x);return x};
+ el(document.head,'style',`
+ #pvExtraAdmin{margin:auto;border:0;border-radius:18px;padding:20px;width:min(92vw,720px);max-height:85dvh;color:#102a43;background:#f4f7fb;overflow:auto}
+ #pvExtraAdmin::backdrop{background:#071b30a8}
+ #pvExtraAdmin form{padding:16px;background:white;border:1px solid #dce5ed;border-radius:14px;margin:14px 0;overflow-wrap:anywhere}
+ #pvExtraAdmin aside{margin:12px 0;background:#fff2e8;color:#a53b07;padding:10px;border-left:3px solid #fe5415}
+ #pvExtraAdmin input{width:100%;padding:10px;min-width:0}
+ #pvExtraAdmin label{font-size:13px;min-width:0}
+ #pvExtraAdmin button{background:#112e47;color:white;border-radius:9px;padding:10px;margin:6px 4px 6px 0}
+ #pvExtraAdmin p{margin:8px 0;font-size:14px}`);
+ const rpc=(op,a={})=>managementRPC('pv_extra',{op,a});
+ let epoch=0;
+ async function refresh(){
+  const version=++epoch;
+  modal.replaceChildren();
+  el(modal,'button','Kapat').onclick=()=>modal.close();
+  el(modal,'button','Yenile').onclick=refresh;
+  el(modal,'h2','Ek Ürün Talepleri');
+  const state=el(modal,'p','Yükleniyor…');
+  try{
+   const list=await rpc('list');
+   if(epoch!==version)return;
+   state.textContent=list.length?'Yalnızca turuncu işaretli yeni ürünlere fiyat verin.':'Bekleyen ek talep yok.';
+   open.textContent='Ek Ürün Talepleri · '+list.filter(r=>!r.amount).length;
+   for(const r of list){
+    const form=el(modal,'form');
+    el(form,'strong',r.no+' · '+fmtMoney(r.base));
+    const costs=[],prices=[];
+    r.items.forEach((item,i)=>{
+     const note=el(form,'aside','Ek ürün · '+item.qty+' × '+item.name);
+     if(item.note)el(note,'div',item.note);
+     if(r.amount){el(form,'p','Birim satış · '+fmtMoney(r.prices[i]));return}
+     const row=el(form,'div');row.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+     function field(name){
+      const x=el(el(row,'label',name),'input');x.type='number';x.step='.01';x.min='.01';x.max='9999999999';x.required=true;return x
+     }
+     const c=field('Alış / adet (TL)'),s=field('Satış / adet (TL)');
+     costs.push(c);prices.push(s);
+     const suggest=el(form,'button','Alış fiyatı girin');suggest.type='button';suggest.disabled=true;
+     c.oninput=()=>{
+      const rate=shipshopSuggestedRate(+c.value);
+      const value=Math.round(+c.value*(1+rate/100)*100)/100;
+      suggest.disabled=!c.checkValidity();suggest.textContent='Öneriyi uygula · %'+rate+' · '+fmtMoney(value);
+      suggest.onclick=()=>{s.value=value;total()}
+     }
+    });
+    if(r.amount){el(form,'p','Müşteri onayı bekleniyor · Ek tutar '+fmtMoney(r.amount));continue}
+    const report=el(form,'p');
+    function total(){const sum=prices.reduce((v,x,i)=>v+(+x.value)*r.items[i].qty,0);report.textContent='Ek tutar '+fmtMoney(sum)+' · Yeni toplam '+fmtMoney(r.base+sum)}
+    form.oninput=total;total();
+    const send=el(form,'button','Ek teklifi gönder');
+    form.onsubmit=async ev=>{
+     ev.preventDefault();if(send.disabled)return;send.disabled=true;
+     try{
+      await rpc('price',{no:r.no,token:r.token,prices:prices.map(x=>+x.value),costs:costs.map(x=>+x.value)});
+      form.replaceChildren();el(form,'strong',r.no+' · Ek teklif gönderildi. Müşteri onayı bekleniyor.');
+      count()
+     }catch(e){report.textContent=e.message;send.disabled=false}
+    }
+   }
+  }catch(e){state.textContent=e.message}
+ }
+ async function count(){try{const rows=await rpc('list');open.textContent='Ek Ürün Talepleri · '+rows.filter(r=>!r.amount).length}catch{}}
+ const load=crewAdmin.load;
+ crewAdmin.load=async()=>{void count();return load()};
+ open.onclick=()=>{modal.showModal();refresh()}
+})();

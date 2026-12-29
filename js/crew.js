@@ -1,6 +1,6 @@
 window.pvCrew=(()=>{
 const t=pmText,root=pmBy('crewStore'),nav=pmBy('crewNav');
-const link=document.createElement('link');link.rel='stylesheet';link.href='assets/crew/store.css';document.head.append(link);
+const link=document.createElement('link');link.rel='stylesheet';link.href='assets/crew/store.css?v=extra1';document.head.append(link);
 const ids=['cap','beanie','mask','keys','shirt','flask','bag','neck'];
 const names=['Şapka','Bere','Kar Maskesi','Anahtarlık Seti','T-Shirt','Termos','Sırt Çantası','Boyunluk'];
 const en=['Cap','Beanie','Balaclava','Keyring set','T-Shirt','Travel flask','Backpack','Neck gaiter'];
@@ -187,5 +187,97 @@ async function receipt(a,params,current){
   summary(bill,r)
  }catch{if(current())add(a,'small',t('Puan dökümü yüklenemedi.','Points receipt unavailable.'))}
 }
-return {show,preview,summary,finish,receipt}
+async function extraOrder(pay){
+ const host=pay.action, no=pay.args.p_request_no;
+ const box=add(host,'section','','pvExtra');
+ host.querySelector('.track-accept').before(box);
+ const valid=()=>box.isConnected&&pay.current()&&prPayment===pay;
+ const rpc=async(op,a={})=>{
+  const {data,error}=await supabaseClient.rpc('pv_extra',{op,a:{no,...a}});
+  if(error)throw error;return data
+ };
+ let state,busy=false,timer;
+ async function run(op='get',args={}){
+  if(busy||!valid())return;
+  clearTimeout(timer);busy=true;box.inert=true;
+  try{
+   const result=await rpc(op,{token:state?.token,...args});
+   if(!valid())return;
+   if(op==='accept'){
+    prPayment=null;closeShipDemoPayment();
+    const {data,error}=await supabaseClient.rpc('lookup_shipshop_cart_request',pay.args);
+    if(error||!data)throw Error();
+    if(pay.current()){currentShipShopOffer.revision=data.quote_revision;pmPaintDetail(data,true)}
+    return
+   }
+   state=op==='cancel'?await rpc('get'):result;
+   if(valid())draw()
+  }catch{
+   if(!box.isConnected)return;
+   if(op==='ask'||state?.token){pay.extraPending=true;host.querySelector('.track-accept').style.display='none'}
+   box.querySelector('.extraError')?.remove();
+   const err=add(box,'div',t('Ek talep güncellenemedi. Siparişi yenileyip durumunu kontrol et.','Refresh the order to check the add-on request.'),'extraError');
+   btn(err,t('Siparişi yenile','Refresh order'),()=>location.reload());
+  }finally{
+   busy=false;box.inert=false;
+   if(valid()&&state?.token&&!state.amount){
+    const check=()=>{if(valid()){if(document.hidden)timer=setTimeout(check,60000);else run()}};
+    timer=setTimeout(check,60000)
+   }
+  }
+ }
+ function edit(){
+  box.replaceChildren();
+  pay.extraPending=true;host.querySelector('.track-accept').style.display='none';
+  add(box,'strong',t('Siparişime ürün ekle','Add to my order'));
+  add(box,'small',t('Teslimat bilgilerin aynı kalır. Ek fiyatı onaylayana kadar sipariş tutarın değişmez.','Delivery details stay the same. Your total changes only after approval.'));
+  const form=add(box,'form'),rows=add(form,'div');
+  function line(){
+   const row=add(rows,'fieldset');
+   function input(label,key,max){
+    const x=add(add(row,'label',label),'input');x.name=key;x.maxLength=max;x.required=key!=='note';return x
+   }
+   const product=input(t('Ürün adı','Product name'),'product',200);
+   product.pattern='.*\\S.*';
+   const q=input(t('Adet','Quantity'),'qty',5);q.type='number';q.min=1;q.max=10000;q.value=1;
+   input(t('Marka, model, beden veya ürün bağlantısı','Brand, model, size or product link'),'note',600);
+   btn(row,t('Ürünü kaldır','Remove'),()=>{row.remove();if(!rows.children.length)line();plus.disabled=false},'muted');
+   plus.disabled=rows.children.length>=30;
+   product.focus({preventScroll:true})
+  }
+  const plus=btn(form,t('+ Başka ürün ekle','+ Add another item'),line,'muted');line();
+  const send=add(form,'button',t('Ek fiyat teklifi iste','Request a quote'));send.type='submit';
+  btn(form,t('Vazgeç','Back'),draw,'muted');
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const items=Array.from(rows.children,row=>({name:row.elements.product.value.trim(),qty:+row.elements.qty.value,note:row.elements.note.value.trim()}));
+   run('ask',{items,rev:state.rev})
+  }
+ }
+ function draw(){
+  box.replaceChildren();
+  const go=host.querySelector('.track-accept');
+  go.hidden=!!state.token;go.style.display=state.token?'none':'';
+  pay.extraPending=!!state.token;
+  if(state.added>0){
+   add(box,'small',t('İlk sipariş','Original order')+' · '+tl(state.base-state.added));
+   add(box,'small',t('Eklenen ürünler','Added items')+' · '+tl(state.added));
+   add(box,'strong',t('Toplam teklif','Quote total')+' · '+tl(state.base))
+  }
+  if(!state.token){btn(box,t('+ Siparişime ürün ekle','+ Add to my order'),edit);return}
+  const priced=state.amount>0;
+  add(box,'strong',priced?t('Ek fiyat teklifin hazır','Your quote is ready'):t('Ek ürün talebin inceleniyor','Awaiting a quote'));
+  state.items.forEach((x,i)=>add(box,'div',x.qty+' × '+x.name+' '+(x.note||'')+(priced?' · '+tl(Math.round(x.qty*state.prices[i]*100)/100):'')));
+  add(box,'small',t('Mevcut sipariş','Current order')+' · '+tl(state.base));
+  if(priced){
+   add(box,'small',t('Ek ürünler','Additions')+' · '+tl(state.amount));
+   add(box,'strong',t('Yeni toplam','New total')+' · '+tl(Math.round((state.base+state.amount)*100)/100));
+   add(box,'small',t('Onaydan sonra puanların yeniden hesaplanır. Kuponunu ve hediyeni tekrar seç.','Points will be recalculated. Reselect coupons and gifts.'));
+   btn(box,t('Ek teklifi kabul et','Accept quote'),()=>run('accept'))
+  }else btn(box,t('Teklifi kontrol et','Check for quote'),()=>run());
+  btn(box,priced?t('Reddet ve ilk teklifle devam et','Decline and continue'):t('Ek talebi iptal et ve ödemeye dön','Cancel request and return to payment'),()=>run('cancel'),'muted')
+ }
+ await run()
+}
+return {show,preview,summary,finish,receipt,extraOrder}
 })();

@@ -858,6 +858,7 @@ function fallbackItem(r){return {id:null,request_id:r.id,product_name:r.product_
 // Alış maliyeti üzerinden satış fiyatı önerisi; admin onayı olmadan fiyat değiştirilmez.
 function shipshopSuggestedRate(cost){
  if(managementRates.length){const entry=[...managementRates].reverse().find(t=>cost>=t.min_cost);if(entry)return Number(entry.markup_percent);}
+ if(cost>=100000)return 10;
  if(cost>=50000)return 10;
  if(cost>=25000)return 15;
  if(cost>=20000)return 20;
@@ -1332,7 +1333,12 @@ async function renderRequests(live=false){
 
 
 // Yönetici Ayarları: sunucuda yetkilendirilmiş RPC'ler.
-const defaultRates=[{min_cost:0,markup_percent:65},{min_cost:500,markup_percent:60},{min_cost:1000,markup_percent:45},{min_cost:2000,markup_percent:35},{min_cost:5000,markup_percent:30},{min_cost:10000,markup_percent:25},{min_cost:20000,markup_percent:20},{min_cost:25000,markup_percent:15},{min_cost:50000,markup_percent:10}];
+const defaultRates=[{min_cost:0,markup_percent:65},{min_cost:500,markup_percent:60},{min_cost:1000,markup_percent:45},{min_cost:2000,markup_percent:35},{min_cost:5000,markup_percent:30},{min_cost:10000,markup_percent:25},{min_cost:20000,markup_percent:20},{min_cost:25000,markup_percent:15},{min_cost:50000,markup_percent:10},{min_cost:100000,markup_percent:10}];
+function withHighRate(rows){
+ const rates=rows?.length?[...rows]:[...defaultRates];
+ if(!rates.some(x=>+x.min_cost===100000))rates.push({min_cost:100000,markup_percent:rates.find(x=>+x.min_cost===50000)?.markup_percent??10});
+ return rates.sort((a,b)=>a.min_cost-b.min_cost);
+}
 let managementRates=[];
 let managementNotifications={urgent:true,positive:true,normal:true};
 let managementRole='';
@@ -1340,13 +1346,13 @@ let managementLoaded=false;
 function settingsMessage(message,isError=false){const el=document.getElementById('settingsFeedback');el.textContent=message;el.classList.toggle('error',isError);}
 async function managementRPC(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw new Error(error.message);return data;}
 async function initializeManagement(){
- try{const data=await managementRPC('shipshop_management_get');managementRole=data.role||'';managementRates=data.rates||defaultRates;managementNotifications=data.notifications||managementNotifications;managementLoaded=true;
+ try{const data=await managementRPC('shipshop_management_get');managementRole=data.role||'';managementRates=withHighRate(data.rates);managementNotifications=data.notifications||managementNotifications;managementLoaded=true;
  document.querySelector('[data-tab="settings"]').classList.remove('hidden');
  if(activeTab==='settings')await loadManagementSettings();
  }catch(e){console.warn('Yönetici ayarları kurulumu gerekli:',e.message);settingsMessage('Yönetici ayarları için SQL kurulumunu çalıştırın: '+e.message,true);}
 }
 function renderRates(){const root=document.getElementById('profitRows');root.replaceChildren();const rates=managementRates.length?managementRates:defaultRates;
- rates.forEach((t,i)=>{const label=document.createElement('label');label.textContent=(i===rates.length-1?'50.000 TL ve üzeri':Number(t.min_cost).toLocaleString('tr-TR')+' TL ve üzeri')+' (%)';const input=document.createElement('input');input.type='number';input.min='0';input.max='300';input.step='0.01';input.value=t.markup_percent;input.dataset.min=String(t.min_cost);label.appendChild(input);root.appendChild(label);});}
+ rates.forEach((t,i)=>{const label=document.createElement('label');label.textContent=(Number(t.min_cost).toLocaleString('tr-TR')+' TL ve üzeri')+' (%)';const input=document.createElement('input');input.type='number';input.min='0';input.max='300';input.step='0.01';input.value=t.markup_percent;input.dataset.min=String(t.min_cost);label.appendChild(input);root.appendChild(label);});}
 function renderNotificationSettings(){const root=document.getElementById('notificationSettings');root.replaceChildren();for(const [type,label] of [['urgent','Acil / teklif reddi'],['positive','Teklif kabulü'],['normal','Diğer bildirimler']]){const el=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.checked=managementNotifications[type]!==false;c.dataset.type=type;c.style.width='auto';el.append(c,' '+label);root.appendChild(el);}}
 async function loadManagementSettings(){
  if(!managementLoaded){settingsMessage('Önce Yönetici Ayarları SQL dosyasını çalıştırın.',true);return;}
@@ -1354,7 +1360,7 @@ async function loadManagementSettings(){
  document.querySelectorAll('#settingsPanel input,#settingsPanel select,#settingsPanel button').forEach(el=>{if(el.id!=='exportCSV'&&el.id!=='refreshAudit')el.disabled=!canEdit;});
  renderRates();renderNotificationSettings();
  document.querySelectorAll('#profitRows input,#notificationSettings input').forEach(el=>el.disabled=!canEdit);
- try{const data=await managementRPC('shipshop_management_get');managementRates=data.rates||defaultRates;managementNotifications=data.notifications||managementNotifications;renderRates();renderNotificationSettings();
+ try{const data=await managementRPC('shipshop_management_get');managementRates=withHighRate(data.rates);managementNotifications=data.notifications||managementNotifications;renderRates();renderNotificationSettings();
  const company=data.company||{};for(const [key,id] of [['name','companyName'],['email','companyEmail'],['phone','companyPhone'],['instagram','companyInstagram'],['address','companyAddress']])document.getElementById(id).value=company[key]||'';
  const rows=document.getElementById('adminRows');rows.replaceChildren();(data.admins||[]).forEach(a=>{const tr=document.createElement('tr');const td=document.createElement('td');td.textContent=a.email||a.user_id;tr.appendChild(td);const roleCell=document.createElement('td');const select=document.createElement('select');for(const [v,l] of [['superadmin','Süper Admin'],['sales','Satış'],['operations','Operasyon']]){const opt=document.createElement('option');opt.value=v;opt.textContent=l;select.appendChild(opt);}select.value=a.role;select.disabled=!canEdit;select.onchange=async()=>{try{await managementRPC('shipshop_management_set_admin',{p_email:a.email,p_role:select.value,p_remove:false});settingsMessage('Yetki güncellendi.');await loadManagementSettings();}catch(e){settingsMessage(e.message,true);await loadManagementSettings();}};roleCell.appendChild(select);tr.appendChild(roleCell);const act=document.createElement('td');const del=document.createElement('button');del.textContent='Yetkiyi Kaldır';del.disabled=!canEdit;del.onclick=async()=>{if(!confirm(a.email+' yöneticisinin yetkisi kaldırılsın mı?'))return;try{await managementRPC('shipshop_management_set_admin',{p_email:a.email,p_role:'sales',p_remove:true});settingsMessage('Yönetici kaldırıldı.');await loadManagementSettings();}catch(e){settingsMessage(e.message,true);}};act.appendChild(del);tr.appendChild(act);rows.appendChild(tr);});
  document.querySelectorAll('#profitRows input,#notificationSettings input').forEach(el=>el.disabled=!canEdit);
@@ -1825,6 +1831,6 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
 
 })();
 </script>
-<script src="./js/crew-admin.js"></script><script src="./js/hub.js"></script></body>
+<script src="./js/crew-admin.js?v=extra1"></script><script src="./js/hub.js"></script></body>
 
 </html>

@@ -43,6 +43,7 @@ async function prLoadPayment(action,no,phone,snapshot=null){
    toggle.onclick=()=>{action.querySelector('[role=alert]')?.remove();pay.points=0;coupon=coupon?null:list[pick.selectedIndex];render()};
   }
   render();await pay.preview;
+  if(current()&&pay===prPayment)void pvCrew.extraOrder(pay);
   action.querySelector('.track-accept').onclick=()=>{if(current()&&pay===prPayment)showShipDemoPayment()};
  }catch{
   if(!current())return;
@@ -53,7 +54,7 @@ async function prLoadPayment(action,no,phone,snapshot=null){
 }
 
 function showShipDemoPayment(){
- if(!prPayment?.current()||!prPayment.ready)return;
+ if(!prPayment?.current()||prPayment.extraPending||!prPayment.ready)return;
  pmBy('prAmount').innerHTML=pmText('Ödenecek tutar','Amount due')+'<b>'+trackMoney(prPayment.net)+'</b>';
  pvCrew.summary(pmBy('prAmount'),prPayment);
  const english=shipLang==='en';
