@@ -330,7 +330,17 @@ async function extraOrder(pay){
   box.classList.remove('pvExtraBare');
   const priced=state.amount>0;
   add(box,'strong',priced?t('Ek fiyat teklifin hazır','Your quote is ready'):t('Ek ürün talebin inceleniyor','Awaiting a quote'));
-  state.items.forEach((x,i)=>add(box,'div',x.qty+' × '+x.name+' '+(x.note||'')+(priced?' · '+tl(Math.round(x.qty*state.prices[i]*100)/100):'')));
+  state.items.forEach((x,i)=>{
+   const line=add(box,'div',x.qty+' × '+x.name+' '+(x.note||'')+(priced?' · '+tl(Math.round(x.qty*state.prices[i]*100)/100):''));
+   if(!priced||!x.offer)return;
+   if(x.offer.description)add(line,'small',x.offer.description);
+   if(/^https:\/\//.test(x.offer.image)){
+    const img=add(line,'img');img.src=x.offer.image;img.alt=x.name;img.className='offer-customer-img';img.referrerPolicy='no-referrer'
+   }
+   if(/^https:\/\//.test(x.offer.link)){
+    const a=add(line,'a',t('Ürünü incele ↗','View product ↗'));a.href=x.offer.link;a.target='_blank';a.rel='noopener noreferrer'
+   }
+  });
   add(box,'small',t('Mevcut sipariş','Current order')+' · '+tl(state.base));
   if(priced){
    add(box,'small',t('Ek ürünler','Additions')+' · '+tl(state.amount));

@@ -442,6 +442,15 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
 #fleetRoster button{background:#fff;color:#a32d24;border:1px solid #ecd1cb;font-size:13px}
 #riderNameRow[hidden],.quote-panel label[hidden]{display:none!important}
 #addAdminForm{align-items:end}.pvAssign{padding:10px 0;font-size:13px;line-height:1.5;color:#345471}
+</style><style>
+.extraInline{background:#fff9df;border:1px solid #efda90;border-radius:15px;padding:clamp(10px,2vw,18px);margin:14px 0;color:#183049}
+.item-card.acceptedExtra,.extraInline .item-card,.extraInline .quote-panel{background:#fffcef;border-color:#eedda4}
+.extraInline .offer-editor,.extraInline .price-suggestion{background:#fffef8}
+.extraInline .action-row .extraSend{background:#ffce64;color:#152b42;font-weight:750}
+.extraInline h4{margin:0;color:#795414}
+.extraFlag{display:inline-block;margin-left:10px;background:#fff0b7;color:#785009;padding:4px 9px;border-radius:8px;font-weight:700}
+.extraInline .combined{font-size:14px;margin:10px 0}
+.extraInline .item-desc{overflow-wrap:anywhere}
 </style></head>
 
 <body>
@@ -758,7 +767,7 @@ async function fetchRequests(){
  requests = data || [];
  try {
    itemGroups = await loadItemRows();
-   await loadSavedQuotes();
+   await loadSavedQuotes();await window.pvExtraAdmin?.refresh();
    await window.crewAdmin?.load();
    await loadQuoteDecisions();
  } catch (itemsError) {
@@ -889,6 +898,7 @@ function updatePriceSuggestion(row){
 function recalcQuote(card){
  let total=0,cost=0,complete=true;
  card.querySelectorAll(".item-card").forEach(row=>{
+  if(row.closest('.extraInline')&&row.closest('.extraInline')!==card)return;
   const qty=Number(row.dataset.qty)||1;
   const buy=numMoney(row.querySelector(".buy-price").value);
   const sale=numMoney(row.querySelector(".sale-price").value);
@@ -897,8 +907,9 @@ function recalcQuote(card){
   if(buy!==null)cost+=buy*qty;
   row.querySelector(".line-total").textContent=sale===null?"Fiyat girilmedi":fmtMoney(sale*qty);
  });
- card.querySelector(".quote-total").textContent=complete?fmtMoney(total):"Tüm satış fiyatlarını gir";
- card.querySelector(".quote-profit").textContent=complete?`Tahmini brüt fark: ${fmtMoney(total-cost)} (diğer giderler hariç)`:"";
+ const summaryBox=card.querySelector(".mainQuote")||card;
+ summaryBox.querySelector(".quote-total").textContent=complete?fmtMoney(total):"Tüm satış fiyatlarını gir";
+ summaryBox.querySelector(".quote-profit").textContent=complete?`Tahmini brüt fark: ${fmtMoney(total-cost)} (diğer giderler hariç)`:"";
  return {total,complete};
 }
 let activeTab="overview";
@@ -945,7 +956,7 @@ function notificationEvents(){
    out.push({type:"urgent",priority:3,id:r.id,title:"Fiyat teklifi reddedildi",detail:`${r.request_no||"Talep"} · Yeni teklif için ${Math.floor(remaining/3600000)} saat ${Math.floor(remaining%3600000/60000)} dakika kaldı.`,time:d.rejected_at,tab:"quotes"});
   }
  }
- return out.sort((a,b)=>b.priority-a.priority||new Date(b.time||0)-new Date(a.time||0));
+ out.push(...(window.pvExtraAdmin?.events()||[]));return out.sort((a,b)=>b.priority-a.priority||new Date(b.time||0)-new Date(a.time||0));
 }
 function refreshNavigation(){
  const counts={new:0,review:0,quotes:0,orders:0,completed:0};
@@ -963,9 +974,10 @@ function renderNotificationPanel(){
   const node=document.createElement("article");node.className="notification-item "+(e.type==="urgent"?"urgent":e.type==="positive"?"positive":"");
   node.innerHTML=`<div><strong>${escapeHTML(e.title)}</strong><p>${escapeHTML(e.detail)}</p></div><button type="button">Talebi Aç</button>`;
   node.querySelector("button").addEventListener("click",()=>{
+   if(e.extra)expandedRequestIds.add(String(e.id));
    setActiveTab(e.tab);
    document.getElementById("search").value=requests.find(r=>r.id===e.id)?.request_no||"";
-   renderRequests();
+   renderRequests().then(()=>{if(e.extra)document.getElementById('request-details-'+e.id)?.querySelector('.extraInline')?.scrollIntoView({block:'center'})});
   });
   panel.appendChild(node);
  }
@@ -1056,7 +1068,7 @@ async function renderRequests(live=false){
    <div class="request-meta"><p><b>Müşteri:</b> ${escapeHTML(r.customer_name||"-")}</p><p><b>Telefon:</b> ${escapeHTML(r.phone||"-")}</p><p><b>Gemi:</b> ${escapeHTML(r.vessel_name||r.ship_info||"-")}</p><p><b>IMO:</b> ${escapeHTML(r.imo_number||"-")}</p><p><b>Liman:</b> ${escapeHTML(r.delivery_port||"-")}</p><p><b>ETA:</b> ${escapeHTML(r.eta_date||"-")}</p></div>
    ${r.delivery_note?`<p><b>Teslimat notu:</b> ${escapeHTML(r.delivery_note)}</p>`:""}
    <h4>Talep edilen ürünler ve fiyatlandırma</h4><div class="item-grid"></div>
-   <div class="quote-panel"><b>Fiyat teklifi özeti</b><div class="quote-total">—</div><div class="quote-profit muted"></div><label class="quote-note-label" style="margin-top:14px">Müşteriye gösterilecek teklif notu<textarea class="quote-note" maxlength="1000" placeholder="Örn: Fiyatlar TL cinsindendir; teslimat koşulları ayrıca teyit edilecektir.">${escapeHTML(r.quote_note||"")}</textarea></label>
+   <div class="quote-panel mainQuote"><b>Fiyat teklifi özeti</b><div class="quote-total">—</div><div class="quote-profit muted"></div><label class="quote-note-label" style="margin-top:14px">Müşteriye gösterilecek teklif notu<textarea class="quote-note" maxlength="1000" placeholder="Örn: Fiyatlar TL cinsindendir; teslimat koşulları ayrıca teyit edilecektir.">${escapeHTML(r.quote_note||"")}</textarea></label>
    <div class="action-row"><button type="button" class="quote-save">Fiyat Teklifini Kaydet</button></div><div class="inline-feedback" aria-live="polite"></div></div>
    ${decisionInfo(r)}<div class="action-row"><button type="button" class="deleteRequest">Siparişi Sil</button></div>`;
   // Başlık ve kısa özet her zaman görünür; form ve detaylar açılınca görünür.
@@ -1254,7 +1266,7 @@ async function renderRequests(live=false){
   updateExpanded();
   const grid=card.querySelector(".item-grid");
   for(const [index,item] of items.entries()){
-   const row=document.createElement("div");row.className="item-card";row.dataset.qty=String(item.quantity||1);row.dataset.itemId=item.id||"";
+   const row=document.createElement("div");row.className=item.category==="Ek ürün"?"item-card acceptedExtra":"item-card";row.dataset.qty=String(item.quantity||1);row.dataset.itemId=item.id||"";
    const details=[["Marka",item.brand],["Model",item.model],["Beden",item.size],["Renk",item.color],["Özellikler",item.specs],["Paket",item.package_preference],["Açıklama",item.description]].map(([k,v])=>makeDetail(k,v)).filter(Boolean).join(" · ");
    row.innerHTML=`<div class="item-head"><div><div class="item-title">${index+1}. ${escapeHTML(item.product_name||"Ürün")}</div><div class="item-desc">${escapeHTML(item.category||"Diğer")} · ${escapeHTML(item.quantity||1)} adet</div></div></div><div class="item-desc">${details}</div><div class="item-photo"></div>
     <div class="offer-editor"><label>Teklif edilen ürün görseli URL'si<input class="offer-image" type="url" placeholder="https://..." value="${escapeHTML(item.offer_image_url||'')}"></label><label>Veya bilgisayardan fotoğraf yükle<input class="offer-file" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Ürün satın alma / inceleme bağlantısı<input class="offer-link" type="url" placeholder="https://..." value="${escapeHTML(item.offer_product_url||'')}"></label><label>Müşteriye ürün açıklaması<textarea class="offer-description" maxlength="1500" placeholder="Marka, model, garanti, renk, ürün durumu...">${escapeHTML(item.offer_description||'')}</textarea></label><div class="offer-preview"></div></div>
@@ -1282,10 +1294,10 @@ async function renderRequests(live=false){
   }
   recalcQuote(card);
   card.querySelector(".quote-save").addEventListener("click",async()=>{
-   const result=recalcQuote(card);const feedback=card.querySelector(".inline-feedback");
+   const result=recalcQuote(card);const feedback=card.querySelector(".quote-save").closest(".quote-panel").querySelector(".inline-feedback");
    if(!result.complete){feedback.textContent="Önce bütün ürünlerin satış fiyatını gir.";feedback.className="inline-feedback error";return;}
    const entries=[];
-   for(const row of card.querySelectorAll('.item-card')){
+   for(const row of grid.querySelectorAll('.item-card')){
      let imageUrl=row.querySelector('.offer-image').value.trim();
      const link=row.querySelector('.offer-link').value.trim();
      const description=row.querySelector('.offer-description').value.trim();
@@ -1326,6 +1338,7 @@ async function renderRequests(live=false){
    catch(err){alert("Sipariş silinemedi: "+err.message);btn.disabled=false;btn.textContent="Siparişi Sil";}
   });
   if(version!==paintVersion)return;
+  window.pvExtraAdmin?.mount(card,r);
   list.insertBefore(card,list.children[pos++]||null);
   if(expandedRequestIds.has(String(r.id)))void loadDeliveryAdmin();
  }
@@ -1511,7 +1524,7 @@ function canResearch(r){
  return !deadline||Date.parse(deadline)>Date.now();
 }
 function openItemResearch(r,item,btn){
- if(!canResearch(r)){btn.remove();return}
+ if(!item.extra&&!canResearch(r)){btn.remove();return}
  const tab=activeTab,search=sourceEl('search').value,filter=sourceEl('filter').value;
  setActiveTab('sourcing');
  sourceClear();
@@ -1537,7 +1550,7 @@ let sourcingRecords=[];
 const sourceEl=id=>document.getElementById(id);
 function sourceMessage(s){sourceEl('sourceFeedback').textContent=s;}
 function sourceItemsForRequest(id){const r=requests.find(x=>String(x.id)===String(id));if(!r)return [];
- return itemGroups[r.id]?.length?itemGroups[r.id]:[fallbackItem(r)];}
+ return [...(itemGroups[r.id]?.length?itemGroups[r.id]:[fallbackItem(r)]),...(window.pvExtraAdmin?.items(r)||[])];}
 function sourcePopulateRequests(){
  const sel=sourceEl('sourceRequest'),old=sel.value;sel.replaceChildren();sel.add(new Option('Talep seç',''));
  for(const r of requests){const label=(r.request_no||String(r.id).slice(0,8))+' · '+(r.customer_name||'Müşteri');sel.add(new Option(label,r.id));}
@@ -1547,7 +1560,7 @@ function sourcePopulateRequests(){
 function sourcePopulateItems(){
  const sel=sourceEl('sourceItem'),old=sel.value;sel.replaceChildren();const items=sourceItemsForRequest(sourceEl('sourceRequest').value);
  if(items.length!==1||items[0].id!=null)sel.add(new Option('Ürün seç',''));
- for(const item of items)sel.add(new Option((item.product_name||'Ürün')+' · '+(item.quantity||1)+' adet',item.id??''));
+ for(const item of items)sel.add(new Option((item.extra?'Ek ürün · ':'')+(item.product_name||'Ürün')+' · '+(item.quantity||1)+' adet',item.id??''));
  if([...sel.options].some(x=>x.value===old))sel.value=old;
  else if(items.length===1)sel.value=items[0].id;
  sourceRenderSearch();
@@ -1629,7 +1642,12 @@ sourceEl('sourceResearchCopy').addEventListener('click',async()=>{
 async function loadSourcing(){
  sourcePopulateRequests();
  try{const {data,error}=await db.rpc('shipshop_sourcing_list');if(error)throw error;
- sourcingRecords=Array.isArray(data)?data:[];sourceRenderRows();sourceMessage(sourceCurrentItem()?(sourceCurrentItem().id?'Seçili ürün için tedarikçi ekleyebilirsin.':'Bu eski talepte yalnızca mağaza araması yapılabilir.'):'Tedarik kayıtları yüklendi. Ürün seçerek tedarikçi ekleyebilirsin.');
+ sourcingRecords=Array.isArray(data)?data:[];
+ if(window.pvExtraAdmin?.events().length){
+  const bids=await db.rpc('pv_extra_admin',{op:'list',a:{}});
+  if(Array.isArray(bids.data))sourcingRecords=sourcingRecords.concat(bids.data)
+ }
+ sourceRenderRows();sourceMessage(sourceCurrentItem()?(sourceCurrentItem().id?'Seçili ürün için tedarikçi ekleyebilirsin.':'Bu eski talepte yalnızca mağaza araması yapılabilir.'):'Tedarik kayıtları yüklendi. Ürün seçerek tedarikçi ekleyebilirsin.');
  }catch(e){sourcingRecords=[];sourceRenderRows();sourceMessage('Tedarik kayıtları alınamadı: '+e.message+' (Tedarik SQL kurulumunu kontrol et.)');}
 }
 function sourceRenderRows(){
@@ -1647,7 +1665,7 @@ function sourceRenderRows(){
   const del=document.createElement('button');del.type='button';del.textContent='Sil';del.onclick=async()=>{if(confirm('Tedarikçi kaydı silinsin mi?'))await sourceAction('shipshop_sourcing_delete',{p_supplier_id:x.id});};actions.appendChild(del);tr.appendChild(actions);root.appendChild(tr);
  }
 }
-async function sourceAction(name,args){try{sourceMessage('İşlem yapılıyor...');const {error}=await db.rpc(name,args);if(error)throw error;await loadSourcing();sourceMessage('İşlem başarıyla kaydedildi.');}catch(e){sourceMessage('İşlem başarısız: '+e.message);}}
+async function sourceAction(name,args){try{sourceMessage('İşlem yapılıyor...');const {error}=await pvExtraAdmin.source(name,args);if(error)throw error;await loadSourcing();sourceMessage('İşlem başarıyla kaydedildi.');}catch(e){sourceMessage('İşlem başarısız: '+e.message);}}
 sourceEl('sourceRequest').addEventListener('change',()=>{sourcePopulateItems();sourceRenderRows();sourceClear();});
 sourceEl('sourceItem').addEventListener('change',()=>{sourceRenderSearch();sourceRenderRows();sourceClear();});
 function sourceClear(){sourceEl('sourceForm').reset();sourceEl('sourceRecordId').value='';}
@@ -1657,7 +1675,7 @@ sourceEl('sourceForm').addEventListener('submit',async e=>{
  const cost=Number(sourceEl('sourceCost').value);if(!Number.isFinite(cost)||cost<0){sourceMessage('Geçerli bir alış fiyatı gir.');return;}
  const url=sourceEl('sourceUrl').value.trim();if(url&&!/^https:\/\//i.test(url)){sourceMessage('Ürün bağlantısı https:// ile başlamalı.');return;}
  const args={p_id:sourceEl('sourceRecordId').value||null,p_item_id:itemId,p_supplier_name:sourceEl('sourceName').value.trim(),p_unit_cost:cost,p_stock_status:sourceEl('sourceStock').value,p_product_url:url||null,p_notes:sourceEl('sourceNote').value.trim()};
- const btn=sourceEl('sourceSave');btn.disabled=true;try{const {error}=await db.rpc('shipshop_sourcing_save',args);if(error)throw error;sourceClear();await loadSourcing();sourceMessage('Tedarikçi teklifi kaydedildi.');}catch(err){sourceMessage('Kayıt başarısız: '+err.message);}finally{btn.disabled=false;}
+ const btn=sourceEl('sourceSave');btn.disabled=true;try{const {error}=await pvExtraAdmin.source('shipshop_sourcing_save',args);if(error)throw error;sourceClear();await loadSourcing();sourceMessage('Tedarikçi teklifi kaydedildi.');}catch(err){sourceMessage('Kayıt başarısız: '+err.message);}finally{btn.disabled=false;}
 });
 
 document.getElementById("search").addEventListener("input",renderRequests);
@@ -1783,7 +1801,7 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
   const el=id=>document.getElementById(id);
  const active=()=>visible(adminSection);
  async function refresh(deep){
-  if(!active()||adminLoading)return;if(deep)await refreshApproaching();
+  if(!active()||adminLoading)return;await window.pvExtraAdmin?.refresh();if(deep)await refreshApproaching();
   const tab=activeTab,base=requests,version=adminVersion;
   const current=()=>active()&&base===requests&&version===adminVersion&&tab===activeTab;
   const id=el('msgOrderSelect').value;
@@ -1831,6 +1849,6 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
 
 })();
 </script>
-<script src="./js/crew-admin.js?v=extra1"></script><script src="./js/hub.js"></script></body>
+<script src="./js/crew-admin.js?v=inline3"></script><script src="./js/hub.js"></script></body>
 
 </html>

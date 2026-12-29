@@ -85,82 +85,109 @@ window.crewAdmin=(()=>{
  return {sync,load,label}
 })();
 
-(()=>{
- const open=document.createElement('button');
- open.type='button';open.className='nav-tab';open.textContent='Ek Ürün Talepleri';
- document.querySelector('[data-tab=settings]').before(open);
- const modal=document.createElement('dialog');modal.id='pvExtraAdmin';document.body.append(modal);
- const el=(p,k,text='')=>{const x=document.createElement(k);x.textContent=text;p.append(x);return x};
- el(document.head,'style',`
- #pvExtraAdmin{margin:auto;border:0;border-radius:18px;padding:20px;width:min(92vw,720px);max-height:85dvh;color:#102a43;background:#f4f7fb;overflow:auto}
- #pvExtraAdmin::backdrop{background:#071b30a8}
- #pvExtraAdmin form{padding:16px;background:white;border:1px solid #dce5ed;border-radius:14px;margin:14px 0;overflow-wrap:anywhere}
- #pvExtraAdmin aside{margin:12px 0;background:#fff2e8;color:#a53b07;padding:10px;border-left:3px solid #fe5415}
- #pvExtraAdmin input{width:100%;padding:10px;min-width:0}
- #pvExtraAdmin label{font-size:13px;min-width:0}
- #pvExtraAdmin button{background:#112e47;color:white;border-radius:9px;padding:10px;margin:6px 4px 6px 0}
- #pvExtraAdmin p{margin:8px 0;font-size:14px}`);
- const rpc=(op,a={})=>managementRPC('pv_extra',{op,a});
- let epoch=0;
- async function refresh(){
-  const version=++epoch;
-  modal.replaceChildren();
-  el(modal,'button','Kapat').onclick=()=>modal.close();
-  el(modal,'button','Yenile').onclick=refresh;
-  el(modal,'h2','Ek Ürün Talepleri');
-  const state=el(modal,'p','Yükleniyor…');
-  try{
-   const list=await rpc('list');
-   if(epoch!==version)return;
-   state.textContent=list.length?'Yalnızca turuncu işaretli yeni ürünlere fiyat verin.':'Bekleyen ek talep yok.';
-   open.textContent='Ek Ürün Talepleri · '+list.filter(r=>!r.amount).length;
-   for(const r of list){
-    const form=el(modal,'form');
-    el(form,'strong',r.no+' · '+fmtMoney(r.base));
-    const costs=[],prices=[];
-    r.items.forEach((item,i)=>{
-     const note=el(form,'aside','Ek ürün · '+item.qty+' × '+item.name);
-     if(item.note)el(note,'div',item.note);
-     if(/^[a-f0-9-]{36}[.](jpg|png|webp)$/.test(item.photo_path||'')){
-      db.storage.from('product-photos').createSignedUrl(item.photo_path,900).then(({data})=>{
-       if(!data?.signedUrl){el(note,'small','Fotoğraf açılamadı');return}
-       const a=el(note,'a');a.target='_blank';a.rel='noopener';a.href=data.signedUrl;
-       const img=el(a,'img');img.alt='Ürün fotoğrafı';img.src=data.signedUrl;img.width=96
-      })
-     }
-     if(r.amount){el(form,'p','Birim satış · '+fmtMoney(r.prices[i]));return}
-     const row=el(form,'div');row.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
-     function field(name){
-      const x=el(el(row,'label',name),'input');x.type='number';x.step='.01';x.min='.01';x.max='9999999999';x.required=true;return x
-     }
-     const c=field('Alış / adet (TL)'),s=field('Satış / adet (TL)');
-     costs.push(c);prices.push(s);
-     const suggest=el(form,'button','Alış fiyatı girin');suggest.type='button';suggest.disabled=true;
-     c.oninput=()=>{
-      const rate=shipshopSuggestedRate(+c.value);
-      const value=Math.round(+c.value*(1+rate/100)*100)/100;
-      suggest.disabled=!c.checkValidity();suggest.textContent='Öneriyi uygula · %'+rate+' · '+fmtMoney(value);
-      suggest.onclick=()=>{s.value=value;total()}
-     }
-    });
-    if(r.amount){el(form,'p','Müşteri onayı bekleniyor · Ek tutar '+fmtMoney(r.amount));continue}
-    const report=el(form,'p');
-    function total(){const sum=prices.reduce((v,x,i)=>v+(+x.value)*r.items[i].qty,0);report.textContent='Ek tutar '+fmtMoney(sum)+' · Yeni toplam '+fmtMoney(r.base+sum)}
-    form.oninput=total;total();
-    const send=el(form,'button','Ek teklifi gönder');
-    form.onsubmit=async ev=>{
-     ev.preventDefault();if(send.disabled)return;send.disabled=true;
-     try{
-      await rpc('price',{no:r.no,token:r.token,prices:prices.map(x=>+x.value),costs:costs.map(x=>+x.value)});
-      form.replaceChildren();el(form,'strong',r.no+' · Ek teklif gönderildi. Müşteri onayı bekleniyor.');
-      count()
-     }catch(e){report.textContent=e.message;send.disabled=false}
-    }
-   }
-  }catch(e){state.textContent=e.message}
+window.pvExtraAdmin=(()=>{
+ let records=new Map(),seq=0;
+ const get=r=>records.get(r.request_no);
+ function items(r){
+  const q=get(r);
+  return !q||q.amount?[]:q.items.map((x,i)=>{
+   const part=key=>x.note?.split(' · ').find(s=>s.startsWith(key+': '))?.slice(key.length+2)||'';
+   return {id:q.token+':'+i,extra:true,product_name:x.name,quantity:x.qty,brand:part('Marka'),model:part('Model'),category:part('Kategori'),description:x.note,photo_path:x.photo_path}
+  })
  }
- async function count(){try{const rows=await rpc('list');open.textContent='Ek Ürün Talepleri · '+rows.filter(r=>!r.amount).length}catch{}}
- const load=crewAdmin.load;
- crewAdmin.load=async()=>{void count();return load()};
- open.onclick=()=>{modal.showModal();refresh()}
+ function events(){
+  return requests.filter(r=>get(r)&&!get(r).amount).map(r=>({
+   type:'new',priority:4,id:r.id,tab:'orders',extra:true,title:'Yeni ek ürün talebi',
+   detail:r.request_no+' · '+get(r).items.map(x=>x.qty+' × '+x.name).join(', ')
+  }))
+ }
+ async function refresh(){
+  const v=++seq;
+  try{
+   const list=await managementRPC('pv_extra',{op:'list',a:{}});
+   if(v!==seq)return;
+   const next=new Map(list.map(q=>[q.no,q]));
+   const changed=next.size!==records.size||list.some(q=>records.get(q.no)?.token!==q.token);
+   records=next;
+   if(!changed)return;
+   renderNotificationPanel();
+   for(const card of document.querySelectorAll('#requestList .request'))if(card.liveOrder)mount(card,card.liveOrder);
+   if(activeTab==='sourcing'){sourcePopulateItems();sourceRenderRows()}
+  }catch(err){console.warn('Ek talepler alınamadı',err.message)}
+ }
+ function mount(card,r){
+  const q=get(r),old=card.querySelector('.extraInline'),grid=card.querySelector('.item-grid');
+  if(!grid||old&&old.dataset.key===q?.token)return;
+  old?.remove();card.querySelector('.extraFlag')?.remove();
+  if(!q)return;
+  const flag=document.createElement('span');flag.className='extraFlag';flag.textContent=q.amount?'Ek teklif gönderildi':'Ek ürün talebi';
+  card.querySelector('.request-tag').append(flag);
+  const block=document.createElement('section');block.className='extraInline';block.dataset.key=q.token;
+  grid.after(block);
+  block.addEventListener('input',e=>e.stopPropagation());block.addEventListener('change',e=>e.stopPropagation());
+  block.innerHTML='<h4>Ek ürün talebi</h4><div class="item-grid"></div><div class="quote-panel"><b>Ek teklif özeti</b><div class="quote-total"></div><div class="quote-profit muted"></div><div class="combined"></div><div class="action-row"><button type="button" class="extraSend">Ek teklifi gönder</button></div><div class="inline-feedback" role="status"></div></div>';
+  if(q.amount){
+   block.replaceChildren();
+   const heading=document.createElement('strong');heading.textContent='Ek teklif gönderildi · Müşteri onayı bekleniyor';block.append(heading);
+   q.items.forEach((x,i)=>{const line=document.createElement('p');line.textContent=x.qty+' × '+x.name+' · '+fmtMoney(x.qty*q.prices[i]);block.append(line)});
+   block.append('Ek tutar '+fmtMoney(q.amount)+' · Yeni toplam '+fmtMoney(+q.base+q.amount));return
+  }
+  const rows=[];
+  function calc(){
+   const result=recalcQuote(block);
+   block.querySelector('.combined').textContent='Mevcut sipariş '+fmtMoney(q.base)+(result.complete?' · Yeni toplam '+fmtMoney(+q.base+result.total):'')
+  }
+  for(const [index,item] of items(r).entries()){
+   const row=document.createElement('div');row.className='item-card';row.dataset.qty=item.quantity;row.dataset.itemId=item.id;
+      const details=[["Marka",item.brand],["Model",item.model],["Beden",item.size],["Renk",item.color],["Özellikler",item.specs],["Paket",item.package_preference],["Açıklama",item.description]].map(([k,v])=>makeDetail(k,v)).filter(Boolean).join(" · ");
+   row.innerHTML=`<div class="item-head"><div><div class="item-title">${index+1}. ${escapeHTML(item.product_name||"Ürün")}</div><div class="item-desc">${escapeHTML(item.category||"Diğer")} · ${escapeHTML(item.quantity||1)} adet</div></div></div><div class="item-desc">${details}</div><div class="item-photo"></div>
+    <div class="offer-editor"><label>Teklif edilen ürün görseli URL'si<input class="offer-image" type="url" placeholder="https://..." value="${escapeHTML(item.offer_image_url||'')}"></label><label>Veya bilgisayardan fotoğraf yükle<input class="offer-file" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Ürün satın alma / inceleme bağlantısı<input class="offer-link" type="url" placeholder="https://..." value="${escapeHTML(item.offer_product_url||'')}"></label><label>Müşteriye ürün açıklaması<textarea class="offer-description" maxlength="1500" placeholder="Marka, model, garanti, renk, ürün durumu...">${escapeHTML(item.offer_description||'')}</textarea></label><div class="offer-preview"></div></div>
+   <div class="price-grid"><label>Alış birim fiyatı (₺)<input class="buy-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${item.cost_price??""}"></label><label>Satış birim fiyatı (₺)<input class="sale-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${item.sale_price??""}"></label><label>Ürün toplamı<div class="price-output line-total">—</div></label></div><div class="price-suggestion"><div class="suggestion-info">Alış fiyatını girince önerilen satış fiyatı burada görünecek.</div><button type="button" class="apply-suggestion" disabled>Öneriyi Uygula</button></div>`;
+
+   row.querySelector('.item-title').prepend('Ek ürün · ');
+   const btn=document.createElement('button');btn.type='button';btn.className='pv-research';btn.textContent='Araştır';
+   btn.onclick=()=>openItemResearch(r,item,btn);row.querySelector('.item-title').append(btn);
+   if(/^[a-f0-9-]{36}[.](jpg|png|webp|jpeg)$/.test(item.photo_path||'')){
+    db.storage.from('product-photos').createSignedUrl(item.photo_path,900).then(({data})=>{
+     if(data?.signedUrl){const img=new Image();img.className='photo';img.alt='Ürün fotoğrafı';img.src=data.signedUrl;row.querySelector('.item-photo').append(img)}
+    })
+   }
+   row.querySelector('.buy-price').oninput=()=>{updatePriceSuggestion(row);calc()};
+   row.querySelector('.sale-price').oninput=calc;
+   row.querySelector('.apply-suggestion').onclick=()=>{row.querySelector('.sale-price').value=row.dataset.suggestedSale;calc()};
+   updatePriceSuggestion(row);rows.push(row);block.querySelector('.item-grid').append(row)
+  }
+  calc();
+  const send=block.querySelector('.extraSend'),feedback=block.querySelector('.inline-feedback');
+  send.onclick=async()=>{
+   if(send.disabled)return;
+   feedback.textContent='';send.disabled=true;
+   try{
+    const offers=[],prices=[],costs=[];
+    for(const row of rows){
+     const cost=row.querySelector('.buy-price'),price=row.querySelector('.sale-price');
+     if(!cost.checkValidity()||!price.checkValidity()||!(+cost.value>0&&+price.value>0))throw Error('Her ürün için geçerli alış ve satış fiyatı girin.');
+     costs.push(+cost.value);prices.push(+price.value);
+     const link=row.querySelector('.offer-link').value.trim(),description=row.querySelector('.offer-description').value.trim();
+     let image=row.querySelector('.offer-image').value.trim();
+     const file=row.querySelector('.offer-file').files[0];
+     if(file){
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880)throw Error('JPG, PNG veya WebP seçin. En fazla 5 MB.');
+      const path=r.id+'/'+crypto.randomUUID()+'/'+crypto.randomUUID()+'.'+file.type.split('/')[1].replace('jpeg','jpg');
+      const storage=db.storage.from('shipshop-offer-images'),{error}=await storage.upload(path,file,{contentType:file.type});
+      if(error)throw error;image=storage.getPublicUrl(path).data.publicUrl
+     }
+     if([link,image].some(s=>s&&!/^https:\/\//.test(s)))throw Error('Bağlantılar https:// ile başlamalı.');
+     offers.push({image,link,description})
+    }
+    await managementRPC('pv_extra_admin',{op:'price',a:{no:q.no,token:q.token,costs,prices,offers}});
+    feedback.textContent='Ek teklif gönderildi.';await refresh()
+   }catch(e){feedback.textContent=e.message;send.disabled=false}
+  }
+ }
+ function source(name,args){
+  const key=args.p_item_id||sourceEl('sourceItem').value;
+  return key.includes(':')?db.rpc('pv_extra_admin',{op:name,a:{...args,p_item_id:key}}):db.rpc(name,args)
+ }
+ return {items,events,mount,refresh,source}
 })();
