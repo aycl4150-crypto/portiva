@@ -55,6 +55,98 @@ async function enablePush(){
  try{await rpc('push',{...sub.toJSON(),rider,role})}
  catch{problem('Abonelik hesabına kaydedilemedi. Tekrar giriş yapıp dene.','Could not save your subscription. Sign in again.')}
 }
+// Notification reminder. Check the signed-in account and this role's device registration.
+(()=>{
+ const dlg=document.createElement('dialog');
+ dlg.id='pvInvite';dlg.dataset.noTranslate='';
+ dlg.setAttribute('aria-labelledby','pvInviteTitle');dlg.setAttribute('aria-describedby','pvInviteCopy');
+ dlg.innerHTML=`<div class="piArt" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 43q5-6 5-16a12 12 0 0 1 24 0q0 10 5 16zM27 49q5 8 10 0M32 12v3"/><circle cx="44" cy="19" r="7" fill="#ff651f" stroke="#0c2b46"/></svg></div><div class="piBody"><span>PORTIVA</span><h2 id="pvInviteTitle"></h2><p id="pvInviteCopy"></p><div role="status"></div><button type="button"></button><button type="button"></button></div>`;
+ document.body.append(dlg);
+ const style=document.createElement('style');document.head.append(style);
+ style.textContent=`
+ #pvInvite{box-sizing:border-box;margin:auto;padding:0;width:min(408px,calc(100% - 32px));max-height:88dvh;overflow:auto;border:none;background:white;border-radius:24px;box-shadow:0 22px 70px #031a3438;color:#092239;font:15px/1.5 system-ui;text-align:center}
+ #pvInvite::backdrop{background:#031c34a6;backdrop-filter:blur(4px)}
+ html:has(#pvInvite[open]){overflow:hidden}
+ #pvInvite .piArt{height:108px;display:grid;place-items:center;background:repeating-radial-gradient(circle at center,transparent 0 42px,#fff1 43px 44px,transparent 45px 64px),linear-gradient(120deg,#071e33,#123e60)}
+ #pvInvite svg{width:66px;height:66px;border-radius:50%;background:#0c2b46;box-shadow:0 0 0 1px #ffffff42}
+ #pvInvite .piBody{padding:22px clamp(17px,5vw,30px) 13px}
+ #pvInvite span{font:bold 11px system-ui;color:#b43d08;letter-spacing:1.6px}
+ #pvInvite h2{font:750 23px/1.22 system-ui;letter-spacing:-.6px;color:#092239;text-wrap:balance;margin:8px 0 12px}
+ #pvInvite p{font:15px/1.55 system-ui;color:#516576;margin:0 0 20px;text-wrap:pretty}
+ #pvInvite button{display:block;box-sizing:border-box;width:100%;min-height:48px;border:0;border-radius:12px;cursor:pointer;padding:12px;margin:0;background:#09243c;color:white;font:650 15px/1.4 system-ui}
+ #pvInvite button:last-child{background:white;color:#506477;margin-top:4px}
+ #pvInvite button:hover{background:#163f60;color:white}
+ #pvInvite button:last-child:hover{background:#eff4f8;color:#09243c}
+ #pvInvite button:focus-visible{outline:3px solid #fc661e;outline-offset:2px}
+ #pvInvite button:disabled{opacity:.65}
+ #pvInvite [hidden]{display:none!important}
+ #pvInvite [role=status]:not(:empty){margin:0 0 14px;color:#a23509;font-size:14px}
+ @media(prefers-reduced-motion:no-preference){#pvInvite[open]{animation:piEnter .24s ease-out}@keyframes piEnter{from{opacity:0;transform:translateY(12px)}}}
+ `;
+ const [yes,later]=dlg.querySelectorAll('button'),status=dlg.querySelector('[role=status]');
+ const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+ const install=()=>ios()&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
+ const supported=()=>isSecureContext&&window.Notification&&navigator.serviceWorker&&window.PushManager;
+ let owner='',checked=false,timer,seq=0,busy=false;
+ function draw(){
+  const guide=install(),blocked=!guide&&window.Notification?.permission==='denied';
+  dlg.querySelector('span').textContent=staff?'PORTIVA ADMIN':rider?'PORTIVA KURYE':'PORTIVA';
+  dlg.querySelector('h2').textContent=guide?txt('PORTIVA’yı ana ekrana ekle','Add PORTIVA to your Home Screen'):blocked?txt('Bildirim izni kapalı','Notifications are blocked'):staff?'Yeni taleplerden haberdar ol':rider?'Yeni teslimatları kaçırma':txt('Siparişinden haberdar ol','Stay updated on your order');
+  dlg.querySelector('p').textContent=guide?txt('Safari’de Paylaş → Ana Ekrana Ekle’yi seç. Ardından uygulamayı simgesinden açıp bildirimlere izin ver.','In Safari, choose Share → Add to Home Screen. Open the app from its icon to allow notifications.'):blocked?txt(ios()?'Ayarlar → Bildirimler bölümünde bu uygulamayı seçip bildirimlere izin ver. Sonra buraya dön.':'Tarayıcının site ayarlarından PORTIVA için bildirimlere izin ver. Ardından tekrar dene.','Allow notifications for this app in device or browser settings, then return here.'):staff?'Yeni sipariş ve ek ürün talepleri geldiğinde bu cihazda bildirim al.':rider?'Sana yeni bir teslimat atandığında bu cihazda bildirim al.':txt('Fiyat teklifin hazır olduğunda ve siparişinin durumu değiştiğinde bu cihazda bildirim al.','Get notified on this device when your quote is ready or your order status changes.');
+  yes.hidden=guide;yes.textContent=blocked?txt('İzni kontrol et','Check permission'):txt('Bildirimleri aç','Enable notifications');
+  later.textContent=guide||blocked?txt('Kapat','Close'):txt('Şimdilik geç','Not now');
+ }
+ later.onclick=()=>dlg.close();
+ dlg.oncancel=e=>{if(busy)e.preventDefault()};
+ yes.onclick=async()=>{
+  if(busy)return;
+  const user=owner;
+  busy=yes.disabled=later.disabled=true;
+  status.textContent=txt('Kontrol ediliyor…','Checking…');
+  try{
+   await enablePush();
+   if(user!==owner||!dlg.open)return;
+   status.textContent='';dlg.querySelector('h2').textContent=txt('Bildirimler açık','Notifications enabled');
+   dlg.querySelector('p').textContent=txt('Artık bu cihazda güncellemeleri alabilirsin.','You can now receive updates on this device.');
+   yes.hidden=true;later.textContent=txt('Tamam','Done');setTimeout(()=>{if(user===owner)dlg.close()},1600)
+  }catch(e){if(user===owner){draw();status.textContent=Notification.permission==='denied'?'':e.message}}
+  finally{busy=yes.disabled=later.disabled=false}
+ };
+ function queue(){clearTimeout(timer);timer=setTimeout(check,800)}
+ async function check(){
+  if(document.hidden||checked||!owner||!dlg.showModal||!navigator.onLine)return;
+  if(shop?(document.querySelector('#pvLoader')||shipAccountUser?.id!==owner):!$(staff?'#adminSection':'#dash').getClientRects().length)return;
+  const id=++seq;
+  try{
+   if(!install()){
+    if(!supported())return;
+    if(Notification.permission==='granted'){
+     const reg=await navigator.serviceWorker.getRegistration(new URL('pv-notify/'+role+'/',appRoot).href);
+     const sub=await reg?.pushManager?.getSubscription();
+     if(sub){
+      const {data,error}=await api.rpc('pv_device_enabled',{p_role:role,p_endpoint:sub.endpoint});
+      if(error||data!==false)return;
+     }
+    }
+   }
+   if(seq!==id||document.hidden||checked)return;
+   if(document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select,[contenteditable=true]')){queue();return}
+   draw();status.textContent='';dlg.showModal();checked=true;
+  }catch{}
+ }
+ function session(s){
+  const next=s?.user?.id||'';
+  if(next!==owner){owner=next;checked=false;seq++;dlg.close()}
+  if(owner&&!checked)queue()
+ }
+ api.auth.onAuthStateChange((event,s)=>session(s));
+ api.auth.getSession().then(({data})=>session(data.session)).catch(()=>{});
+ const target=$(staff?'#adminSection':rider?'#dash':'#shipMemberEmail');
+ if(target)new MutationObserver(()=>{if(!checked)queue()}).observe(target,shop?{childList:true}:{attributes:true,attributeFilter:['hidden','class']});
+ if(shop&&$('#pvLoader'))new MutationObserver((_,o)=>{if(!$('#pvLoader')){o.disconnect();queue()}}).observe(document.body,{childList:true});
+ window.addEventListener('online',queue);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!checked)queue()});
+})();
 const el=(tag,value,parent)=>{const x=document.createElement(tag);x.textContent=value;parent.append(x);return x};
 const css=el('style','',document.head);
 css.textContent=`
