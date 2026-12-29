@@ -25,7 +25,7 @@ window.pvRoute=(()=>{
  const block=id=>$(id).style.display==='block';
  let current=null,ready=false,opening=false,queued=false,replace=false,seq=0,anim=null;
  let offsets=get('positions')||{},privateData=get('views')||{};
- function clearPrivate(){privateData={};set('views',{})}
+ function clearPrivate(){window.pvSuccessPhone='';privateData={};set('views',{})}
  function screen(){
   if(block('crewStore'))return 'portiva-magazasi';
   if(block('shipAccount'))return !shipAccountUser?(shipAccountMode==='register'?'kayit':'giris'):window.pvHubPage?.page()||(window.pvOverview?'hesabim':null)||(pvProfileActive?'profil':pmBinding?'siparis-bagla':'siparislerim');
@@ -63,7 +63,7 @@ window.pvRoute=(()=>{
    const {request_no,phone}=currentShipShopOffer;
    data={request_no,phone,list:pmFromList,choice:prPayment?.id};
   }else if(current.page==='basarili'){
-   data={no:$('successRequestNo').textContent,types:Number($('successSummary').dataset.types),units:Number($('successSummary').dataset.units),summary:$('successSummary').innerText};
+   data={phone:window.pvSuccessPhone,no:$('successRequestNo').textContent,types:Number($('successSummary').dataset.types),units:Number($('successSummary').dataset.units),summary:$('successSummary').innerText};
   }
   if(data){
    privateData[current.key]={...data,owner:identity()};
@@ -122,7 +122,7 @@ window.pvRoute=(()=>{
     case 'teslimat':showCheckout();break;
     case 'basarili':
      if(!valid||!data.no){showTracking();break}
-     hideAll();$('success').style.display='block';$('successRequestNo').textContent=data.no;
+     hideAll();window.pvSuccessPhone=data.phone||'';$('success').style.display='block';$('successRequestNo').textContent=data.no;
      if(Number.isSafeInteger(data.types)&&Number.isSafeInteger(data.units))pvShowSummary(data.types,data.units);
      else $('successSummary').innerText=data.summary;
      $('copyFeedback').textContent='';break;

@@ -142,6 +142,7 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
     hideAll();
     document.getElementById("success").style.display = "block";
     document.getElementById("successRequestNo").textContent = requestNo;
+    window.pvSuccessPhone=payload.phone;
     pvShowSummary(completedItemTypes,completedQuantity);
     document.getElementById("copyFeedback").textContent = "";
     window.scrollTo(0,0);
@@ -162,5 +163,5 @@ function pvShowSummary(completedItemTypes,completedQuantity){
  const section=document.getElementById('successSummary');
  section.dataset.types=completedItemTypes;
  section.dataset.units=completedQuantity;
-    document.getElementById("successSummary").innerHTML = `<strong>Talep özeti</strong><div>${completedItemTypes} ürün çeşidi · ${completedQuantity} toplam adet</div><div>Fiyat teklifi, ürünler incelendikten sonra hazırlanır.</div><div>Sorgulama için talep numaran ve telefon numaran gerekir.</div>`;
+    document.getElementById("successSummary").innerHTML = `<strong>Talep özeti</strong><div>${completedItemTypes} ürün çeşidi · ${completedQuantity} toplam adet</div><div>Fiyat teklifi, ürünler incelendikten sonra hazırlanır.</div>`;
 }

@@ -1,6 +1,7 @@
 // Mount trusted local templates once. Subsequent navigation never fetches the shell.
 (async()=>{
- const pages=['cerceve',...["giris", "profil", "siparislerim", "siparis-bagla", "odeme", "ana", "siparis-olustur", "urun", "sepetim", "teslimat", "basarili", "siparis-takip", "hesabim"]], scripts=["portiva-config.js", "vendor/supabase.js", "js/phone-setup.js", "js/payment-status.js", "js/backend.js", "js/catalog.js?v=extra2", "js/cart.js?v=extra2", "js/offers.js", "js/payment.js?v=extra2", "js/tracking.js", "js/account.js", "js/profile.js", "js/referral.js", "js/auth.js", "js/languages.js", "js/orders.js", "js/storefront.js", "js/names.js", "js/password.js", "js/confirmation.js", "js/sync.js", "js/drafts.js?v=extra2", "js/hub.js","js/crew.js?v=inline3","js/router.js"];
+ const ui=document.createElement('link');ui.rel='stylesheet';ui.href='assets/refine.css?v=pv26d';document.head.append(ui);
+ const pages=['cerceve',...["giris", "profil", "siparislerim", "siparis-bagla", "odeme", "ana", "siparis-olustur", "urun", "sepetim", "teslimat", "basarili", "siparis-takip", "hesabim"]], scripts=["portiva-config.js", "vendor/supabase.js", "js/phone-setup.js", "js/payment-status.js", "js/backend.js", "js/catalog.js?v=extra2", "js/cart.js?v=pv26d", "js/offers.js", "js/payment.js?v=extra2", "js/tracking.js?v=pv26d", "js/account.js", "js/profile.js", "js/referral.js", "js/auth.js", "js/languages.js", "js/orders.js", "js/storefront.js", "js/names.js", "js/password.js", "js/confirmation.js", "js/sync.js", "js/drafts.js?v=extra2", "js/hub.js?v=pv26d","js/crew.js?v=pv26d","js/router.js?v=pv26d"];
  window.pvEnglishLink=document.documentElement.lang==='en';
  const saved=localStorage.getItem('shipshop_language');
  window.pvInitialLang=window.pvEnglishLink?'en':['tr','en'].includes(saved)?saved:/^tr(-|$)/i.test(navigator.language||'tr')?'tr':'en';
@@ -20,7 +21,7 @@
    return res.json();
   }));
   const [strings,templates]=await Promise.all([locales,Promise.all(pages.map(async key=>{
-   const res=await fetch('pages/'+key+'.html',{signal:AbortSignal.timeout?.(20000)});
+   const res=await fetch('pages/'+key+'.html?v=pv26d',{signal:AbortSignal.timeout?.(20000)});
    if(!res.ok)throw Error(key);
    return [key,await res.text()];
   }))]);

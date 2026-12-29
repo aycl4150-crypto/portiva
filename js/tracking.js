@@ -212,14 +212,21 @@ async function copyRequestNumber(){
   try{
     if(navigator.clipboard && window.isSecureContext){await navigator.clipboard.writeText(no);}
     else{const input=document.createElement("textarea");input.value=no;input.style.position="fixed";input.style.opacity="0";document.body.appendChild(input);input.select();const ok=document.execCommand("copy");input.remove();if(!ok)throw new Error("Kopyalama başarısız");}
-    feedback.textContent="Talep numarası kopyalandı.";
-  }catch(e){feedback.textContent="Kopyalanamadı. Numarayı seçerek kopyalayabilirsin.";}
+    feedback.textContent=pmText('✓ Talep numaran kopyalandı.','✓ Request number copied.');
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)feedback.animate?.([{opacity:0,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:180});
+  }catch(e){const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(pmBy('successRequestNo'));selection?.removeAllRanges();selection?.addRange(range);feedback.textContent=pmText('Otomatik kopyalama engellendi. Seçili numarayı kopyalayabilirsin.','Automatic copying was blocked. Copy the selected number.');}
 }
 function openSuccessTracking(){
   const no=document.getElementById("successRequestNo").textContent.trim();
-  if(shipAccountUser){void showShipAccount();return;}
-  showTracking();document.getElementById("trackingNumber").value=no;
-  document.getElementById("trackingPhone").focus();
+  const phone=window.pvSuccessPhone;
+  showTracking();
+  const legacy=pmBy('trackingNumberLegacy');
+  legacy.checked=!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(no);
+  legacy.dispatchEvent(new Event('change'));
+  pmBy('trackingNumber').value=no;
+  if(!phone){pmBy('trackingPhone').focus();return}
+  pmBy('trackingPhone').value=phone;
+  void window.pvLookup();
 }
 
 
@@ -244,6 +251,6 @@ async function pvReviewLoad(no){
  if(!shipAccountUser){box.textContent=t('Değerlendirmek için siparişin bağlı olduğu hesabına giriş yap.','Sign in to the account linked to this order.');return;}
  box.innerHTML=`<div class="pv-review-heading"><span class="pv-review-emblem">★</span><div><h2>${t("PORTIVA’yı Değerlendir","Review PORTIVA")}</h2><p>${t("Deneyimin bizim için değerli.","Your experience matters to us.")}</p></div></div><form class="pv-review-form">${labels.map((l,i)=>`<fieldset><legend>${l}</legend>${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating${i}" value="${n}" required><span aria-hidden="true">★</span><span class="pv-sr">${n}/5</span></label>`).join('')}</fieldset>`).join('')}<label>${t('Yorumun (isteğe bağlı)','Comment (optional)')}<textarea maxlength="2000" rows="3" placeholder="${t('Deneyimini bizimle paylaş…','Share your experience…')}"></textarea></label><p>${t('Yorumun yalnızca PORTIVA ekibine görünür. Gönderilen değerlendirme değiştirilemez.','Only PORTIVA staff can see your comment. Submitted reviews cannot be edited.')}</p><button class="pm-btn pm-primary" type="submit">${t('Değerlendirmeyi gönder','Submit review')}</button><p role="status"></p></form>`;
  const form=box.querySelector('form');form.onchange=()=>form.querySelectorAll('fieldset').forEach(f=>{const n=Number(f.querySelector('input:checked')?.value||0);f.querySelectorAll('label').forEach((l,i)=>l.classList.toggle('chosen',i<n));});
- form.onsubmit=async e=>{e.preventDefault();if(!confirm(t('Değerlendirme değiştirilemez. Gönderilsin mi?','Submit this permanent review?')))return;const btn=form.querySelector('button');btn.disabled=true;const values=new FormData(form);try{const {error}=await supabaseClient.rpc('pv_review_submit',{p_no:no,p_service:Number(values.get('rating0')),p_product:Number(values.get('rating1')),p_delivery:Number(values.get('rating2')),p_comment:form.querySelector('textarea').value});if(error)throw error;if(box.isConnected)await pvReviewLoad(no);}catch(e){form.querySelector('[role=status]').textContent=t('Kaydedilemedi. Tekrar deneyin.','Could not save. Try again.');btn.disabled=false;}};
+ form.onsubmit=async e=>{e.preventDefault();if(!confirm(t('Değerlendirme değiştirilemez. Gönderilsin mi?','Submit this permanent review?')))return;const btn=form.querySelector('button');btn.disabled=true;const values=new FormData(form);try{const fields={p_no:no,p_service:Number(values.get('rating0')),p_product:Number(values.get('rating1')),p_delivery:Number(values.get('rating2')),p_comment:form.querySelector('textarea').value};let {error}=await supabaseClient.rpc('pv_review_record',fields);if(error?.code==='PGRST202')({error}=await supabaseClient.rpc('pv_review_submit',fields));if(error)throw error;if(box.isConnected)await pvReviewLoad(no);}catch(e){form.querySelector('[role=status]').textContent=t('Kaydedilemedi. Tekrar deneyin.','Could not save. Try again.');btn.disabled=false;}};
  }catch(e){fail();}
 }

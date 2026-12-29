@@ -4,6 +4,57 @@ const $=s=>document.querySelector(s),staff=!!$('#adminSection'),rider=!!$('#dash
 const api=staff?db:rider?client:supabaseClient;
 async function rpc(op,a={}){const {error,data}=await api.rpc('pv_hub',{op,a});if(error)throw Error(error.message);return data}
 const txt=(tr,en)=>shop&&shipLang==='en'?en:tr;
+const role=staff?'admin':rider?'rider':'account';
+const appRoot=new URL('./',document.baseURI);
+function problem(tr,en){throw Error(txt(tr,en))}
+async function pushKey(){
+ let key=window.pvPushKey?.trim();
+ if(!key){
+  let res;
+  try{res=await fetch(new URL('/functions/v1/pv-push?public=1',window.PORTIVA.url),{cache:'no-store',signal:AbortSignal.timeout?.(12000)})}
+  catch{problem('Bildirim servisine ulaşılamadı. Bağlantını kontrol et.','Cannot reach the notification service.')}
+  if(!res.ok)problem('Bildirim servisi henüz yapılandırılmadı. Lütfen destek ekibine bildir.','Push is not configured yet. Please contact support.');
+  key=(await res.json()).publicKey
+ }
+ try{
+  const raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  if(raw.length!==65||raw[0]!==4)throw Error();
+  return raw
+ }catch{problem('Bildirim sunucusunun anahtarı geçersiz.','Invalid notification server key.')}
+}
+async function enablePush(){
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+ if(!isSecureContext)problem('Bildirimler için siteyi HTTPS üzerinden aç.','Open this site over HTTPS.');
+ if(ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)
+  problem('Safari’de Paylaş → Ana Ekrana Ekle seçeneğini kullan. Ardından PORTIVA’yı ana ekrandaki simgesinden aç.','Use Share → Add to Home Screen in Safari, then launch the app from its icon.');
+ if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))
+  problem('Bu tarayıcı cihaz bildirimlerini desteklemiyor.','This browser does not support push notifications.');
+ const permission=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
+ if(permission==='denied')problem('Cihaz veya tarayıcı ayarlarından PORTIVA için bildirim izni ver.','Allow notifications for PORTIVA in device or browser settings.');
+ if(permission!=='granted')problem('Bildirim izni verilmedi. Hazır olduğunda tekrar dene.','Permission was not granted. Try again later.');
+ const key=await pushKey();
+ let reg;
+ try{
+  reg=await navigator.serviceWorker.register(new URL('pv-worker.js',appRoot),{scope:new URL('pv-notify/'+role+'/',appRoot),updateViaCache:'none'});
+  if(reg.active?.state!=='activated')await new Promise((resolve,reject)=>{
+   const worker=reg.active||reg.installing||reg.waiting;
+   const timeout=setTimeout(reject,12000);
+   const check=()=>{if(reg.active?.state==='activated'){clearTimeout(timeout);resolve()}};
+   worker?.addEventListener('statechange',check);check()
+  })
+ }catch{problem('Bildirim bileşeni başlatılamadı. Sayfayı yenileyip tekrar dene.','Could not start notifications. Reload and try again.')}
+ let sub;
+ try{
+  sub=await reg.pushManager.getSubscription();
+  const existing=sub?.options?.applicationServerKey;
+  if(existing&&(existing.byteLength!==key.length||new Uint8Array(existing).some((v,i)=>key[i]!==v))){
+   await sub.unsubscribe();sub=null
+  }
+  sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})
+ }catch{problem('Cihaz bildirim servisine kaydolamadı. İzinleri ve bağlantını kontrol et.','Device subscription failed. Check permissions and connection.')}
+ try{await rpc('push',{...sub.toJSON(),rider,role})}
+ catch{problem('Abonelik hesabına kaydedilemedi. Tekrar giriş yapıp dene.','Could not save your subscription. Sign in again.')}
+}
 const el=(tag,value,parent)=>{const x=document.createElement(tag);x.textContent=value;parent.append(x);return x};
 const css=el('style','',document.head);
 css.textContent=`
@@ -14,6 +65,12 @@ css.textContent=`
 :is(#pvHub,#pvHubPage) button:disabled{opacity:.6}:is(#pvHub,#pvHubPage) input,:is(#pvHub,#pvHubPage) textarea{box-sizing:border-box;width:100%;padding:11px;color:#081d32;background:white;border:1px solid #cddbe6;border-radius:9px;font:16px system-ui;margin:8px 0}:is(#pvHub,#pvHubPage) textarea{min-height:90px}:is(#pvHub,#pvHubPage) article.unread{border-left:4px solid #ff531b}
 :is(#pvHub,#pvHubPage) output{display:block;color:#913100}:is(#pvHub,#pvHubPage) header{background:none;color:inherit;font-weight:bold;margin:12px 0}
 #dash>.hubAction{margin-bottom:15px}
+#pvHub .pvDevicePrefs article>.pvSwitch{margin-left:12px;padding:8px 14px}
+#pvHub .pvDevicePrefs article>.pvSwitch[aria-checked=true]{background:#087355}
+#pvHub .pvDevicePrefs article>.pvOff{background:white;color:#17344c;box-shadow:inset 0 0 0 1px #cbd7e2}
+#pvHub .pvDevicePrefs article>button:not(.pvSwitch){display:block;margin:10px 0 0;width:100%;white-space:normal}
+#pvHub .pvDevicePrefs article>output:not(:empty){margin-top:12px;font-size:14px}
+:is(#pvHub,#pvHubPage) output[data-success]{color:#087355}
 .pm .pm-links .hubAction{background:transparent;color:inherit;margin:0;display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-size:14px;font-weight:700;color:#31495f;text-align:left;padding:10px 13px}
 .pm .pm-links .hubAction:hover{background:#f6f8fa}
 .pm .pm-links .hubAction[aria-pressed=true]{background:#fff0e8;color:#c53d0d}
@@ -51,13 +108,13 @@ const when=d=>new Date(d).toLocaleString(txt('tr-TR','en-GB'),{timeZone:'Europe/
 const day=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
 const input=(p,s,m=false)=>{const a=el(m?'textarea':'input','',p);a.placeholder=s;a.ariaLabel=s;a.maxLength=1500;return a};
 const card=(p,a,b,c)=>{const box=el('article','',p);el('b',a,box);if(b)el('small',b,box);if(c)el('p',c,box);return box};
-const menu=staff?{calendar:'Teslimat takvimi',tickets:'Destek talepleri',campaigns:'Kampanyalar',audit:'İşlem geçmişi'}:rider?{history:'Teslimat geçmişi',prefs:'Bildirim ayarları'}:{inbox:'Bildirim Merkezi',coupons:'Kuponlarım',support:'Destek Merkezi',prefs:'Veri Tasarrufu'};
+const menu=staff?{calendar:'Teslimat takvimi',tickets:'Destek talepleri',campaigns:'Kampanyalar',audit:'İşlem geçmişi',prefs:'Bildirim ayarları'}:rider?{history:'Teslimat geçmişi',prefs:'Bildirim ayarları'}:{inbox:'Bildirim Merkezi',coupons:'Kuponlarım',support:'Destek Merkezi',prefs:'Veri Tasarrufu'};
 const english={inbox:'Notifications',coupons:'My coupons',support:'Support',prefs:'Data saver'};
 const label=k=>txt(menu[k],english[k]);
 const routes={inbox:'bildirim-merkezi',coupons:'kuponlarim',support:'destek-merkezi',prefs:'veri-tasarrufu'};
 const host=staff?$('[data-tab=settings]').parentNode:rider?$('#dash'):$('.pm-links');
 for(const k of Object.keys(menu)){
- const b=btn(host,label(k),()=>shop?pvMenuClick(b,()=>navigate(k)):open(k));b.className=staff?'nav-tab hubAction':'hubAction';b.dataset.noTranslate='';
+ const b=btn(host,label(k),()=>shop?pvMenuClick(b,()=>navigate(k)):open(k));b.className=staff?'nav-tab hubAction':'hubAction';b.dataset.noTranslate='';if(staff)b.dataset.tool=k;
  if(shop){
   const ns='http://www.w3.org/2000/svg';
   const paths={inbox:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',coupons:'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M13 7v2m0 3v1m0 3v1',support:'M3 13v-2a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-3M3 12h4v6H5a2 2 0 0 1-2-2z M21 12h-4v6h2a2 2 0 0 0 2-2z',prefs:'M3 9a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0M9 15a5 5 0 0 1 6 0M12 19h.01'};
@@ -177,42 +234,28 @@ async function open(k){
  if(shop){renderedLang=shipLang;pane.hidden=false}else dialog.showModal();
  const current=()=>t===turn&&root.isConnected&&(shop?activeKey===k&&shipAccountUser?.id===activeOwner:dialog.open);
  const again=()=>{if(current())return open(k)};
- if(!shop&&k==='prefs'){
-  const settings=shop?card(root,txt('Veri kullanımı','Data usage')):root;
-  btn(settings,txt('Veri tasarrufu','Data saver')+' · '+(localStorage.pvLite==='1'?txt('Açık','On'):txt('Kapalı','Off')),()=>{localStorage.pvLite=localStorage.pvLite==='1'?'0':'1';again()});
-  el('p',txt('Veri tasarrufu otomatik kontrolleri dakikada bire indirir.','Data saver checks for updates once a minute.'),settings);
-  const notifications=shop?card(root,txt('Bildirim tercihleri','Notification preferences')):root;
-  btn(notifications,txt('Push bildirimlerini aç','Enable push'),async()=>{
-   if(!window.pvPushKey||!('PushManager'in window))throw Error(txt('Push kurulumu veya tarayıcı desteği gerekli.','Push setup or browser support required.'));
-   if(await Notification.requestPermission()!=='granted')throw Error('Bildirim izni verilmedi.');
-   await navigator.serviceWorker.register('pv-worker.js');const sw=await navigator.serviceWorker.ready;
-   const sub=await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:window.pvPushKey});
-   await rpc('push',{...sub.toJSON(),rider});el('output',txt('Bildirimler açık','Enabled'),notifications);
-  });
-  btn(notifications,txt('Tüm cihazlarda bildirimleri kapat','Disable push on all devices'),async()=>{await rpc('off');el('output',txt('Bildirimler kapalı','Disabled'),notifications)});return
- }
  if(k==='prefs'){
   if(shop)root.className='pvPrefs';
-  const settings=shop?card(root,txt('Daha az veri kullan','Use less data')):root;
+  if(!shop)root.className='pvDevicePrefs';
+  const settings=shop?card(root,txt('Daha az veri kullan','Use less data')):card(root,'Veri tasarrufu');
   const lite=localStorage.pvLite==='1';
   const toggle=btn(settings,lite?txt('Açık','On'):txt('Kapalı','Off'),()=>{
    localStorage.pvLite=localStorage.pvLite==='1'?'0':'1';again();surface.querySelector('.pvSwitch')?.focus()
   });
   toggle.className='pvSwitch';toggle.setAttribute('role','switch');toggle.setAttribute('aria-checked',String(lite));toggle.ariaLabel=txt('Veri tasarrufu','Data saver');
   el('p',txt('Bu cihazda güncellemeleri dakikada bir kontrol ederiz. Yeni sipariş bilgileri biraz daha geç görünebilir.','We check for updates once a minute on this device. Order updates may appear a little later.'),settings);
-  const notifications=shop?card(root,txt('Cihaz bildirimleri','Device notifications')):root;
-  el('p',txt('Siparişinle ilgili gelişmeleri bu cihazda bildirim olarak al.','Receive order updates on this device.'),notifications);
+  const notifications=shop?card(root,txt('Cihaz bildirimleri','Device notifications')):card(root,'Cihaz bildirimleri');
+  el('p',staff?'Yeni sipariş ve ek ürün taleplerini bu cihazda takip et.':rider?'Yeni teslimatları bu cihazda bildirim olarak al.':txt('Siparişinle ilgili gelişmeleri bu cihazda bildirim olarak al.','Receive order updates on this device.'),notifications);
   const feedback=el('output','',notifications);
   btn(notifications,txt('Bu cihazda bildirimleri aç','Enable on this device'),async()=>{
-   if(!window.pvPushKey||!('PushManager'in window)||!('Notification'in window)||!('serviceWorker'in navigator))throw Error(txt('Bildirimler şu anda bu cihazda kullanılamıyor.','Notifications are currently unavailable on this device.'));
-   if(await Notification.requestPermission()!=='granted')throw Error(txt('Tarayıcı ayarlarından bildirimlere izin ver.','Allow notifications in your browser settings.'));
-   await navigator.serviceWorker.register('pv-worker.js');const sw=await navigator.serviceWorker.ready;
-   const sub=await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:window.pvPushKey});
-   await rpc('push',{...sub.toJSON(),rider});feedback.textContent=txt('Bu cihazda bildirimler açıldı.','Notifications enabled on this device.');
+   delete feedback.dataset.success;feedback.textContent=txt('Bildirimler ayarlanıyor…','Setting up notifications…');
+   try{await enablePush();feedback.dataset.success='';feedback.textContent=txt('Bu cihazda bildirimler açıldı.','Notifications enabled on this device.')}
+   catch(e){feedback.textContent=e.message}
   });
   btn(notifications,txt('Tüm cihazlarda kapat','Disable on all devices'),async()=>{
-   if(!confirm(txt('Tüm cihazlarında bildirimler kapatılsın mı?','Turn off notifications on all devices?')))return;
-   await rpc('off');feedback.textContent=txt('Tüm cihazlarda bildirimler kapatıldı.','Notifications disabled on all devices.')
+   if(!confirm(txt('Bu hesaba bağlı tüm cihazlarda bildirimler kapatılsın mı?','Turn off notifications on all devices for this account?')))return;
+   try{await rpc('off')}catch{delete feedback.dataset.success;feedback.textContent=txt('Bildirimler kapatılamadı. Bağlantını kontrol edip tekrar dene.','Could not disable notifications. Please try again.');return}
+   feedback.dataset.success='';feedback.textContent=txt('Tüm cihazlarda bildirimler kapatıldı.','Notifications disabled on all devices.')
   }).className='pvOff';notifications.append(feedback);return
  }
  if(k==='calendar'){

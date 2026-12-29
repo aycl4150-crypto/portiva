@@ -97,36 +97,26 @@ function giftGoals(panel,d,pay,left){
  }
  if(!goals.length)return;
  goals.sort((a,b)=>a.pts-b.pts);
+ const r=goals[0],gap=r.pts-left;
+ // Compare in kuruş. The rate is the actual award for the discounted order.
+ const net=Math.round(Number(d.net)*100),earned=Number(d.earned);
+ if(!d.known||!(earned>0&&net>0))return;
+ const extra=Math.ceil(gap*net/earned);
+ if(extra*5>net)return;
  const box=add(panel,'section','','crewGoals');
- add(box,'strong',t('Sıradaki hediyen','Your next reward'));
- let more;
- goals.forEach((r,i)=>{
-  if(i===1){
-   more=add(box,'details');
-   add(more,'summary',t('Diğer hediyeler','More rewards')+' ('+(goals.length-1)+')');
-  }
-  const gap=r.pts-left;
-  const row=add(more||box,'div','','crewGoal');
-  img(row,ids.indexOf(model(r.sku))).loading='lazy';
-  const info=add(row,'div');
-  add(info,'strong','PORTIVA '+name(r.sku));
-  add(info,'b',t(gap+' puan kaldı',gap+' points to go')+' · '+left+' / '+r.pts+' P');
-  const meter=add(info,'progress');
-  meter.max=r.pts;meter.value=left;meter.setAttribute('aria-label',name(r.sku));
-  let message;
-  if(pay.points>=gap){
-   message=t('Puan indirimini kaldırırsan bu hediyeyi siparişine ekleyebilirsin.','Remove your points discount to claim this gift.');
-  }else if(d.known&&d.earned>0&&d.net>0){
-   const extra=tl(Math.ceil(gap*d.net/d.earned));
-   message=t('Bu siparişteki puan kazanım oranıyla yaklaşık '+extra+' daha alışveriş yaparak '+gap+' puan kazanabilir ve bu ürünü ücretsiz alabilirsin.',
-   'At this order’s rate, spending about '+extra+' more could earn you the '+gap+' points you need for this gift.');
-  }else{
-   message=t('Bu ürünü ücretsiz almak için '+gap+' puan daha biriktir.','Earn '+gap+' more points to redeem this gift.');
-  }
-  add(row,'span',message);
- });
- if(d.known&&d.earned>0&&d.net>0&&goals.some(r=>r.pts-left>pay.points))
-  add(box,'small',t('Tahminler indirim sonrası tutara dayanır. Kazanacağın puan ürünlere göre değişebilir.','Estimates use the total after discounts. Points earned vary by product.'));
+ add(box,'strong',t('Hediyene çok az kaldı!','Almost there!'));
+ const row=add(box,'div','','crewGoal');
+ img(row,ids.indexOf(model(r.sku))).loading='lazy';
+ const info=add(row,'div');
+ add(info,'strong','PORTIVA '+name(r.sku));
+ add(info,'b',t(gap+' puan kaldı',gap+' points to go')+' · '+left+' / '+r.pts+' P');
+ const meter=add(info,'progress');
+ meter.max=r.pts;meter.value=left;meter.setAttribute('aria-label',name(r.sku));
+ const amount=tl(extra/100);
+ add(row,'span',pay.points>=gap?t('Puan indirimini kaldırarak bu hediyeyi seçebilirsin.','Remove your points discount to choose this gift.'):
+ t('Yaklaşık '+amount+' daha alışveriş yaparak bu hediyeye ulaşabilirsin.','Spend about '+amount+' more to reach this reward.'));
+ if(pay.points<gap)add(box,'small',t('Tahmin bu siparişin puan oranına göre hesaplandı.','Based on this order’s earning rate.'));
+ return true
 }
 async function preview(pay){
  const a=pay.action,n=pay.version=(pay.version||0)+1;
@@ -155,19 +145,24 @@ async function preview(pay){
   if(before!==pay.gifts.length)add(panel,'small',t('Puan veya stok değişti. Hediye seçimini kontrol et.','Selection updated. Check your gifts.'));
   pay.giftpts=total;
   const gift=add(panel,'div','','crewLine');add(gift,'strong',t('Ücretsiz ürünler','Free gifts'));add(gift,'b',(pool-total)+' P');
-  add(panel,'small',t('Yeni puanların dahil. Seçtiğin ürünler aynı paketle gelir.','Includes new points. Gifts ship with your order.'));
-  let count=0;
-  ids.forEach((id,i)=>{
+  const giftNote=add(panel,'small',t('Yeni puanların dahil. Seçtiğin ürünler aynı paketle gelir.','Includes new points. Gifts ship with your order.'));
+  let count=0,more,moreLabel;
+  ids.map((id,i)=>({id,i})).sort((a,b)=>Number(pay.gifts.some(s=>model(s)===b.id))-Number(pay.gifts.some(s=>model(s)===a.id))).forEach(({id,i})=>{
    const chosen=pay.gifts.find(x=>model(x)===id);
    const rows=variants(d,id).filter(r=>r.available&&(r.pts<=pool-total||r.sku===chosen));
    if(!rows.length)return;
    count++;let r=rows.find(x=>x.sku===chosen)||rows[0];
-   const row=add(panel,'div','','crewGift');img(row,i);const text=add(row,'div');add(text,'strong',name(id));const cost=add(text,'small',r.pts+' P · 0 TL');
+   if(count===4){more=add(panel,'details','','crewAll');more.open=!!pay.moreGifts;moreLabel=add(more,'summary');more.ontoggle=()=>{if(more.isConnected)pay.moreGifts=more.open}}
+   const row=add(more||panel,'div','','crewGift');img(row,i);const text=add(row,'div');add(text,'strong',name(id));const cost=add(text,'small',r.pts+' P · 0 TL');
    if(!chosen&&id==='shirt')size(text,rows,v=>{r=v;cost.textContent=v.pts+' P · 0 TL'});else if(id==='shirt')add(text,'small',chosen.slice(6));
    btn(row,chosen?t('Çıkar','Remove'):t('Ekle','Add'),()=>{pay.gifts=chosen?pay.gifts.filter(s=>s!==chosen):[...pay.gifts,r.sku];paint()},chosen?'selected':'')
   });
-  if(!count)add(panel,'small',t('Şu an ekleyebileceğin stokta bir hediye yok.','No eligible gifts in stock.'));
-  giftGoals(panel,d,pay,pool-total);
+  if(moreLabel)moreLabel.textContent=t('Tümünü gör','View all')+' ('+count+')';
+  const suggested=giftGoals(panel,d,pay,pool-total);
+  if(!count){
+   gift.remove();giftNote.remove();
+   if(!suggested&&d.earned>0)add(panel,'small',t('Puanlarını biriktirebilir, sonraki alışverişlerinde indirim veya hediye için kullanabilirsin.','Save your points for discounts or gifts on future orders.'));
+  }
   const bill=a.querySelector('.prBill');bill.replaceChildren();
   for(const [key,v] of [[t('Kupon indirimi','Coupon discount'),pay.id?pay.saving:0],[t('Puan indirimi','Points discount'),pay.points],[t('Ödenecek tutar','Amount due'),pay.net]]){
    if(!v&&key!==t('Ödenecek tutar','Amount due'))continue;

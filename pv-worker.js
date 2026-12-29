@@ -1,12 +1,18 @@
+const profiles={
+ account:['PORTIVA','Bildirim merkezinde yeni bir güncelleme var.','bildirim-merkezi/','customer'],
+ rider:['PORTIVA Kurye','Teslimatlarında bir güncelleme var.','kurye.html','kurye'],
+ admin:['PORTIVA Admin','Yönetim panelinde yeni bir bildirim var.','admin.html','admin']
+};
 self.addEventListener('push',event=>{
- const rider=event.data?.text()==='rider';
- event.waitUntil(self.registration.showNotification(rider?'PORTIVA Kurye':'PORTIVA',{
-  body:rider?'Yeni teslimat atandı.':'Bildirim merkezinde yeni bir güncelleme var.',
-  data:rider?'kurye.html':'hesabim/',tag:rider?'delivery':'account',
-  icon:rider?'assets/portiva/kurye/icon-192.png':'assets/portiva/customer/icon-192.png'
- }))
+ const value=event.data?.text();
+ const role=Object.hasOwn(profiles,value)?value:'account';
+ const [title,body,,icon]=profiles[role];
+ event.waitUntil(self.registration.showNotification(title,{body,data:role,tag:'portiva-'+role,
+  icon:new URL('assets/portiva/'+icon+'/icon-192.png',self.location.href).href}))
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
- event.waitUntil(clients.openWindow(new URL(event.notification.data==='kurye.html'?'kurye.html':'hesabim/',self.registration.scope).href))
+ const role=event.notification.data;
+ const path=Object.hasOwn(profiles,role)?profiles[role][2]:'hesabim/';
+ event.waitUntil(clients.openWindow(new URL(path,self.location.href).href))
 });

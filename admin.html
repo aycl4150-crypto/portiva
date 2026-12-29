@@ -451,7 +451,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
 .extraFlag{display:inline-block;margin-left:10px;background:#fff0b7;color:#785009;padding:4px 9px;border-radius:8px;font-weight:700}
 .extraInline .combined{font-size:14px;margin:10px 0}
 .extraInline .item-desc{overflow-wrap:anywhere}
-</style></head>
+</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"></head>
 
 <body>
 
@@ -489,7 +489,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
 
 <main id="adminSection" class="hidden">
 
- <div class="dashboard-heading"><div><div class="eyebrow">PORTIVA / OPERASYON</div><h2>Yönetim Merkezi</h2><p class="muted">Yeni talepler, teklif kararları ve aktif siparişler ayrı alanlarda.</p></div><button type="button" class="refresh-main" onclick="loadRequests()">↻ Güncelle</button></div>
+ <div id="pvSyncState" data-state="pending" role="status">Siparişler yükleniyor…</div>
  <div class="stats">
   <div class="stat"><span>Toplam Talep</span><strong id="total">0</strong></div>
   <div class="stat"><span>Yeni Talepler</span><strong id="newCount">0</strong></div>
@@ -513,10 +513,12 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
    <button class="nav-tab" data-tab="payments" type="button">💳 Ödeme Takibi</button>
    <button class="nav-tab" data-tab="finance" type="button">📊 Satış & Kâr Tablosu</button>
    <button class="nav-tab" data-tab="settings" type="button">⚙️ Yönetici Ayarları</button>
+   <button class="nav-tab" data-tab="reviews" type="button">Müşteri değerlendirmeleri <span class="nav-count" id="navReviews" hidden>0</span></button>
   </aside>
   <section class="work-main">
    <div class="section-header"><div><div class="eyebrow" id="sectionKicker">TALEP YÖNETİMİ</div><h3 id="sectionTitle">Yeni Talepler</h3><p id="sectionDescription" class="muted">Henüz incelenmemiş müşteri talepleri.</p></div></div>
 
+   <section id="pvReviews" class="hidden"></section>
    <div id="overviewPanel" class="hidden"><div class="settings-card"><h4>Operasyon özeti</h4><p id="pvOverviewStatus" role="status">Talepler yükleniyor…</p><div id="pvOverviewCards" class="pv-overview-grid"></div></div><div class="settings-card"><h4>Son talepler</h4><div id="pvOverviewRecent"></div></div></div>
    <div id="sourcingPanel" class="hidden">
     <button class="pv-research" type="button" id="sourceReturn" hidden>← Talebe dön</button>
@@ -590,7 +592,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
      <div style="overflow-x:auto"><table class="settings-table"><thead><tr><th>E-posta</th><th>Rol</th><th>İşlem</th></tr></thead><tbody id="adminRows"></tbody></table></div>
     </div>
     <div class="settings-card"><h4>📈 Kâr oranları</h4><p>Alış fiyatı üzerinden kâr ekleme yüzdeleri. Değişiklikler yeni fiyat önerilerine uygulanır.</p><div id="profitRows" class="settings-grid"></div><button type="button" id="saveProfit">Oranları Kaydet</button></div>
-    <div class="settings-card"><h4>🔔 Bildirim tercihleri</h4><p>Bildirim Merkezi'nde gösterilecek olay türleri.</p><div id="notificationSettings" class="settings-grid"></div><button type="button" id="saveNotifications">Tercihleri Kaydet</button></div>
+    <div class="settings-card"><h4>🔔 Bildirim tercihleri</h4><p>Bildirim Merkezi'nde gösterilecek olay türleri.</p><div id="notificationSettings" class="settings-grid"></div><button type="button" id="saveNotifications">Tercihleri Kaydet</button> <button type="button" id="devicePrefs">Cihaz bildirimleri</button></div>
     <div class="settings-card"><h4>🏢 Firma bilgileri</h4><div class="settings-grid"><label>Firma adı<input id="companyName" maxlength="120"></label><label>E-posta<input id="companyEmail" type="email" maxlength="180"></label><label>Telefon<input id="companyPhone" maxlength="40"></label><label>Instagram<input id="companyInstagram" maxlength="120"></label><label>Adres<input id="companyAddress" maxlength="400"></label></div><button type="button" id="saveCompany">Firma Bilgilerini Kaydet</button><p>Bu bilgiler şu an yönetici ayarlarında saklanır; müşteri sitesine otomatik yansıtılmaz.</p></div>
     <div class="settings-card"><h4>🕒 İşlem geçmişi</h4><p>Yönetici ve ayar değişiklikleri kaydedilir. Sipariş ve teklif işlemlerinin bir kısmı mevcut altyapıya bağlı olarak ayrıca izlenmelidir.</p><button type="button" id="refreshAudit">Geçmişi Yenile</button><div style="overflow-x:auto"><table class="settings-table"><thead><tr><th>Tarih</th><th>Yönetici</th><th>İşlem</th><th>Detay</th></tr></thead><tbody id="auditRows"></tbody></table></div></div>
     <div class="settings-card"><h4>📊 Sipariş raporları</h4><p>CSV dosyası Excel'de açılabilir. Maliyet ve brüt kâr yalnızca Süper Admin raporuna eklenir. Rapor, panelde yüklenmiş taleplerden üretilir.</p><div class="settings-grid"><label>Başlangıç tarihi<input id="reportStart" type="date"></label><label>Bitiş tarihi<input id="reportEnd" type="date"></label></div><button type="button" id="exportCSV">CSV İndir</button></div>
@@ -725,18 +727,19 @@ async function showAdmin(){
  loginSection.classList.add("hidden");
  adminSection.classList.remove("hidden");
  logoutBtn.classList.remove("hidden");
- setActiveTab("overview");
+ setActiveTab("overview",false,false);
  await loadRequests();
+ void window.pvCenter?.refresh(true);
  await initializeManagement();void refreshApproaching();
 
 }
 
 let requests = [];
 
-let adminLoading=0,adminVersion=0,paintVersion=0;
+let retryOrders=false,adminLoading=0,adminVersion=0,paintVersion=0;
 async function loadRequests(){
  ++adminLoading;++adminVersion;
- try{await fetchRequests()}finally{--adminLoading}
+ try{retryOrders=true;await fetchRequests()}finally{--adminLoading}
 }
 async function fetchRequests(){
 
@@ -754,7 +757,7 @@ async function fetchRequests(){
   .order("created_at",{ascending:false});
 
  if(error){
-  document.getElementById("pvOverviewStatus").textContent="Talepler alınamadı; güncelle düğmesini kullanın.";
+  document.getElementById("pvOverviewStatus").textContent="Talepler alınamadı. Otomatik olarak yeniden denenecek.";window.pvCenter?.synced(false);
 
   list.innerHTML = '<p class="error">Talepler alınamadı: ' +
 
@@ -772,14 +775,14 @@ async function fetchRequests(){
    await loadQuoteDecisions();
  } catch (itemsError) {
    updateStats();
-  document.getElementById("pvOverviewStatus").textContent="Talepler alındı; ürün detayları yüklenemedi.";
+  document.getElementById("pvOverviewStatus").textContent="Ürün detayları yüklenemedi. Otomatik olarak yeniden denenecek.";window.pvCenter?.synced(false);
   console.error("PORTIVA ürün listeleme hatası:", itemsError);
    list.innerHTML = '<p class="error">Siparişler alındı ancak sepet ürünleri yüklenemedi: ' + escapeHTML(itemsError.message) + '. Yönetici hesabının request_items okuma yetkisini kontrol et.</p>';
    return;
  }
  updateStats();
  renderNotificationPanel();
- await renderRequests();
+ await renderRequests();retryOrders=false;window.pvCenter?.synced();
 
 }
 
@@ -914,6 +917,7 @@ function recalcQuote(card){
 }
 let activeTab="overview";
 const tabDescriptions={
+ reviews:['MÜŞTERİ İLİŞKİLERİ','Müşteri değerlendirmeleri','Hizmet, ürün ve teslimat deneyimini inceleyin.'],
  overview:["GENEL BAKIŞ","Genel Yönetim","Mevcut talepler ve operasyon durumları."],
  messages:["İLETİŞİM","Sipariş Mesajları","Müşterilerle sipariş bazında güvenli mesajlaşma."],
  payments:["FİNANS","Ödeme Takibi","Tahsilatlar, iadeler ve kalan sipariş bakiyeleri."],
@@ -982,10 +986,12 @@ function renderNotificationPanel(){
   panel.appendChild(node);
  }
 }
-function setActiveTab(tab,restore=false){
+function setActiveTab(tab,restore=false,scroll=true){
  const back=document.getElementById('sourceReturn');
  back.hidden=true;back.onclick=null;
  activeTab=tab;
+ document.getElementById('pvReviews').classList.toggle('hidden',tab!=='reviews');
+ window.pvCenter?.select(tab,scroll);
  document.querySelectorAll(".nav-tab").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));
  const meta=tabDescriptions[tab];
  document.getElementById("overviewPanel").classList.toggle("hidden",tab!=="overview");
@@ -998,10 +1004,11 @@ function setActiveTab(tab,restore=false){
  document.getElementById("paymentsPanel").classList.toggle("hidden",tab!=="payments");
  document.getElementById("messagesPanel").classList.toggle("hidden",tab!=="messages");
  document.getElementById("sourcingPanel").classList.toggle("hidden",tab!=="sourcing");
- document.getElementById("ordersPanel").classList.toggle("hidden",tab==="overview"||tab==="notifications"||tab==="settings"||tab==="finance"||tab==="sourcing"||tab==="payments"||tab==="messages");
+ document.getElementById("ordersPanel").classList.toggle("hidden",tab==="reviews"||tab==="overview"||tab==="notifications"||tab==="settings"||tab==="finance"||tab==="sourcing"||tab==="payments"||tab==="messages");
  document.getElementById("search").value="";
  document.getElementById("filter").value="";
- if(tab==="overview")renderOverview();
+ if(tab==="reviews")void window.pvCenter?.refresh(true);
+ else if(tab==="overview")renderOverview();
  else if(tab==="notifications")renderNotificationPanel();
  else if(tab==="settings")loadManagementSettings();
  else if(tab==="finance")loadFinanceReport();
@@ -1098,7 +1105,7 @@ async function renderRequests(live=false){
   window.crewAdmin?.label(card,r.id);
   if(['Teslim Edildi','Tamamlandı'].includes(r.status)){
    const review=document.createElement('section');review.className='quote-panel';const btn=document.createElement('button');btn.type='button';btn.textContent='Müşteri değerlendirmesini görüntüle';const output=document.createElement('p');review.append(btn,output);details.prepend(review);
-   btn.onclick=async()=>{btn.disabled=true;try{const {data,error}=await db.rpc('pv_review_admin',{p_no:r.request_no});if(error)throw error;output.textContent=data?`Hizmet: ${data.service}/5 · Ürün: ${data.product}/5 · Teslimat: ${data.delivery}/5 — ${data.comment||'Yorum yok'}`:'Henüz değerlendirme yok.';}catch(e){output.textContent='Değerlendirme alınamadı: '+e.message;}finally{btn.disabled=false;}};
+   btn.onclick=async()=>{btn.disabled=true;try{const {data,error}=await db.rpc('pv_review_admin',{p_no:r.request_no});if(error)throw error;if(data)void window.pvCenter?.mark(r.id);output.textContent=data?`Hizmet: ${data.service}/5 · Ürün: ${data.product}/5 · Teslimat: ${data.delivery}/5 — ${data.comment||'Yorum yok'}`:'Henüz değerlendirme yok.';}catch(e){output.textContent='Değerlendirme alınamadı: '+e.message;}finally{btn.disabled=false;}};
   }
   const deliveryPanel=document.createElement('section');
   deliveryPanel.className='quote-panel';
@@ -1685,6 +1692,7 @@ document.getElementById("filter").addEventListener("change",renderRequests);
 db.auth.onAuthStateChange((event,session)=>{
 
  if(event==="SIGNED_OUT"){
+  window.pvCenter?.clear();
 
   loginSection.classList.remove("hidden");
 
@@ -1786,11 +1794,11 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
   if(running){again||=force;return}
   running=true;
   try{await refresh(force||cycle++%2===0);misses=0}
-  catch{misses=Math.min(3,misses+1)}
+  catch{window.pvCenter?.synced(false);misses=Math.min(3,misses+1)}
   finally{
    running=false;
    if(again){again=false;wake()}
-   else if(!document.hidden)timer=setTimeout(tick,6000*2**misses);
+   else if(!document.hidden)timer=setTimeout(tick,(localStorage.pvLite==='1'?60000:6000)*2**misses);
   }
  }
  function wake(){clearTimeout(timer);timer=setTimeout(()=>tick(true),180)}
@@ -1801,7 +1809,7 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
   const el=id=>document.getElementById(id);
  const active=()=>visible(adminSection);
  async function refresh(deep){
-  if(!active()||adminLoading)return;await window.pvExtraAdmin?.refresh();if(deep)await refreshApproaching();
+  if(!active()||adminLoading)return;if(retryOrders){await loadRequests();return}void window.pvCenter?.refresh();await window.pvExtraAdmin?.refresh();if(deep)await refreshApproaching();
   const tab=activeTab,base=requests,version=adminVersion;
   const current=()=>active()&&base===requests&&version===adminVersion&&tab===activeTab;
   const id=el('msgOrderSelect').value;
@@ -1818,22 +1826,22 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
    if(current()&&!error&&Array.isArray(data)&&!same(data,financeData)&&!document.querySelector('#financeRows input:focus,#financeRows input.draft')){financeData=data;financeRender()}
   }
   if(!current())return;
-  const {data,error}=await db.from('product_requests').select('id,status,quote_revision,quote_decision,demo,user_id').order('created_at',{ascending:false});
+  const {data,error}=await db.from('product_requests').select('id,status,quote_revision,quote_decision,demo,user_id,quote_total,shipping_cost,delivery').order('created_at',{ascending:false});
   if(error)throw error;
   if(!current()||!Array.isArray(data))return;
   const prior=new Map(base.map(r=>[r.id,r]));
-  const changed=data.filter(r=>!prior.has(r.id)||Object.keys(r).some(k=>prior.get(r.id)[k]!==r[k]));
-  if(!changed.length&&base.length===data.length)return;
+  const changed=data.filter(r=>!prior.has(r.id)||Object.keys(r).some(k=>k==='delivery'?!same(prior.get(r.id)[k],r[k]):prior.get(r.id)[k]!==r[k]));
+  if(!changed.length&&base.length===data.length){window.pvCenter?.synced();return}
   await window.crewAdmin?.load();if(!current())return;
   const updated=new Map(),groups={};
   for(let i=0;i<changed.length;i+=80){
    const ids=changed.slice(i,i+80).map(r=>r.id);
    const [orders,items]=await Promise.all([db.from('product_requests').select('*').in('id',ids),db.from('request_items').select('*').in('request_id',ids).order('ordinal')]);
-   if(!current()||orders.error||items.error||orders.data.length!==ids.length)return;
+   if(!current())return;if(orders.error||items.error||orders.data.length!==ids.length)throw Error('Siparişler yüklenemedi');
    for(const r of orders.data)updated.set(r.id,r);
    for(const item of items.data)(groups[item.request_id]??=[]).push(item);
   }
-  if(!current()||[...el('requestList').querySelectorAll('button:disabled:not(.apply-suggestion)')].some(b=>!b.closest('.request')?.querySelector('.pv-conflict')))return;
+  if(!current())return;
   requests=data.map(r=>updated.get(r.id)||prior.get(r.id));
   for(const r of updated.values()){
    itemGroups[r.id]=groups[r.id]||[];
@@ -1841,7 +1849,7 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
    else delete quoteDecisions[r.id];
   }
   for(const key of prior.keys())if(!data.some(r=>r.id===key)){delete itemGroups[key];delete quoteDecisions[key]}
-  updateStats();renderNotificationPanel();
+  updateStats();renderNotificationPanel();window.pvCenter?.synced();
   if(visible(el('ordersPanel')))await renderRequests(true);
   if(tab==='messages')await loadAdminMessages();
   if(tab==='sourcing'&&!el('sourceRequest').value)sourcePopulateRequests();
@@ -1849,6 +1857,6 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
 
 })();
 </script>
-<script src="./js/crew-admin.js?v=inline3"></script><script src="./js/hub.js"></script></body>
+<script src="./js/crew-admin.js?v=inline3"></script><script src="./js/hub.js?v=pv26d"></script><script src="./js/admin-center.js?v=26d"></script></body>
 
 </html>
