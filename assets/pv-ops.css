@@ -71,9 +71,6 @@ body:has(dialog.po[open]){overflow:hidden}
 .po .po-msg small{font-size:11px;display:block;margin:0 0 3px;color:inherit;opacity:.8}
 .po .po-tools,.po.po-tools{margin:18px 0 22px;border-top:1px solid var(--rule);padding-top:18px}
 #poBar{margin:0 0 18px}
-#poBar>.po-line{flex-direction:row-reverse}
-#poBar .po-field{display:flex;align-items:center;gap:12px}
-#poBar .po-field select{width:auto}
 #poBar>.po-pair{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}
 .po .po-stage .po-btn,#poBar .po-btn{padding:10px 7px;gap:6px}
 .po-order{margin-block:12px}
@@ -83,11 +80,6 @@ body:has(dialog.po[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){dialog.po[open]{animation:poIn .2s ease-out}@keyframes poIn{from{opacity:.5;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
 
 
-#poBar>.po-line .po-field{width:100%;justify-content:space-between;flex-wrap:wrap}
-#poBar .po-field>span{display:flex;align-items:center;flex-direction:row-reverse;gap:8px}
-#poBar .po-dot{height:9px;width:9px;border-radius:50%;background:#8092a3;box-shadow:0 0 0 3px #8092a31c}
-#poBar .po-dot.ready{background:#098557;box-shadow:0 0 0 3px #0985571c}
-#poBar .po-dot.busy{background:#e66b15;box-shadow:0 0 0 3px #e66b151c}
 @media(max-width:380px){#poBar>.po-pair{grid-template-columns:repeat(2,minmax(0,1fr))}#poBar .po-btn{font-size:12px;gap:4px}#poBar .po-field select{font-size:16px;padding-inline:6px}#poBar>.po-line .po-field{gap:6px}#poBar .po-field>span{font-size:12px}}
 
 @media(max-width:390px){
@@ -96,18 +88,7 @@ body:has(dialog.po[open]){overflow:hidden}
 }
 
 /* Vessel book, visit selectors and dispatch */
-#poShips{padding:10px 12px 0}
-#poShips .po-ship-button{width:100%;display:flex;justify-content:space-between;padding:12px 14px;background:linear-gradient(115deg,#eef5fc,#f8fbff);border:1px solid #dce8f3;border-radius:12px;text-align:left;box-shadow:none;min-height:64px}
-#poShips .po-ship-button>div{min-width:0;flex:1}
-#poShips strong{font-size:15px;letter-spacing:-.035em}
-#poShips p{margin-top:3px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#poShips .po-chevron{color:#bc420b;font-size:23px}
-.po .po-visit,.po .po-calls,#poChooser,#opsAdmin .po-visit,.po.po-combine{padding:14px;border-radius:12px;background:#f3f7fb;border:1px solid #dfe9f2}
-.po .po-call{margin:10px 0 0 5px;border-left:2px solid #fa621e;padding:2px 0 2px 12px}
-.po .po-call b{font-size:14px}
-#poChooser{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));margin:0}
-#poChooser .po-field{margin:0;display:grid;gap:6px;min-width:0}
-#poChooser select.po-input{width:100%;padding:10px;height:46px;min-width:0}
+.po.po-combine{padding:14px;border-radius:12px;background:#f3f7fb;border:1px solid #dfe9f2}
 #checkoutForm [name=pv_departure]{max-width:100%;min-width:0;box-sizing:border-box}
 #checkoutForm [name=pv_departure]::-webkit-date-and-time-value{min-height:1.25em;text-align:left}
 .po-deadline,.po-batch{display:block;max-width:100%;width:fit-content;padding:6px 10px;border-radius:8px;background:#e2f6ee;color:#03664d;font:650 12px/1.5 system-ui,sans-serif;margin:7px 0 2px;text-align:left;white-space:normal;overflow-wrap:anywhere;letter-spacing:normal}
@@ -120,5 +101,12 @@ body:has(dialog.po[open]){overflow:hidden}
 .po.po-combine .po-choice{display:flex;align-items:center;gap:12px;padding:12px;background:white;border-radius:10px;border:1px solid #dae3ed;cursor:pointer}
 .po.po-combine .po-choice:has(:checked){border-color:#4081b9;box-shadow:0 0 0 1px #4081b9}
 .po.po-combine .po-choice input[type=checkbox]{flex:none;appearance:auto;width:19px;height:19px;min-height:19px;accent-color:#113c63;padding:0;margin:0}
-@media(max-width:420px){.po .po-visit input{min-width:0;max-width:100%}.po .po-visit{padding:10px}.po .po-visit input::-webkit-date-and-time-value{min-height:1.25em;text-align:left}}
 
+
+.pm-metabar .po-meta{flex:1;min-width:0;width:100%}
+.po-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#poRequests{margin-inline-start:auto}
+#poRequests:empty{display:none}
+#poRequests .po-btn{width:auto;min-height:40px;margin:0;padding:9px 13px;border-radius:11px;border:1px solid #d2dce6;background:#fff;color:#143550;line-height:1.35;font-family:inherit;font-size:13px;font-weight:600;box-shadow:0 1px 3px #09283f09;transition:background .16s,border-color .16s}
+#poRequests .po-btn:hover,#poRequests .po-btn:focus-visible{background:#f1f6fa;border-color:#7492a9}
+#poRequests .po-btn.po-wait{background:#fff7eb;color:#87400c;border-color:#f9d6aa}
