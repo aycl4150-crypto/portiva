@@ -121,6 +121,13 @@ window.crewAdmin=(()=>{
     r.items.forEach((item,i)=>{
      const note=el(form,'aside','Ek ürün · '+item.qty+' × '+item.name);
      if(item.note)el(note,'div',item.note);
+     if(/^[a-f0-9-]{36}[.](jpg|png|webp)$/.test(item.photo_path||'')){
+      db.storage.from('product-photos').createSignedUrl(item.photo_path,900).then(({data})=>{
+       if(!data?.signedUrl){el(note,'small','Fotoğraf açılamadı');return}
+       const a=el(note,'a');a.target='_blank';a.rel='noopener';a.href=data.signedUrl;
+       const img=el(a,'img');img.alt='Ürün fotoğrafı';img.src=data.signedUrl;img.width=96
+      })
+     }
      if(r.amount){el(form,'p','Birim satış · '+fmtMoney(r.prices[i]));return}
      const row=el(form,'div');row.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
      function field(name){

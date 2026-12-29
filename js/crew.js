@@ -1,6 +1,6 @@
 window.pvCrew=(()=>{
 const t=pmText,root=pmBy('crewStore'),nav=pmBy('crewNav');
-const link=document.createElement('link');link.rel='stylesheet';link.href='assets/crew/store.css?v=extra1';document.head.append(link);
+const link=document.createElement('link');link.rel='stylesheet';link.href='assets/crew/store.css?v=extra2';document.head.append(link);
 const ids=['cap','beanie','mask','keys','shirt','flask','bag','neck'];
 const names=['Şapka','Bere','Kar Maskesi','Anahtarlık Seti','T-Shirt','Termos','Sırt Çantası','Boyunluk'];
 const en=['Cap','Beanie','Balaclava','Keyring set','T-Shirt','Travel flask','Backpack','Neck gaiter'];
@@ -187,6 +187,91 @@ async function receipt(a,params,current){
   summary(bill,r)
  }catch{if(current())add(a,'small',t('Puan dökümü yüklenemedi.','Points receipt unavailable.'))}
 }
+let selection=null;
+function leaveExtra(){
+ if(!selection)return;
+ selection=null;
+ document.querySelectorAll('.pvOrderContext,.pvExtraMore').forEach(x=>x.remove());
+ document.body.classList.remove('pvChoosing');
+}
+function backToOrder(ctx){
+ if(ctx!==selection||shipAccountUser?.id!==ctx.owner)return;
+ showTracking();
+ pmFromList=ctx.list;
+ const legacy=pmBy('trackingNumberLegacy');
+ legacy.checked=!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(ctx.no);
+ legacy.dispatchEvent(new Event('change'));
+ pmBy('trackingNumber').value=ctx.no;pmBy('trackingPhone').value=ctx.phone;
+ window.pvLookup().then(async()=>{
+  await window.pvPayLoading;
+  if(currentShipShopOffer?.request_no===ctx.no)
+   pmBy('shipDemoPayAction')?.querySelector('.pvExtra')?.scrollIntoView({block:'center'})
+ })
+}
+function choose(ctx){
+ selection=ctx;
+ document.body.classList.add('pvChoosing');
+ showCategories();
+ for(const id of ['categories','requestForm']){
+  const root=pmBy(id),bar=add(root,'div','','pvOrderContext');
+  bar.dataset.noTranslate='';root.prepend(bar);
+  add(bar,'strong',t('Ek ürün talebi','Add items')+' · '+ctx.no);
+  btn(bar,t('Siparişe dön','Return to order'),()=>backToOrder(ctx));
+ }
+ const form=pmBy('productForm');
+ const more=add(form,'button',t('+ Bir ürün daha seç','+ Choose another product'),'pvExtraMore');
+ more.type='submit';pmBy('formMessage').before(more)
+}
+function setupExtra(){
+ if(!selection)return false;
+ pmBy('submitButton').textContent=t('Ek teklif iste →','Request quote →');
+ pmBy('formTitle').textContent=t('Ürün detayları','Product details');
+ return true
+}
+async function submitExtra(item,more){
+ const ctx=selection;
+ if(!ctx||ctx.busy)return;
+ const labels={category:'Kategori',brand:'Marka',model:'Model',size:'Beden',color:'Renk',specs:'Özellikler',package_preference:'Paket',description:'Açıklama'};
+ const note=Object.entries(labels).filter(([k])=>item[k]).map(([k,v])=>v+': '+item[k]).join(' · ');
+ if(note.length>600)return showMessage(t('Ürün detaylarını '+(note.length-600)+' karakter kısalt.','Shorten details by '+(note.length-600)+' characters.'),'error');
+ if(!ctx.owner||shipAccountUser?.id!==ctx.owner)return showMessage(t('Oturum değişti. Siparişini yeniden aç.','Reopen the order.'),'error');
+ const row={name:item.product_name,qty:item.quantity,note,photo:item.photo};
+ if(more){
+  ctx.rows.push(row);
+  for(const bar of document.querySelectorAll('.pvOrderContext')){
+   const chip=btn(bar,row.qty+' × '+row.name+'  ×',()=>{ctx.rows=ctx.rows.filter(x=>x!==row);document.querySelectorAll('.pvOrderContext button').forEach(b=>{if(b.item===row)b.remove()});pmBy('productForm').querySelector('.pvExtraMore').hidden=false});
+   chip.item=row;chip.title=t('Ürünü çıkar','Remove item');chip.setAttribute('aria-label',chip.title+' · '+row.name)
+  }
+  pmBy('productForm').querySelector('.pvExtraMore').hidden=ctx.rows.length>=29;
+  showCategories();return
+ }
+ ctx.busy=true;
+ const form=pmBy('productForm');form.inert=true;
+ pmBy('submitButton').textContent=t('Gönderiliyor…','Sending…');
+ try{
+  const items=[];
+  for(const entry of [...ctx.rows,row]){
+   const {photo,...data}=entry;
+   if(photo){
+    const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[photo.type];
+    if(!entry.photo_path){
+     const path=crypto.randomUUID()+'.'+ext;
+     const {error}=await supabaseClient.storage.from('product-photos').upload(path,photo,{contentType:photo.type,upsert:false});
+     if(error)throw error;
+     entry.photo_path=path
+    }
+    data.photo_path=entry.photo_path
+   }
+   items.push(data)
+  }
+  if(ctx!==selection||ctx.owner!==shipAccountUser?.id)return;
+  const {error}=await supabaseClient.rpc('pv_extra',{op:'ask',a:{no:ctx.no,rev:ctx.rev,items}});
+  if(error)throw error;
+  backToOrder(ctx)
+ }catch{
+  if(ctx===selection)showMessage(t('Talep gönderilemedi. Bağlantını ve sipariş durumunu kontrol et.','Could not send. Check your connection and order status.'),'error')
+ }finally{ctx.busy=false;form.inert=false;if(selection===ctx)setupExtra()}
+}
 async function extraOrder(pay){
  const host=pay.action, no=pay.args.p_request_no;
  const box=add(host,'section','','pvExtra');
@@ -226,34 +311,6 @@ async function extraOrder(pay){
    }
   }
  }
- function edit(){
-  box.replaceChildren();
-  pay.extraPending=true;host.querySelector('.track-accept').style.display='none';
-  add(box,'strong',t('Siparişime ürün ekle','Add to my order'));
-  add(box,'small',t('Teslimat bilgilerin aynı kalır. Ek fiyatı onaylayana kadar sipariş tutarın değişmez.','Delivery details stay the same. Your total changes only after approval.'));
-  const form=add(box,'form'),rows=add(form,'div');
-  function line(){
-   const row=add(rows,'fieldset');
-   function input(label,key,max){
-    const x=add(add(row,'label',label),'input');x.name=key;x.maxLength=max;x.required=key!=='note';return x
-   }
-   const product=input(t('Ürün adı','Product name'),'product',200);
-   product.pattern='.*\\S.*';
-   const q=input(t('Adet','Quantity'),'qty',5);q.type='number';q.min=1;q.max=10000;q.value=1;
-   input(t('Marka, model, beden veya ürün bağlantısı','Brand, model, size or product link'),'note',600);
-   btn(row,t('Ürünü kaldır','Remove'),()=>{row.remove();if(!rows.children.length)line();plus.disabled=false},'muted');
-   plus.disabled=rows.children.length>=30;
-   product.focus({preventScroll:true})
-  }
-  const plus=btn(form,t('+ Başka ürün ekle','+ Add another item'),line,'muted');line();
-  const send=add(form,'button',t('Ek fiyat teklifi iste','Request a quote'));send.type='submit';
-  btn(form,t('Vazgeç','Back'),draw,'muted');
-  form.onsubmit=e=>{
-   e.preventDefault();
-   const items=Array.from(rows.children,row=>({name:row.elements.product.value.trim(),qty:+row.elements.qty.value,note:row.elements.note.value.trim()}));
-   run('ask',{items,rev:state.rev})
-  }
- }
  function draw(){
   box.replaceChildren();
   const go=host.querySelector('.track-accept');
@@ -264,7 +321,13 @@ async function extraOrder(pay){
    add(box,'small',t('Eklenen ürünler','Added items')+' · '+tl(state.added));
    add(box,'strong',t('Toplam teklif','Quote total')+' · '+tl(state.base))
   }
-  if(!state.token){btn(box,t('+ Siparişime ürün ekle','+ Add to my order'),edit);return}
+  if(!state.token){
+   if(!state.added)box.classList.add('pvExtraBare');
+   const cta=btn(box,'',()=>choose({no,rev:state.rev,owner:pay.owner,phone:pay.args.p_phone,list:pmFromList,rows:[]}), 'pvExtraStart');
+   cta.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4zM4 7v10l8 4V11m8-4v5M15 18h7m-3.5-3.5v7"/></svg>';
+   add(cta,'span',t('Siparişime ürün ekle','Add to my order'));return
+  }
+  box.classList.remove('pvExtraBare');
   const priced=state.amount>0;
   add(box,'strong',priced?t('Ek fiyat teklifin hazır','Your quote is ready'):t('Ek ürün talebin inceleniyor','Awaiting a quote'));
   state.items.forEach((x,i)=>add(box,'div',x.qty+' × '+x.name+' '+(x.note||'')+(priced?' · '+tl(Math.round(x.qty*state.prices[i]*100)/100):'')));
@@ -279,5 +342,5 @@ async function extraOrder(pay){
  }
  await run()
 }
-return {show,preview,summary,finish,receipt,extraOrder}
+return {show,preview,summary,finish,receipt,extraOrder,leaveExtra,setupExtra,submitExtra,get choosing(){return !!selection}}
 })();

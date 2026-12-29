@@ -86,9 +86,19 @@
 #shipDemoPayAction .pvExtra{margin:14px 0;border:1px solid #d9e4ed;border-radius:14px;padding:14px;background:#fff;color:#0d2943;font-size:14px;line-height:1.5;overflow-wrap:anywhere;text-align:left}
 #shipDemoPayAction .pvExtra :is(strong,small,label){display:block;margin:5px 0;font-size:14px}
 #shipDemoPayAction .pvExtra small{color:#52687a;font-size:13px}
-.pvExtra fieldset{min-width:0;margin:12px 0;padding:12px;border:0;border-radius:12px;background:#f3f7fb}
 #shipDemoPayAction .pvExtra :is(input,button){box-sizing:border-box;display:block;width:100%;min-height:44px;border-radius:9px;padding:10px;margin:6px 0;font:inherit;border:1px solid #ccd9e4;background:white;color:#102a43}
 #shipDemoPayAction .pvExtra input{font-size:16px}
 #shipDemoPayAction .pvExtra button{background:#102d47;color:white;font-weight:700;cursor:pointer}
 #shipDemoPayAction .pvExtra button.muted{background:#fff;color:#12324b}
 .pvExtra .extraError{color:#a53112}
+#shipDemoPayAction .pvExtra.pvExtraBare{padding:0;border:0;background:none}
+#shipDemoPayAction .pvExtra button.pvExtraStart{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;background:#fff7f1;border:1px solid #ffd2b3;border-radius:12px;color:#102d47;font-weight:700;transition:background .18s,border-color .18s}
+#shipDemoPayAction .pvExtra .pvExtraStart:hover{background:#ffefe3;border-color:#fa7e43}
+.pvExtraStart svg{width:24px;height:24px;stroke:#d6470b;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pvExtraStart::after{content:"";width:8px;height:8px;border:solid #cc430b;border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:auto}
+.pvChoosing :is(#categories,#requestForm)>.journey,.pvExtraMore[hidden]{display:none!important}
+.pvOrderContext{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:980px;margin:0 auto 22px;text-align:left;color:#102d47;font-size:14px}
+.pvOrderContext strong{margin-right:auto}
+.pvOrderContext button,#productForm .pvExtraMore{background:white;color:#153654;border:1px solid #d5e0e9;border-radius:10px;padding:12px;font:inherit;font-weight:650;overflow-wrap:anywhere;cursor:pointer}
+.pvOrderContext button:not(:first-of-type){width:100%;color:#ad3a09;background:#fff5ee}
+#productForm .pvExtraMore{display:block;width:100%;margin-top:12px;font-size:14px}

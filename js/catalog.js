@@ -75,9 +75,10 @@ let selectedCategory = "";
 let editItem=null;
 let retainedPhoto=null;
 
-function hideAll() {
+function hideAll(keepExtra=false) {
   document.getElementById('crewStore').style.display='none';
   window.pvRoute?.leaving();
+  if(keepExtra!==true)window.pvCrew?.leaveExtra();
   window.pvHubPage?.leave();
   if(document.getElementById('tracking').style.display==='block')pmResetLookup();
   window.pvClose?.();
@@ -93,7 +94,7 @@ function hideAll() {
 }
 
 function showCategories() {
-  hideAll();
+  hideAll(true);
   document.getElementById("categories").style.display = "block";
   window.scrollTo(0, 0);
 }
@@ -106,7 +107,7 @@ function showHome() {
 }
 
 function selectCategory(category) {
-  hideAll();
+  hideAll(true);
   selectedCategory=category;editItem=null;retainedPhoto=null;
 
   document.getElementById("requestForm").style.display = "block";
@@ -120,7 +121,7 @@ function selectCategory(category) {
   updatePhotoPreview();
   clearMessage();
   window.pvSetup?.(category);
-  window.pvDraft?.restoreProduct(category);
+  if(!window.pvCrew?.setupExtra())window.pvDraft?.restoreProduct(category);
 
   window.scrollTo(0, 0);
 }

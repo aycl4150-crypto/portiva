@@ -17,6 +17,7 @@ window.pvDraft=(()=>{
   by('pageTop').after(msg);
  }
  function capture(){
+  if(window.pvCrew?.choosing)return;
   if(!ready||by('requestForm').style.display!=='block'||!selectedCategory||submitted)return;
   const form=by('productForm');
   const values=Object.fromEntries(new FormData(form));delete values.photo;

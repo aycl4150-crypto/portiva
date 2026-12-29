@@ -43,7 +43,7 @@ async function prLoadPayment(action,no,phone,snapshot=null){
    toggle.onclick=()=>{action.querySelector('[role=alert]')?.remove();pay.points=0;coupon=coupon?null:list[pick.selectedIndex];render()};
   }
   render();await pay.preview;
-  if(current()&&pay===prPayment)void pvCrew.extraOrder(pay);
+  if(current()&&pay===prPayment)await pvCrew.extraOrder(pay);
   action.querySelector('.track-accept').onclick=()=>{if(current()&&pay===prPayment)showShipDemoPayment()};
  }catch{
   if(!current())return;

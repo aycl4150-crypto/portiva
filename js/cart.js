@@ -73,6 +73,7 @@ document.getElementById("productForm").addEventListener("submit", function(e) {
       item[key] = valueFrom(this,key);
     }
     if (!item.product_name) throw new Error("Ürün adını yaz.");
+    if(window.pvCrew?.choosing)return window.pvCrew.submitExtra(item,e.submitter?.classList.contains('pvExtraMore'));
     window.pvDraft?.submitted();
     const target=cart.indexOf(editItem);
     if(target>=0) cart.splice(target,1,item);
