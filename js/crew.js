@@ -102,7 +102,9 @@ function giftGoals(panel,d,pay,left){
  const net=Math.round(Number(d.net)*100),earned=Number(d.earned);
  if(!d.known||!(earned>0&&net>0))return;
  const extra=Math.ceil(gap*net/earned);
- if(extra*5>net)return;
+ // At 75% progress, allow up to 50% extra spend instead of 20%.
+ const closeToGoal=left*4>=r.pts*3;
+ if(extra*(closeToGoal?2:5)>net)return;
  const box=add(panel,'section','','crewGoals');
  add(box,'strong',t('Hediyene çok az kaldı!','Almost there!'));
  const row=add(box,'div','','crewGoal');
@@ -112,6 +114,8 @@ function giftGoals(panel,d,pay,left){
  add(info,'b',t(gap+' puan kaldı',gap+' points to go')+' · '+left+' / '+r.pts+' P');
  const meter=add(info,'progress');
  meter.max=r.pts;meter.value=left;meter.setAttribute('aria-label',name(r.sku));
+ const progress=Math.floor(left*100/r.pts);
+ add(info,'small',t('Hedefe ilerlemen · %'+progress,progress+'% of goal reached'));
  const amount=tl(extra/100);
  add(row,'span',pay.points>=gap?t('Puan indirimini kaldırarak bu hediyeyi seçebilirsin.','Remove your points discount to choose this gift.'):
  t('Yaklaşık '+amount+' daha alışveriş yaparak bu hediyeye ulaşabilirsin.','Spend about '+amount+' more to reach this reward.'));
