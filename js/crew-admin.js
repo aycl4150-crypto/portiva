@@ -35,8 +35,17 @@ window.crewAdmin=(()=>{
  }
  function draw(data){
   const list=add(dialog,'div');
-  for(const item of data.products){
-   const f=add(list,'form');const info=add(f,'strong',title(item.sku));add(info,'div','Stok · '+item.stock);
+  const neck=data.products.find(r=>r.sku==='neck');
+  if(!neck){
+   const warning=add(list,'div');warning.className='crewSlip';
+   add(warning,'strong','Boyunluk · Kurulum bekliyor');
+   add(warning,'p','Mağaza verisinde neck kaydı bulunamadı. Supabase’de boyunluk SQL güncellemesini çalıştırıp paneli yeniden açın. Kayıt zaten varsa pv_crew fonksiyonunun admin sonucunu kontrol edin.');
+  }
+  for(const item of neck?[neck,...data.products.filter(r=>r!==neck)]:data.products){
+   const f=add(list,'form');const info=add(f,'strong',title(item.sku));if(item.sku==='neck'){
+    const photo=document.createElement('img');photo.src='./assets/crew/7.webp?v=2';photo.alt='';photo.width=photo.height=52;photo.style.cssText='display:block;border-radius:9px;margin-bottom:6px';info.prepend(photo);
+   }
+   add(info,'div','Stok · '+item.stock);
    function field(name,value,min=1,step=1){
     const i=add(add(f,'label',name),'input');i.type='number';i.value=value;i.min=min;i.step=step;i.required=true;return i
    }
