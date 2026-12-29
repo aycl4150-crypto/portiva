@@ -759,6 +759,7 @@ async function fetchRequests(){
  try {
    itemGroups = await loadItemRows();
    await loadSavedQuotes();
+   await window.crewAdmin?.load();
    await loadQuoteDecisions();
  } catch (itemsError) {
    updateStats();
@@ -1081,6 +1082,7 @@ async function renderRequests(live=false){
   details.id="request-details-"+String(r.id).replace(/[^a-zA-Z0-9-]/g,"");
   while(head.nextSibling)details.appendChild(head.nextSibling);
   card.appendChild(details);
+  window.crewAdmin?.label(card,r.id);
   if(['Teslim Edildi','Tamamlandı'].includes(r.status)){
    const review=document.createElement('section');review.className='quote-panel';const btn=document.createElement('button');btn.type='button';btn.textContent='Müşteri değerlendirmesini görüntüle';const output=document.createElement('p');review.append(btn,output);details.prepend(review);
    btn.onclick=async()=>{btn.disabled=true;try{const {data,error}=await db.rpc('pv_review_admin',{p_no:r.request_no});if(error)throw error;output.textContent=data?`Hizmet: ${data.service}/5 · Ürün: ${data.product}/5 · Teslimat: ${data.delivery}/5 — ${data.comment||'Yorum yok'}`:'Henüz değerlendirme yok.';}catch(e){output.textContent='Değerlendirme alınamadı: '+e.message;}finally{btn.disabled=false;}};
@@ -1305,7 +1307,8 @@ async function renderRequests(live=false){
    try{
     const {error}=await db.rpc("shipshop_save_quote",{p_request_id:r.id,p_items:entries,p_note:card.querySelector(".quote-note").value.trim()});
     if(error)throw error;
-    feedback.textContent="Teklif kaydedildi. Fiyatlar sayfa yenilendiğinde de görüntülenecek ve müşteri sorgulamasında satış fiyatları gösterilecek.";feedback.className="inline-feedback success";
+    const crewOK=await window.crewAdmin?.sync();
+    feedback.textContent=!crewOK?"Teklif kaydedildi. Puan hesabı eşitlenemedi. PORTIVA Mağazası ekranından tekrar eşitleyin.":"Teklif kaydedildi. Fiyatlar sayfa yenilendiğinde de görüntülenecek ve müşteri sorgulamasında satış fiyatları gösterilecek.";feedback.className="inline-feedback success";
     r.quote_note=card.querySelector(".quote-note").value.trim();
     card.querySelectorAll('.item-title .pv-research,.decision-box.rejected').forEach(el=>el.remove());
     delete quoteDecisions[r.id];
@@ -1797,6 +1800,7 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
   const prior=new Map(base.map(r=>[r.id,r]));
   const changed=data.filter(r=>!prior.has(r.id)||Object.keys(r).some(k=>prior.get(r.id)[k]!==r[k]));
   if(!changed.length&&base.length===data.length)return;
+  await window.crewAdmin?.load();if(!current())return;
   const updated=new Map(),groups={};
   for(let i=0;i<changed.length;i+=80){
    const ids=changed.slice(i,i+80).map(r=>r.id);
@@ -1821,6 +1825,6 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
 
 })();
 </script>
-<script src="./js/hub.js"></script></body>
+<script src="./js/crew-admin.js"></script><script src="./js/hub.js"></script></body>
 
 </html>

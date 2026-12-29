@@ -1,0 +1,71 @@
+#crewNav{margin-left:auto;font-weight:750;color:#bd3b0c;gap:6px;font-size:13px}
+#crewNav+.pv-guide{margin-left:0}
+@media(min-width:930px){#siteNav .pv-nav{gap:clamp(9px,1.6vw,28px)}}
+@media(min-width:930px) and (max-width:1160px){#siteNav .pv-nav{gap:9px}#siteNav .pv-nav button{font-size:12px;gap:4px}#crewNav svg{display:none}}
+@media(max-width:929px){#crewNav{margin:0;grid-column:1/-1}}
+#shipAuthMember .crewAccount{color:white;font-size:13px;font-weight:700;padding:6px 12px;border:1px solid #ffffff55;border-radius:9px;background:#09223b99;margin-top:12px}
+#crewStore{color:#0b2239;padding-bottom:48px}
+.crewCrumb,.crewTools,.crewLine,.crewActions,.crewInput,.crewGift,.crewBanner,.crewLog>div{display:flex;align-items:center;gap:12px}
+.crewCrumb{font-size:13px;padding:22px 0;color:#52687b}
+.crewCrumb strong{color:#102b45}
+.crewBanner{justify-content:space-between;padding:clamp(22px,4vw,52px);background:linear-gradient(105deg,#071e33 20%,#103352e6 70%,#102a43aa),url(1.webp) center 66%/cover;color:white;border-radius:20px;margin-bottom:16px}
+#crewStore h1{color:white;font-size:clamp(28px,3.4vw,48px);line-height:1.15;letter-spacing:-.045em;margin:10px 0}
+.crewBanner p{font-size:15px;color:#dfebf4;margin:0}
+.crewBanner small{font-size:11px;font-weight:750;letter-spacing:.17em;color:#ffb492}
+.crewWallet{display:grid;gap:4px;border:1px solid #ffffff40;padding:20px 25px;border-radius:16px;background:#092038a6;min-width:205px}
+.crewWallet strong{font-size:30px;color:white}
+.crewWallet small{letter-spacing:0;font-size:13px;color:white}
+.crewWallet span{font-size:13px;color:#d3e6f5}
+#crewStore .crewWallet button{color:white}
+.crewLog{background:white;padding:15px 20px;border:1px solid #dce5ed;border-radius:12px;margin:8px 0;font-size:14px}
+.crewLog summary{cursor:pointer;font-weight:700}
+.crewLog p,.crewNote{color:#53677b;font-size:14px;line-height:1.65;margin:12px 0}
+.crewLog>div{border-top:1px solid #edf0f3;flex-wrap:wrap;margin-top:12px;padding-top:12px}
+.crewLog>div span{margin-left:auto}
+.crewTools,.crewLine{justify-content:space-between;flex-wrap:wrap}
+.crewTools{margin:30px 0 16px}
+#crewStore h2{margin:0;font-size:24px;letter-spacing:-.03em}
+#crewStore select,.crewPay select,.crewPay input{background:white;color:#112e49;border:1px solid #ccd9e4;border-radius:10px;font:inherit;padding:10px;min-width:0;max-width:100%;font-size:14px}
+.crewGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.crewGrid article{background:white;border-radius:17px;overflow:hidden;border:1px solid #dfe6ed;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.crewGrid article>div{display:flex;flex-direction:column;flex:1;padding:18px;gap:6px}
+.crewGrid img{width:100%;height:auto;display:block;aspect-ratio:1}
+#crewStore h3{color:#0d263e;margin:0;font-size:18px;line-height:1.22;letter-spacing:-.025em}
+.crewGrid small{color:#536980;font-size:13px;line-height:1.4}
+.crewGrid strong{font-size:15px;margin-top:8px}
+.crewGrid em,.crewLine b{display:inline-block;font-style:normal;font-weight:750;border-radius:7px;background:#fff1e9;color:#b43c0d;padding:4px 7px}
+.crewActions{margin-top:auto;padding-top:9px;gap:6px;flex-wrap:wrap}
+#crewStore .crewActions button,#crewStore .crewOrders,.pm .crewPay button,.crewPay button{flex:1;justify-content:center;background:#0b2943;color:white;min-height:42px;padding:10px 13px;border:0;border-radius:10px;font-weight:700;font-size:14px}
+#crewStore button:disabled,.pm .track-accept:disabled{background:#ebf0f5;color:#556b7f;cursor:default}
+.crewPay{border:1px solid #d7e3ed;border-radius:14px;padding:16px;margin:14px 0;color:#0c2843;background:#f7fafc;font-size:14px}
+.crewPay p{background:#e5f7ef;color:#086745;padding:11px 13px;border-radius:9px;margin:12px 0 18px;font-weight:650}
+.crewInput{margin-top:12px}.crewInput input{width:42%;font-size:16px}
+.crewGift{padding:10px 0;border-top:1px solid #dfe8ee;flex-wrap:wrap}
+.crewGift img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+.crewGift>div{flex:1;min-width:80px}
+#shipDemoPayAction .crewGift button{flex:none;padding:9px 12px}
+#shipDemoPayAction .crewGift .selected{background:white;color:#aa3710;border:1px solid #e4cbbe}
+#prAmount{flex-wrap:wrap}#prAmount small{width:100%;font-weight:500;font-size:13px}
+@media(hover:hover){.crewGrid article:hover{transform:translateY(-3px);box-shadow:0 12px 28px #0b233817}}
+@media(prefers-reduced-motion:no-preference){.crewGrid article,.crewGift{animation:crewIn .24s ease-out both}@keyframes crewIn{from{opacity:0;transform:translateY(5px)}to{opacity:1}}}
+@media(max-width:1020px){.crewGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(max-width:740px){.crewGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.crewGrid article>div{padding:12px}#crewStore h3{font-size:16px}.crewGrid strong{font-size:14px}.crewBanner{display:block}.crewWallet{margin-top:16px;padding:12px 16px;grid-template-columns:1fr auto;align-items:center}.crewWallet span{grid-column:1/-1}.crewWallet strong{font-size:23px}.crewActions select{width:100%}#crewStore h2{font-size:20px}.crewTools{margin:22px 0 12px}.crewGrid small{font-size:12px}.crewPay{padding:12px}.crewGift{gap:7px}.crewGift img{width:44px;height:44px}}
+#crewStore{text-align:left}
+#crewStore button{cursor:pointer;font-family:inherit}
+#crewStore button:disabled{cursor:default}
+#crewStore .crewCrumb button,#crewStore .crewWallet button{background:none;border:none;font:inherit;padding:0;color:inherit}
+#crewStore .crewWallet button{font-weight:700}
+#crewStore .crewActions button,#crewStore .crewOrders{border-radius:9px}
+#crewStore .crewActions button:not(:disabled):hover,#crewStore .crewOrders:hover{background:#1b4668}
+#crewStore .crewWallet span{color:#ecf4fa}
+#crewStore .crewBanner{background-position:center 25%}
+#crewStore .crewGrid article>div{text-align:left}
+#crewStore .crewGrid strong{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#crewStore .crewLog summary{display:flex;align-items:center;justify-content:space-between;list-style:none}
+#crewStore .crewLog summary::-webkit-details-marker{display:none}
+#crewStore .crewLog summary:after{content:"+";font-size:18px;color:#b43c0d}
+#crewStore .crewLog[open] summary:after{content:"−"}
+#shipDemoPayAction .crewGift small{margin:3px 0}
+#shipDemoPayAction .crewGift strong{font-size:14px}
+#shipDemoPayAction .crewPay input{width:42%;padding:10px;min-height:44px}
+@media(max-width:400px){#crewStore .crewTools select{width:100%}.crewGrid .crewActions button{font-size:13px}#crewStore .crewWallet{min-width:0}}

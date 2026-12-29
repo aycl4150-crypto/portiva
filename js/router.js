@@ -5,7 +5,7 @@ function pvUnique(){
 }
 window.pvRoute=(()=>{
  const $=pmBy,root=new URL(document.baseURI);
- const titles={hesabim:['Hesabım','My account'],
+ const titles={'portiva-magazasi':['PORTIVA Mağazası','PORTIVA Store'],hesabim:['Hesabım','My account'],
   '':['Ana sayfa','Home'],'siparis-olustur':['Sipariş oluştur','New order'],urun:['Ürün talebi','Product request'],
   sepetim:['Sepetim','My cart'],teslimat:['Teslimat bilgileri','Delivery details'],basarili:['Talebin alındı','Request received'],
   'siparis-takip':['Sipariş takibi','Track order'],'siparis-detayi':['Sipariş detayı','Order details'],odeme:['Ödeme','Payment'],
@@ -13,7 +13,7 @@ window.pvRoute=(()=>{
   'siparis-bagla':['Sipariş bağla','Link order'],
   'bildirim-merkezi':['Bildirim Merkezi','Notifications'],kuponlarim:['Kuponlarım','My coupons'],'destek-merkezi':['Destek Merkezi','Support'],'veri-tasarrufu':['Veri Tasarrufu','Data saver']
  };
- const english={"siparis-olustur": "create-order", "urun": "product", "sepetim": "cart", "teslimat": "delivery", "basarili": "success", "siparis-takip": "track-order", "siparis-detayi": "order-details", "odeme": "payment", "giris": "login", "kayit": "register", "profil": "profile", "siparislerim": "orders", "siparis-bagla": "link-order", "hesabim": "account", "bildirim-merkezi":"notifications", "kuponlarim":"coupons", "destek-merkezi":"support", "veri-tasarrufu":"data-saver", "": ""};
+ const english={"portiva-magazasi":"crew-store","siparis-olustur": "create-order", "urun": "product", "sepetim": "cart", "teslimat": "delivery", "basarili": "success", "siparis-takip": "track-order", "siparis-detayi": "order-details", "odeme": "payment", "giris": "login", "kayit": "register", "profil": "profile", "siparislerim": "orders", "siparis-bagla": "link-order", "hesabim": "account", "bildirim-merkezi":"notifications", "kuponlarim":"coupons", "destek-merkezi":"support", "veri-tasarrufu":"data-saver", "": ""};
  const enCats=['electronics','clothing','personal-essentials','technical-supplies','food-and-drinks','other'];
  const cats=['elektronik','giyim','kisisel-ihtiyaclar','teknik-malzemeler','yiyecek-icecek','diger'];
  const names=Object.keys(fields),members=['hesabim','profil','siparislerim','siparis-bagla','bildirim-merkezi','kuponlarim','destek-merkezi','veri-tasarrufu'],auth=['giris','kayit'];
@@ -27,6 +27,7 @@ window.pvRoute=(()=>{
  let offsets=get('positions')||{},privateData=get('views')||{};
  function clearPrivate(){privateData={};set('views',{})}
  function screen(){
+  if(block('crewStore'))return 'portiva-magazasi';
   if(block('shipAccount'))return !shipAccountUser?(shipAccountMode==='register'?'kayit':'giris'):window.pvHubPage?.page()||(window.pvOverview?'hesabim':null)||(pvProfileActive?'profil':pmBinding?'siparis-bagla':'siparislerim');
   if(block('tracking'))return $('shipDemoPayOverlay').style.display==='flex'?'odeme':pmDetail&&currentShipShopOffer?'siparis-detayi':'siparis-takip';
   for(const [id,page] of Object.entries({categories:'siparis-olustur',requestForm:'urun',cartSection:'sepetim',checkoutSection:'teslimat',success:'basarili'}))if(block(id))return page;
@@ -126,6 +127,7 @@ window.pvRoute=(()=>{
      else $('successSummary').innerText=data.summary;
      $('copyFeedback').textContent='';break;
     case 'bildirim-merkezi':case 'kuponlarim':case 'destek-merkezi':case 'veri-tasarrufu':window.pvHubPage.restore(page);break;
+    case 'portiva-magazasi':pvCrew.show();break;
     case 'hesabim':pvAccountHome();break;
     case 'profil':pvOpenProfile();break;
     case 'siparislerim':showShipAccount(true);break;
@@ -149,7 +151,9 @@ window.pvRoute=(()=>{
       if(data.choice&&sel&&[...sel.options].some(o=>o.value===data.choice)){
        sel.value=data.choice;document.querySelector('.prPick button').click();
       }
-      if(page==='odeme'&&prPayment&&(!data.choice||prPayment.id===data.choice))showShipDemoPayment();
+      if(prPayment?.preview)await prPayment.preview;
+     if(turn!==seq)return;
+     if(page==='odeme'&&prPayment&&(!data.choice||prPayment.id===data.choice))showShipDemoPayment();
      }
      break;
     }

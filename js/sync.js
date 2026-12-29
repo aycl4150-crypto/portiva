@@ -91,10 +91,10 @@
     const pay=prPayment,action=pmBy('shipDemoPayAction');
     if(u&&action)tasks.push(rpc('pv_demo_options',args).then(info=>{
      if(!info||!active()||pay!==prPayment||!action.isConnected||action.liveState===JSON.stringify(info))return;
-     const chosen=pay?.id,selected=action.querySelector('select')?.value;
+     const chosen=pay?.id,selected=action.querySelector('.prPick select')?.value;
      prPayment=null;
      return prLoadPayment(action,no,phone,info).then(()=>{
-      const pick=action.querySelector('select');
+      const pick=action.querySelector('.prPick select');
       if(pick&&info.coupons.some(c=>c.id===selected)){
        pick.value=selected;if(chosen===selected)action.querySelector('.prPick button').click();
       }

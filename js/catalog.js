@@ -76,6 +76,7 @@ let editItem=null;
 let retainedPhoto=null;
 
 function hideAll() {
+  document.getElementById('crewStore').style.display='none';
   window.pvRoute?.leaving();
   window.pvHubPage?.leave();
   if(document.getElementById('tracking').style.display==='block')pmResetLookup();

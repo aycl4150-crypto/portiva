@@ -16,18 +16,19 @@ async function prLoadPayment(action,no,phone,snapshot=null){
    const r=data.receipt;
    action.innerHTML=`<b style="color:#17643a">✓ ${t('Demo ödeme tamamlandı','Demo payment completed')}</b>`+
     (r?`<div class="prBill"><div>${t('Kupon indirimi','Coupon discount')} <b>−${trackMoney(r.discount)}</b></div><div>${t('Demo ödeme tutarı','Demo payment amount')} <b>${trackMoney(r.net)}</b></div></div>`:'');
+   void pvCrew.receipt(action,args,current);
    return;
   }
   if(!(due>0)){action.textContent=t('Ödenecek tutar kalmadı.','No remaining balance.');return}
   let coupon=null;
-  const pay={args,offer,current,owner,net:due,id:null,action};
+  const pay={saving:discount,args,offer,current,owner,net:due,id:null,action};
   prPayment=pay;
   action.innerHTML=(list.length?`<div class="prTicket">
    <div class="prHead"><b>${t('İndirim kuponlarım','My coupons')} · ${list.length}</b><span>${t('%10 indirim','10% off')}</span></div>
    <div class="prPick"><select aria-label="${t('Kupon seç','Select coupon')}"></select><button type="button"></button></div>
    <small>${t('Ödeme başına bir kupon kullanabilirsin. Kuponun yalnızca demo ödeme tamamlandığında kullanılır.','One coupon per payment. It is used only when demo payment is complete.')}</small>
   </div>`:'')+`<div class="prBill" aria-live="polite"></div><button type="button" class="track-accept">${t('Ödeme Yap (Demo)','Pay Now (Demo)')}</button>`;
-  const pick=action.querySelector('select'),toggle=action.querySelector('.prPick button');
+  const pick=action.querySelector('.prPick select'),toggle=action.querySelector('.prPick button');
   const render=()=>{
    pay.net=coupon?Math.round((due-discount)*100)/100:due;pay.id=coupon?.id||null;
    if(pick){
@@ -35,12 +36,13 @@ async function prLoadPayment(action,no,phone,snapshot=null){
     toggle.setAttribute('aria-pressed',String(!!coupon));window.pvRoute?.rememberView();
    }
    action.querySelector('.prBill').innerHTML=(coupon?`<div>${t('Kalan tutar','Balance')} <b>${trackMoney(due)}</b></div><div class="prSaving">${t('Kupon indirimi (%10)','Coupon discount (10%)')} <b>−${trackMoney(discount)}</b></div>`:'')+`<div>${t('Ödenecek tutar','Amount due')} <b>${trackMoney(pay.net)}</b></div>`;
+   pay.preview=pvCrew.preview(pay);
   };
   if(pick){
    list.forEach((c,i)=>pick.add(new Option((c.kind==='campaign'?t('Kampanya','Campaign'):c.kind==='welcome'?t('Hoş geldin','Welcome'):t('Referans','Referral'))+' · '+(i+1),c.id)));
-   toggle.onclick=()=>{action.querySelector('[role=alert]')?.remove();coupon=coupon?null:list[pick.selectedIndex];render()};
+   toggle.onclick=()=>{action.querySelector('[role=alert]')?.remove();pay.points=0;coupon=coupon?null:list[pick.selectedIndex];render()};
   }
-  render();
+  render();await pay.preview;
   action.querySelector('.track-accept').onclick=()=>{if(current()&&pay===prPayment)showShipDemoPayment()};
  }catch{
   if(!current())return;
@@ -51,8 +53,9 @@ async function prLoadPayment(action,no,phone,snapshot=null){
 }
 
 function showShipDemoPayment(){
- if(!prPayment?.current())return;
+ if(!prPayment?.current()||!prPayment.ready)return;
  pmBy('prAmount').innerHTML=pmText('Ödenecek tutar','Amount due')+'<b>'+trackMoney(prPayment.net)+'</b>';
+ pvCrew.summary(pmBy('prAmount'),prPayment);
  const english=shipLang==='en';
  const overlay=document.getElementById('shipDemoPayOverlay');
  if(!overlay)return;
@@ -72,10 +75,10 @@ async function simulateShipDemoPayment(){
  const output=document.querySelector('#shipDemoPayOverlay [data-demo-result]');
  const btn=document.querySelector('#shipDemoPayOverlay [data-demo-submit]');
  const pay=prPayment;
- if(!pay?.current()||btn.disabled)return;
+ if(!pay?.current()||!pay.ready||btn.disabled)return;
  btn.disabled=true;
  try{
-  const {data,error}=await supabaseClient.rpc('pv_demo_finish',{...pay.args,p_coupon:pay.id,p_expected:pay.net});
+  const {data,error}=await pvCrew.finish(pay);
   if(!pay.current()||prPayment!==pay)return;
   if(error||!data?.ok)throw error;
   const prep=await supabaseClient.rpc('pv_auto_prepare',{p_no:pay.args.p_request_no});
@@ -92,7 +95,7 @@ async function simulateShipDemoPayment(){
    await prLoadPayment(pay.action,pay.args.p_request_no,pay.args.p_phone);
    if(pay.current()&&prPayment?.action===pay.action){
     const note=document.createElement('small');note.role='alert';note.style.color='#a23314';
-    note.textContent=pmText('Ödeme tamamlanamadı. Güncel tutarı ve kupon seçimini kontrol et.','Payment failed. Check the refreshed amount and coupon selection.');
+    note.textContent=pmText('Ödeme tamamlanamadı. Stok, puan ve kupon bilgilerini kontrol edip tekrar seç.','Payment failed. Check the refreshed amount and coupon selection.');
     pay.action.prepend(note);
    }
   }

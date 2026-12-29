@@ -1,0 +1,146 @@
+window.pvCrew=(()=>{
+const t=pmText,root=pmBy('crewStore'),nav=pmBy('crewNav');
+const link=document.createElement('link');link.rel='stylesheet';link.href='assets/crew/store.css';document.head.append(link);
+const ids=['cap','beanie','mask','keys','shirt','flask','bag'];
+const names=['Şapka','Bere','Kar Maskesi','Anahtarlık Seti','T-Shirt','Termos','Sırt Çantası'];
+const en=['Cap','Beanie','Balaclava','Keyring set','T-Shirt','Travel flask','Backpack'];
+const model=s=>s.split('-')[0],name=s=>t(names,en)[ids.indexOf(model(s))]+(s.includes('-')?' · '+s.slice(6):'');
+const tl=v=>Number(v).toLocaleString('tr-TR')+' TL';
+function add(p,tag,text='',cls=''){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;p.append(e);return e}
+function btn(p,text,fn,cls){const e=add(p,'button',text,cls);e.type='button';e.onclick=fn;return e}
+function img(p,i){const e=add(p,'img');e.src='assets/crew/'+i+'.webp';e.alt='PORTIVA '+name(ids[i]);e.width=e.height=418}
+async function read(op,a={}){const {data,error}=await supabaseClient.rpc('pv_crew',{op,a});if(error||!data)throw Error('crew');return data}
+function size(p,rows,fn){
+ const x=add(p,'select');x.ariaLabel=t('Beden','Size');
+ for(const r of rows){const o=new Option(r.sku.slice(6),r.sku);o.disabled=!r.available;x.add(o)}
+ x.value=(rows.find(r=>r.available)||rows[0]).sku;x.onchange=()=>fn(rows.find(r=>r.sku===x.value))
+}
+function variants(d,id){const sizes=['S','M','L','XL','XXL'];return d.products.filter(r=>model(r.sku)===id).sort((a,b)=>sizes.indexOf(a.sku.slice(6))-sizes.indexOf(b.sku.slice(6)))}
+let seq=0;
+function show(){hideAll();root.style.display='block';window.scrollTo(0,0);store();window.pvRoute?.schedule()}
+async function store(){
+ const version=++seq,user=shipAccountUser?.id;
+ root.replaceChildren();const crumb=add(root,'div','','crewCrumb');
+ btn(crumb,t('Ana Sayfa','Home'),showHome);add(crumb,'span','›');add(crumb,'strong',t('PORTIVA Mağazası','PORTIVA Store'));
+ const banner=add(root,'div','','crewBanner'),copy=add(banner,'div');
+ add(copy,'small','PORTIVA   /   CREW COLLECTION');
+ add(copy,'h1',t('PORTIVA Mağazası','PORTIVA Store'));
+ add(copy,'p',t('Puanlarınla seç, siparişinle ücretsiz teslim al.','Choose gifts with points and receive them with your order.'));
+ const wallet=add(banner,'div','','crewWallet');
+ if(!user)btn(wallet,t('Puanların için giriş yap','Sign in to view points'),()=>showShipAccount());
+ const wait=add(root,'p',t('Koleksiyon yükleniyor…','Loading collection…'));
+ let d;
+ try{d=await read('wallet')}catch{if(wait.isConnected){wait.textContent=t('Mağazaya bağlanılamadı. ','Store unavailable. ');btn(wait,t('Yenile','Retry'),store)}return}
+ if(version!==seq||user!==shipAccountUser?.id)return;
+ wait.remove();
+ if(user){
+  add(wallet,'small',t('Kullanılabilir puan','Available points'));add(wallet,'strong',d.balance+' P');add(wallet,'span',d.pending+' P '+t('teslimat bekliyor','pending delivery'));
+  const log=add(root,'details','','crewLog');add(log,'summary',t('Puan hareketlerim','My points history'));
+  if(!d.history?.length)add(log,'p',t('Henüz puan hareketin yok.','No points activity yet.'));
+  for(const h of d.history||[]){
+   const row=add(log,'div');add(row,'strong',h.num+' · '+(h.voided?t('İptal','Cancelled'):h.delivered?t('Teslim edildi','Delivered'):t('Bekliyor','Pending')));
+   add(row,'span','+'+h.earned+' P   /   −'+(h.spent+h.giftpts)+' P');
+   if(h.gifts.length)add(row,'small',h.gifts.map(name).join(', '));
+   if(!h.voided&&h.expires&&h.leftpts>0)add(row,'small',t('Son kullanım ','Expires ')+new Date(h.expires).toLocaleDateString(t('tr-TR','en-GB')));
+  }
+ }
+ const how=add(root,'details','','crewLog');add(how,'summary',t('Puanlarımı nasıl kullanırım?','How do points work?'));
+ add(how,'p',t('1 P = 1 TL. En az 10 puanla, kupondan kalan tutarın %10’una kadar indirim yapabilirsin. Siparişe göre %2’ye kadar kazanırsın. Yeni puanlarını hemen hediye için kullanabilir, kalanını teslimattan itibaren 12 ay içinde harcayabilirsin.','1 P = 1 TL. Apply at least 10 points for up to 10% off after coupons. Earn up to 2%. Use new points for gifts now. Remaining points expire 12 months after delivery.'));
+ const tools=add(root,'div','','crewTools');add(tools,'h2',t('Koleksiyon','Collection'));const grid=add(root,'div','','crewGrid');
+ const filter=add(tools,'select');filter.ariaLabel=t('Ürün filtresi','Product filter');
+ filter.add(new Option(t('Tüm ürünler','All products'),'all'));filter.add(new Option(t('Stoktakiler','In stock'),'in'));
+ if(user)filter.add(new Option(t('Puanımla alabileceklerim','Within my balance'),'mine'));
+ function paint(){
+  grid.replaceChildren();
+  ids.forEach((id,i)=>{
+   const rows=variants(d,id).filter(r=>filter.value==='all'||(r.available&&(filter.value!=='mine'||r.pts<=d.balance)));
+   if(!rows.length)return;
+   let r=rows.find(v=>v.available)||rows[0];
+   const c=add(grid,'article');img(c,i);const body=add(c,'div');add(body,'h3',name(id));
+   add(body,'small',t(['Ayarlanabilir','Katlamalı triko','Tam yüz · Polar','Lazerli LED fener ve 1 m metre','Bisiklet yaka · S–XXL','Çelik gövde · 450 ml','Laptop bölmeli'],['Adjustable','Cuffed knit','Full face · Fleece','LED torch with laser and 1 m tape','Crew neck · S–XXL','Steel body · 450 ml','Laptop compartment'])[i]);
+   const price=add(body,'strong'),hint=add(body,'small'),actions=add(body,'div','','crewActions');
+   if(id==='shirt')size(actions,rows,v=>{r=v;refresh()});
+   const buy=btn(actions,'',()=>{
+    cart.push({category:id==='shirt'||i<3?'Giyim':'Diğer',product_name:'PORTIVA '+names[i],brand:'PORTIVA',model:r.sku,size:id==='shirt'?r.sku.slice(6):'',quantity:1,photo:null,color:'Lacivert',description:'PORTIVA · '+tl(r.price),specs:'',package_preference:''});updateCartCount();showCart()
+   });
+   function refresh(){
+    price.textContent=tl(r.price)+t('  veya  ','  or  ');add(price,'em',r.pts+' P');
+    buy.disabled=!r.available;buy.textContent=r.available?t('Sepete ekle','Add to cart'):t('Stokta yok','Out of stock');
+    hint.textContent=!r.available?t('Yakında','Coming soon'):!user?t('Hediye seçimi ödemede','Choose gifts at checkout'):d.balance>=r.pts?t('Puanın yeterli · Ödemede seç','Redeem at checkout'):(r.pts-d.balance)+t(' P kaldı',' P to go')
+   }refresh()
+  });
+  if(!grid.children.length)add(grid,'p',t('Bu filtreye uygun ürün yok.','No matching products.'));
+ }filter.onchange=paint;paint();
+ add(root,'p',t('Görseller temsilidir. TL ile eklediğin ürünler için son fiyat teklifinde belirtilir. Ücretsiz ürünleri teklifini onayladıktan sonra ödeme bölümünde seçebilirsin.','Illustrative images. Cash prices are confirmed in your quote. Choose free gifts after accepting your quote.'),'crewNote');
+ if(user)btn(root,t('Siparişlerime git','My orders'),()=>showShipAccount(),'crewOrders')
+}
+const entry=btn(document.querySelector('#shipAuthMember .pm-cover'),'',show,'crewAccount');entry.dataset.noTranslate='';
+let prior='';
+function refreshUser(){
+ const key=shipLang+shipAccountUser?.id;if(prior===key)return;prior=key;
+ nav.querySelector('span').textContent=t('PORTIVA Mağazası','PORTIVA Store');
+ entry.textContent=t('PORTIVA Puanlarım →','My PORTIVA points →');
+ if(root.style.display==='block')store();else root.replaceChildren()
+}
+new MutationObserver(refreshUser).observe(pmBy('shipMemberEmail'),{childList:true});refreshUser();
+const args=pay=>({no:pay.args.p_request_no,phone:pay.args.p_phone,coupon:pay.id,points:pay.points||0});
+async function preview(pay){
+ const a=pay.action,n=pay.version=(pay.version||0)+1;
+ pay.ready=false;const go=a.querySelector('.track-accept');go.disabled=true;
+ let panel=a.querySelector('.crewPay');if(!panel){panel=document.createElement('div');panel.className='crewPay';a.querySelector('.prBill').before(panel)}
+ panel.textContent=t('Puanlar hesaplanıyor…','Checking points…');
+ pay.points=pay.points||0;pay.gifts=pay.gifts||[];
+ const valid=()=>pay.current()&&pay===prPayment&&n===pay.version;
+ let d;
+ try{d=await read('preview',args(pay));if(d.net==null)throw Error()}
+ catch{if(!valid())return;panel.textContent=t('Puan bilgisi doğrulanamadı. ','Could not verify points. ');btn(panel,t('Yenile','Retry'),()=>prLoadPayment(a,pay.args.p_request_no,pay.args.p_phone));return}
+ if(!valid())return;
+ pay.net=Number(d.net);pay.earned=d.earned;pay.ready=true;go.disabled=false;
+ const pool=d.balance-pay.points+d.earned;
+ function paint(){
+  panel.replaceChildren();
+  const head=add(panel,'div','','crewLine');add(head,'strong','PORTIVA Puan');add(head,'b',d.balance+' P');
+  if(d.limit){
+   const controls=add(panel,'div','','crewInput');const field=add(controls,'input');field.type='number';field.min=10;field.max=d.limit;field.step=1;field.inputMode='numeric';field.ariaLabel=t('Kullanılacak puan','Points to apply');field.value=pay.points||d.limit;field.disabled=!!pay.points;field.required=true;
+   btn(controls,pay.points?t('Kaldır','Remove'):t('Puan kullan','Apply points'),()=>{if(!pay.points&&!field.reportValidity())return;pay.points=pay.points?0:Number(field.value);preview(pay)});
+  }
+  add(panel,'small',d.limit?'10–'+d.limit+t(' P kullanabilirsin · 1 P = 1 TL',' P available · 1 P = 1 TL'):t('İndirim için en az 10 P gerekir. Üst sınır kalan tutarın %10’u.','Minimum 10 P. Limit 10% of the remaining amount.'));
+  add(panel,'p',d.known?t('Bu siparişten kazanacağın','Earn on this order')+'  +'+d.earned+' P':t('Bu teklif için puan kazanımı tanımlanmadı.','No points assigned to this quote.'));
+  let total=0;const before=pay.gifts.length;
+  pay.gifts=pay.gifts.filter(s=>{const r=d.products.find(x=>x.sku===s&&x.available);if(!r||total+r.pts>pool)return false;total+=r.pts;return true});
+  if(before!==pay.gifts.length)add(panel,'small',t('Puan veya stok değişti. Hediye seçimini kontrol et.','Selection updated. Check your gifts.'));
+  pay.giftpts=total;
+  const gift=add(panel,'div','','crewLine');add(gift,'strong',t('Ücretsiz ürünler','Free gifts'));add(gift,'b',(pool-total)+' P');
+  add(panel,'small',t('Yeni puanların dahil. Seçtiğin ürünler aynı paketle gelir.','Includes new points. Gifts ship with your order.'));
+  let count=0;
+  ids.forEach((id,i)=>{
+   const chosen=pay.gifts.find(x=>model(x)===id);
+   const rows=variants(d,id).filter(r=>r.available&&(r.pts<=pool-total||r.sku===chosen));
+   if(!rows.length)return;
+   count++;let r=rows.find(x=>x.sku===chosen)||rows[0];
+   const row=add(panel,'div','','crewGift');img(row,i);const text=add(row,'div');add(text,'strong',name(id));const cost=add(text,'small',r.pts+' P · 0 TL');
+   if(!chosen&&id==='shirt')size(text,rows,v=>{r=v;cost.textContent=v.pts+' P · 0 TL'});else if(id==='shirt')add(text,'small',chosen.slice(6));
+   btn(row,chosen?t('Çıkar','Remove'):t('Ekle','Add'),()=>{pay.gifts=chosen?pay.gifts.filter(s=>s!==chosen):[...pay.gifts,r.sku];paint()},chosen?'selected':'')
+  });
+  if(!count)add(panel,'small',t('Şu an ekleyebileceğin stokta bir hediye yok.','No eligible gifts in stock.'));
+  const bill=a.querySelector('.prBill');bill.replaceChildren();
+  for(const [key,v] of [[t('Kupon indirimi','Coupon discount'),pay.id?pay.saving:0],[t('Puan indirimi','Points discount'),pay.points],[t('Ödenecek tutar','Amount due'),pay.net]]){
+   if(!v&&key!==t('Ödenecek tutar','Amount due'))continue;
+   const line=add(bill,'div',key);add(line,'b').innerHTML=trackMoney(v)
+  }
+  if(total)add(bill,'div',t('Hediye bedeli','Gift redemption')+' · '+total+' P  /  0 TL')
+ }paint();
+}
+function summary(p,pay){if(pay.gifts?.length)add(p,'small',t('Hediye','Gift')+' · '+pay.gifts.map(name).join(', ')+' · '+pay.giftpts+' P')}
+function finish(pay){return supabaseClient.rpc('pv_crew',{op:'finish',a:{...args(pay),expected:pay.net,earned:pay.earned,giftpts:pay.giftpts,gifts:pay.gifts}})}
+async function receipt(a,params,current){
+ try{
+  const {receipt:r}=await read('preview',{no:params.p_request_no,phone:params.p_phone});if(!current()||!r)return;
+  const bill=a.querySelector('.prBill')||add(a,'div','','prBill');bill.lastElementChild?.remove();
+  if(r.spent)add(bill,'div',t('Puan indirimi','Points discount')+' · −'+r.spent+' TL');
+  add(bill,'div',t('Demo ödeme','Demo payment')+' · '+tl(r.paid));add(bill,'div',r.voided?t('İptal','Cancelled'):'PORTIVA · +'+r.earned+' P');
+  summary(bill,r)
+ }catch{if(current())add(a,'small',t('Puan dökümü yüklenemedi.','Points receipt unavailable.'))}
+}
+return {show,preview,summary,finish,receipt}
+})();
