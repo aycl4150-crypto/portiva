@@ -46,7 +46,7 @@ function showCheckout() {
   if (!cart.length) return showCart();
   hideAll();
   document.getElementById("checkoutSection").style.display = "block";
-  pvFillContact();
+  pvFillContact();window.pvOps?.paintChooser();
   window.pvReviewCart();
   document.getElementById("checkoutSummary").textContent = cart.length + " ürün çeşidi · " + cart.reduce((sum,item)=>sum+item.quantity,0) + " adet · Tek talep numarası";
   window.scrollTo(0,0);
@@ -100,6 +100,7 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
   document.body.classList.add('pv-sending');
   document.querySelectorAll('header,footer,#checkoutSection .back-button,.pv-review,#checkoutForm .field-grid').forEach(el=>el.inert=true);
   try {
+    const departure=window.pvOps.departureValue(this);
     const uploaded = [];
     for (const item of cart) {
       let photo_path = null;
@@ -121,12 +122,12 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
       vessel_name:valueFrom(this,"vessel_name"),
       imo_number:valueFrom(this,"imo_number"),
       delivery_port:valueFrom(this,"delivery_port"),
-      eta_date:valueFrom(this,"eta_date"),
+      eta_date:valueFrom(this,"eta_date"),pv_departure:departure,
       delivery_note:valueFrom(this,"delivery_note"),
       items:uploaded
     };
     const contactUser=shipAccountUser;
-    const {data,error} = await supabaseClient.rpc("create_shipshop_cart_request", {p_payload:payload});
+    const {data,error} = await supabaseClient.rpc("pv_voyage_order", {p_payload:payload});
     if (error) throw new Error(pmText('Talep kaydedilemedi: ','Could not save your request: ') + error.message);
     const requestNo = typeof data === "string" ? data : data?.request_no;
     if (!requestNo) throw new Error("Talep numarası alınamadı. Yöneticiyle iletişime geç.");

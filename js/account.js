@@ -21,6 +21,7 @@ function pvFillContact(){
  const m=user.user_metadata||{};
  if(!pvVesselEdits.has('vessel_name'))form.elements.vessel_name.value=String(m.portiva_vessel??'').trim();
  if(!pvVesselEdits.has('imo_number'))form.elements.imo_number.value=String(m.portiva_imo??'').trim();
+ window.pvOps?.paintChooser();
  if(!form.elements.customer_name.value)form.elements.customer_name.value=m.full_name||m.customer_name||m.name||'';
  if(!form.elements.phone.value)form.elements.phone.value=m.phone||m.phone_number||user.phone||'';
 }

@@ -44,9 +44,10 @@ function renderTracking(request) {
  const priced=request.quote_total!=null;
  const accepted=request.quote_decision==='accepted'||status.step>=4;
  const steps=TRACK_STEPS.slice(0,accepted?8:4);
+ const ended=['İptal Edildi','İade Edildi'].includes(request.status);
  const delivered=status.step===7;
  const fold=(title,body)=>`<details class="pv-fold"><summary>${title}</summary>${body}</details>`;
- const note=request.status==='Fiyatlandırıldı'?t('Ürünleri ve toplam tutarı inceleyip teklifini yanıtlayabilirsin.','Review the items and total before responding to the quote.'):shipUi(status.note);
+ const note=ended?t('Bu sipariş kapatıldı.','This order has been closed.'):request.status==='Fiyatlandırıldı'?t('Ürünleri ve toplam tutarı inceleyip teklifini yanıtlayabilirsin.','Review the items and total before responding to the quote.'):shipUi(status.note);
  const details=[['ship',t('Gemi adı','Vessel'),request.vessel_name],['pin',t('Teslimat limanı','Delivery port'),request.delivery_port],['date',t('Talep tarihi','Request date'),pmDate(request.created_at)],['clock',t('Tahmini varış','Estimated arrival'),pmDate(request.eta_date)]];
  const fromList=pmFromList&&shipAccountUser;
  return `<div class="pm-crumb"><button onclick="showHome()">Ana Sayfa</button>${pmIcon('chev')}<button onclick="${fromList?'showShipAccount(true)':'showTracking()'}">${fromList?t('Siparişlerim','My orders'):t('Sipariş Takibi','Order tracking')}</button>${pmIcon('chev')}<strong>${t('Sipariş detayı','Order details')}</strong></div>
@@ -54,7 +55,7 @@ function renderTracking(request) {
  <button class="pm-btn pm-secondary" onclick="${fromList?'showShipAccount(true)':'showTracking()'}">${pmIcon(fromList?'left':'search')}${fromList?t('Siparişlerim','My orders'):t('Yeni sorgu','New search')}</button></div>
  <section class="pm-progress pm-paper">
   <div class="pm-metabar"><div>${pmLabel(request.status)}<p data-no-translate>${escapeHTML(note)}</p></div><div class="pm-num">${t('Talep no','Request no.')} ${pmCode(request.request_no)}</div></div>
-  <div class="track-steps" data-no-translate style="--steps:${steps.length}">${steps.map((s,i)=>`<div class="track-step" data-stage="${i}"><div class="track-circle">${s.icon}</div><span>${escapeHTML(shipUi(s.name))}</span></div>`).join('')}</div>
+  <div class="track-steps" data-no-translate style="${ended?'display:none;':''}--steps:${steps.length}">${steps.map((s,i)=>`<div class="track-step" data-stage="${i}"><div class="track-circle">${s.icon}</div><span>${escapeHTML(shipUi(s.name))}</span></div>`).join('')}</div>
  </section>
  ${delivered?`<section class="pm-paper" id="pvReview" data-no-translate></section>`:""}
  <div class="pm-detailGrid">
@@ -64,7 +65,7 @@ function renderTracking(request) {
     ${items.map(renderTrackItem).join('')}
     ${!items.length?`<p class="pm-lead">${t('Ürün bilgisi bulunamadı.','No item details available.')}</p>`:''}
     ${priced?`<div class="track-quote-summary"><span>${t('Toplam teklif','Quote total')}</span><strong>${trackMoney(request.quote_total)}</strong>${request.quote_note?`<p data-no-translate>${escapeHTML(request.quote_note)}</p>`:''}</div>`:''}
-    ${trackDecisionPanel(request)}
+    ${ended?'':trackDecisionPanel(request)}
     ${priced||items.some(item=>item.sale_price!=null)?shipCurrencySelector():''}
    </section>
    <section id="shipConversation" class="pm-paper" data-no-translate></section>
@@ -73,9 +74,9 @@ function renderTracking(request) {
    <section class="pm-paper pm-route">
     <h2>${pmIcon('pin')}${t('Teslimat bilgileri','Delivery details')}</h2>
     <dl data-no-translate>${details.map(([icon,k,v])=>`<div><dt>${pmIcon(icon)}${k}</dt><dd>${escapeHTML(v||'—')}</dd></div>`).join('')}</dl>
-    <div id="shipDeliveryTracking" data-no-translate style="display:none"></div>
+    <div id="${ended?'poClosedDelivery':'shipDeliveryTracking'}" data-no-translate style="display:none"></div>
    </section>
-   <section id="shipPaymentTracking" class="pm-paper" data-no-translate style="display:none"></section>
+   <section id="${ended?'poClosedPayment':'shipPaymentTracking'}" class="pm-paper" data-no-translate style="display:none"></section>
   </div>
  </div>`;
 }
@@ -86,6 +87,7 @@ function pmPaintDetail(data,switching=false,conversation=null){
  pmDetail={data,lang:pmText('tr','en')};
  prPayment=null;closeShipDemoPayment();
  result.innerHTML=renderTracking(data);
+ window.pvOps?.order(result,no,data.status);
  pvProgress(data,false);
  if(TRACK_STATUS[data.status]?.step===7){
   for(const [selector,title] of [['.pm-products',pmText('Sipariş içeriği','Order items')],['.pm-route',pmText('Teslimat bilgileri','Delivery details')],['#shipPaymentTracking',pmText('Ödeme durumu','Payment status')]]){
@@ -99,7 +101,7 @@ function pmPaintDetail(data,switching=false,conversation=null){
  shipRefreshPrices();pmBy('pmLookup').hidden=true;result.style.display='block';
  if(!switching)window.scrollTo(0,0);
  void loadShipPaymentTracking(no,phone).catch(()=>{});
- void loadShipDeliveryTracking(no,phone).catch(()=>{});
+ if(!['İptal Edildi','İade Edildi'].includes(data.status))void loadShipDeliveryTracking(no,phone).catch(()=>{});
  const section=pmBy('shipConversation');
  if(conversation){section.replaceWith(conversation);return}
  void shipLoadConversation(no).then(()=>{if(draft&&section.isConnected&&pmBy('shipConversationText')&&!pmBy('shipConversationText').value)pmBy('shipConversationText').value=draft}).catch(()=>{if(section.isConnected)section.textContent=pmText('Mesajlar yüklenemedi.','Unable to load messages.')});

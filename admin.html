@@ -451,7 +451,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
 .extraFlag{display:inline-block;margin-left:10px;background:#fff0b7;color:#785009;padding:4px 9px;border-radius:8px;font-weight:700}
 .extraInline .combined{font-size:14px;margin:10px 0}
 .extraInline .item-desc{overflow-wrap:anywhere}
-</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"></head>
+</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=sea2"></head>
 
 <body>
 
@@ -514,11 +514,11 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
    <button class="nav-tab" data-tab="finance" type="button">📊 Satış & Kâr Tablosu</button>
    <button class="nav-tab" data-tab="settings" type="button">⚙️ Yönetici Ayarları</button>
    <button class="nav-tab" data-tab="reviews" type="button">Müşteri değerlendirmeleri <span class="nav-count" id="navReviews" hidden>0</span></button>
-  </aside>
+<button type="button" data-tab="customers" class="nav-tab">Müşteri merkezi <span class="nav-count" hidden id="ops-customers"></span></button><button type="button" data-tab="cases" class="nav-tab">İptal, iade ve teslimat <span class="nav-count" hidden id="ops-cases"></span></button><button type="button" data-tab="vendors" class="nav-tab">Tedarikçiler <span class="nav-count" hidden id="ops-vendors"></span></button><button type="button" data-tab="riders" class="nav-tab">Kurye performansı <span class="nav-count" hidden id="ops-riders"></span></button><button type="button" data-tab="dispatch" class="nav-tab">Kurye mesajları <span class="nav-count" hidden id="ops-dispatch"></span></button>  </aside>
   <section class="work-main">
    <div class="section-header"><div><div class="eyebrow" id="sectionKicker">TALEP YÖNETİMİ</div><h3 id="sectionTitle">Yeni Talepler</h3><p id="sectionDescription" class="muted">Henüz incelenmemiş müşteri talepleri.</p></div></div>
 
-   <section id="pvReviews" class="hidden"></section>
+   <section id="opsAdmin" class="po" hidden></section><section id="pvReviews" class="hidden"></section>
    <div id="overviewPanel" class="hidden"><div class="settings-card"><h4>Operasyon özeti</h4><p id="pvOverviewStatus" role="status">Talepler yükleniyor…</p><div id="pvOverviewCards" class="pv-overview-grid"></div></div><div class="settings-card"><h4>Son talepler</h4><div id="pvOverviewRecent"></div></div></div>
    <div id="sourcingPanel" class="hidden">
     <button class="pv-research" type="button" id="sourceReturn" hidden>← Talebe dön</button>
@@ -541,7 +541,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
      <div style="overflow-x:auto"><table class="settings-table"><thead><tr><th>Tedarikçi</th><th>Alış ₺</th><th>Stok</th><th>Bağlantı</th><th>Not</th><th>Seçim / İşlem</th></tr></thead><tbody id="sourceRows"></tbody></table></div>
     </div>
     <div class="settings-card"><h4>➕ Tedarikçi teklifi ekle / güncelle</h4><form id="sourceForm" class="settings-grid">
-      <input type="hidden" id="sourceRecordId"><label>Mağaza / tedarikçi adı<input id="sourceName" maxlength="140" required placeholder="Örn. Tedarikçi A"></label>
+      <input type="hidden" id="sourceRecordId"><label>Mağaza / tedarikçi adı<input id="sourceName" list="opsSource" maxlength="140" required placeholder="Örn. Tedarikçi A"></label>
       <label>Birim alış fiyatı (₺)<input id="sourceCost" type="number" min="0" max="999999999" step="0.01" required></label>
       <label>Stok durumu<select id="sourceStock"><option value="unknown">Kontrol edilecek</option><option value="available">Stokta</option><option value="unavailable">Stok yok</option></select></label>
       <label>Ürün bağlantısı (HTTPS)<input id="sourceUrl" type="url" maxlength="1800" placeholder="https://..."></label>
@@ -730,7 +730,7 @@ async function showAdmin(){
  setActiveTab("overview",false,false);
  await loadRequests();
  void window.pvCenter?.refresh(true);
- await initializeManagement();void refreshApproaching();
+ await initializeManagement();window.pvOps?.start();void refreshApproaching();
 
 }
 
@@ -917,6 +917,12 @@ function recalcQuote(card){
 }
 let activeTab="overview";
 const tabDescriptions={
+customers:['MÜŞTERİ İLİŞKİLERİ','Müşteri merkezi','Müşterilerin siparişlerini, alışveriş tutarlarını ve hesap erişimini yönetin.'],
+cases:['SİPARİŞ YÖNETİMİ','İptal, iade ve teslimat','Müşteri taleplerini ve kuryelerin ilettiği sorunları inceleyin.'],
+vendors:['TİCARET VE FİNANS','Tedarikçiler','İletişim bilgileri ve ürün bazında teklif geçmişi.'],
+riders:['KURYE OPERASYONLARI','Kurye performansı','Teslimatları ve saha bildirimlerini dönem bazında inceleyin.'],
+dispatch:['KURYE OPERASYONLARI','Kurye mesajları','Kuryelerle doğrudan iletişim kurun.'],
+
  reviews:['MÜŞTERİ İLİŞKİLERİ','Müşteri değerlendirmeleri','Hizmet, ürün ve teslimat deneyimini inceleyin.'],
  overview:["GENEL BAKIŞ","Genel Yönetim","Mevcut talepler ve operasyon durumları."],
  messages:["İLETİŞİM","Sipariş Mesajları","Müşterilerle sipariş bazında güvenli mesajlaşma."],
@@ -990,6 +996,8 @@ function setActiveTab(tab,restore=false,scroll=true){
  const back=document.getElementById('sourceReturn');
  back.hidden=true;back.onclick=null;
  activeTab=tab;
+ const special=window.pvOps?.page(tab);
+
  document.getElementById('pvReviews').classList.toggle('hidden',tab!=='reviews');
  window.pvCenter?.select(tab,scroll);
  document.querySelectorAll(".nav-tab").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));
@@ -1004,9 +1012,10 @@ function setActiveTab(tab,restore=false,scroll=true){
  document.getElementById("paymentsPanel").classList.toggle("hidden",tab!=="payments");
  document.getElementById("messagesPanel").classList.toggle("hidden",tab!=="messages");
  document.getElementById("sourcingPanel").classList.toggle("hidden",tab!=="sourcing");
- document.getElementById("ordersPanel").classList.toggle("hidden",tab==="reviews"||tab==="overview"||tab==="notifications"||tab==="settings"||tab==="finance"||tab==="sourcing"||tab==="payments"||tab==="messages");
+ document.getElementById("ordersPanel").classList.toggle("hidden",!!special||tab==="reviews"||tab==="overview"||tab==="notifications"||tab==="settings"||tab==="finance"||tab==="sourcing"||tab==="payments"||tab==="messages");
  document.getElementById("search").value="";
  document.getElementById("filter").value="";
+ if(special)return;
  if(tab==="reviews")void window.pvCenter?.refresh(true);
  else if(tab==="overview")renderOverview();
  else if(tab==="notifications")renderNotificationPanel();
@@ -1029,6 +1038,7 @@ async function renderRequests(live=false){
   const text=[r.product_name,r.brand,r.model,r.phone,r.customer_name,r.request_no,r.vessel_name,r.delivery_port,r.imo_number,...items.flatMap(i=>[i.product_name,i.brand,i.model,i.category])].join(" ").toLocaleLowerCase("tr-TR");
   return matchesTab(r,activeTab)&&text.includes(search)&&(!filter||r.status===filter);
  });
+ window.pvOps?.sortOrders(filtered);
  if(!filtered.length&&!(live&&[...list.children].some(n=>n.liveDirty&&requests.some(r=>r.id===n.liveOrder.id)))){list.innerHTML='<div class="empty-state">Bu bölümde henüz eşleşen kayıt bulunmuyor.</div>';return;}
  const existing=new Map();
  if(live){
@@ -1097,12 +1107,14 @@ async function renderRequests(live=false){
   const productLabel=products.slice(0,2).join(", ")+(products.length>2?` +${products.length-2} ürün`:"");
   summary.innerHTML=`<span><strong>Ürün:</strong> ${escapeHTML(productLabel||"-")}</span><span><strong>Müşteri:</strong> ${escapeHTML(r.customer_name||"-")}</span><span><strong>Gemi:</strong> ${escapeHTML(r.vessel_name||r.ship_info||"-")}</span><span><strong>Liman:</strong> ${escapeHTML(r.delivery_port||"-")}</span>`;
   head.querySelector("div").appendChild(summary);
+  if(!['Teklif Reddedildi','İptal Edildi','İade Edildi','Tamamlandı','Teslim Edildi'].includes(r.status))window.pvOps?.priority(summary,r.pv_departure);
   const details=document.createElement("div");
   details.className="request-details";
   details.id="request-details-"+String(r.id).replace(/[^a-zA-Z0-9-]/g,"");
   while(head.nextSibling)details.appendChild(head.nextSibling);
   card.appendChild(details);
   window.crewAdmin?.label(card,r.id);
+  window.pvOps?.adminOrder(details,r);
   if(['Teslim Edildi','Tamamlandı'].includes(r.status)){
    const review=document.createElement('section');review.className='quote-panel';const btn=document.createElement('button');btn.type='button';btn.textContent='Müşteri değerlendirmesini görüntüle';const output=document.createElement('p');review.append(btn,output);details.prepend(review);
    btn.onclick=async()=>{btn.disabled=true;try{const {data,error}=await db.rpc('pv_review_admin',{p_no:r.request_no});if(error)throw error;if(data)void window.pvCenter?.mark(r.id);output.textContent=data?`Hizmet: ${data.service}/5 · Ürün: ${data.product}/5 · Teslimat: ${data.delivery}/5 — ${data.comment||'Yorum yok'}`:'Henüz değerlendirme yok.';}catch(e){output.textContent='Değerlendirme alınamadı: '+e.message;}finally{btn.disabled=false;}};
@@ -1131,6 +1143,7 @@ async function renderRequests(live=false){
   let fleetSequence=0;
   async function portFields(){
    const port=dField('method').value==='port',started=r.status==='Gönderiye Çıktı', seq=++fleetSequence;
+   assignInfo.querySelector('.po-combine')?.remove();
    const canAssign=port&&['Ürün Hazırlanıyor','Hazırlanıyor','Teslimat Planlandı','Gönderiye Çıktı'].includes(r.status);
    for(const key of ['company','number','url','courier'])dField(key).closest('label').hidden=canAssign;
    picker.closest('label').hidden=!canAssign;assignInfo.hidden=!canAssign;
@@ -1141,8 +1154,17 @@ async function renderRequests(live=false){
    picker.replaceChildren(new Option('Kurye seçin',''));picker.disabled=true;
    assignInfo.textContent=(started?'Kayıtlı kurye: '+(dField('courier').value||'Belirtilmedi')+'. ':'')+'Teslimat saatini Türkiye saatine göre girin. Kurye, paketi müşterinin koduyla teslim eder.';
    try{
+    if(!started&&window.pvOps){
+     const group=document.createElement('div');assignInfo.append(group);
+     window.pvOps.matchOrders(group,r).catch(()=>{group.textContent='Eşleşmeler alınamadı. Tek sipariş ataması yapabilirsiniz.'});
+    }
     const rows=await fleet('list');if(seq!==fleetSequence)return;
-    for(const c of rows.filter(c=>c.ready))picker.add(new Option(c.name+' · '+c.email,c.id));
+    const states=await window.pvOps.roster();if(seq!==fleetSequence)return;
+    for(const c of rows.filter(c=>c.ready)){
+     const st=states.find(x=>x.id===c.id)?.state;
+     const opt=new Option(c.name+' · '+(st==='busy'?'Meşgul':st==='off'?'Çevrimdışı':st?'Müsait':'Durum bilinmiyor'),c.id);
+     opt.disabled=!!st&&st!=='ready'&&!(started&&c.name===dField('courier').value);picker.add(opt);
+    }
     picker.disabled=picker.options.length<2;
     if(picker.disabled)assignInfo.textContent='Aktif kurye yok. Yönetici Ayarları bölümünden kurye ekleyin ve hesap doğrulamasını tamamlayın.';
    }catch(e){if(seq===fleetSequence)feedback('Kurye listesi alınamadı. '+e.message)}
@@ -1195,10 +1217,12 @@ async function renderRequests(live=false){
     const eta=new Date(payload.eta+'+03:00');
     if(!picker.value||picker.disabled){feedback('Aktif bir kurye seçin.');return;}
     if(!Number.isFinite(eta.getTime())){feedback('Teslimat tarihi ve saati gerekli.');return;}
-    if(!confirm(picker.selectedOptions[0].textContent+' kişisine atanacak. '+(transit?'Mevcut teslimat kodu korunur.':'Gönderi başlatılacak.')+' Onaylıyor musunuz?'))return;
+    if(r.pv_departure&&eta>=new Date(r.pv_departure)){feedback('Teslimat, gemi ayrılmadan önce yapılmalı.');return}
+    const ids=window.pvOps.bundle(assignInfo);
+    if(!confirm((ids.length>1?ids.length+' sipariş birlikte atanacak. ':'')+picker.selectedOptions[0].textContent+' kişisine atanacak. '+(transit?'Mevcut teslimat kodu korunur.':'Gönderi başlatılacak.')+' Onaylıyor musunuz?'))return;
     busy=true;dField('save').disabled=true;feedback('Atanıyor…',true);++adminVersion;
     try{
-     const saved=await fleet('assign',{rid:r.id,id:picker.value,eta:eta.toISOString(),details:{note:payload.note,region:'inside'}});
+     const saved=ids.length>1?await window.pvOps.voyage('dispatch',{rid:r.id,id:picker.value,ids,eta:eta.toISOString(),note:payload.note}):await fleet('assign',{rid:r.id,id:picker.value,eta:eta.toISOString(),details:{note:payload.note,region:'inside'}});
      if(!saved)throw Error('Atama doğrulanamadı.');
      card.liveDirty=false;alert('Gönderi atandı. Kurye uygulamasına bildirim eklendi.');await loadRequests();
     }catch(e){feedback('Atama yapılamadı. '+e.message)}finally{busy=false;dField('save').disabled=false}
@@ -1503,7 +1527,7 @@ const financeDate=v=>v?new Date(v).toLocaleDateString('tr-TR'):'—';
 const financeStatuses=new Set(['Teslim Edildi','Tamamlandı']);
 const financeSafeNumber=v=>v===null||v===undefined?null:Number(v);
 function financeCsv(rows){const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='PORTIVA_Satis_Kar_'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function financeFiltered(){const from=document.getElementById('financeStart').value,to=document.getElementById('financeEnd').value,delivered=document.getElementById('financeStatus').value==='delivered';return financeData.filter(r=>{const day=dayKey(r.sale_date);return (!from||day>=from)&&(!to||day<=to)&&(!delivered||financeStatuses.has(r.status));});}
+function financeFiltered(){const from=document.getElementById('financeStart').value,to=document.getElementById('financeEnd').value,delivered=document.getElementById('financeStatus').value==='delivered';return financeData.filter(r=>{if(['İptal Edildi','İade Edildi'].includes(requests.find(x=>x.id===r.request_id)?.status||r.status))return false;const day=dayKey(r.sale_date);return (!from||day>=from)&&(!to||day<=to)&&(!delivered||financeStatuses.has(r.status));});}
 function financeRender(){
  const rows=financeFiltered(),root=document.getElementById('financeRows'),foot=document.getElementById('financeFoot'),summary=document.getElementById('financeSummary');root.replaceChildren();foot.replaceChildren();summary.replaceChildren();
  const totals=resultF(rows),stats=visualF(rows,totals);totals.missingPrices=totals.missing;totals.missingShipping=rows.filter(r=>r.shipping_cost==null).length;
@@ -1692,7 +1716,7 @@ document.getElementById("filter").addEventListener("change",renderRequests);
 db.auth.onAuthStateChange((event,session)=>{
 
  if(event==="SIGNED_OUT"){
-  window.pvCenter?.clear();
+  window.pvCenter?.clear();window.pvOps?.clear();
 
   loginSection.classList.remove("hidden");
 
@@ -1711,17 +1735,19 @@ showAdmin();
 let paymentRecords=[];
 const payMoney=n=>Number(n||0).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
 const payEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function paymentStatus(r){const t=Number(r.total||0),p=Number(r.paid||0);return t<=0?'Tutar eksik':p<=0?'Ödenmedi':p>=t?'Ödendi':'Kısmi ödeme';}
+function paymentStatus(r){if(r.closed)return r.closed;const t=Number(r.total||0),p=Number(r.paid||0);return t<=0?'Tutar eksik':p<=0?'Ödenmedi':p>=t?'Ödendi':'Kısmi ödeme';}
 async function loadPaymentReport(quiet=false){
  quiet=quiet===true;
  const feedback=document.getElementById('payFeedback');if(!quiet)feedback.textContent='Ödeme kayıtları yükleniyor...';
  const {data,error}=await db.rpc('shipshop_payment_admin_report');
  if(error){feedback.textContent='Rapor alınamadı: '+error.message;return;}
- if(quiet&&(activeTab!=='payments'||JSON.stringify(data)===JSON.stringify(paymentRecords)))return;
- paymentRecords=Array.isArray(data)?data:[];
+ const closed=new Map(requests.filter(r=>['İptal Edildi','İade Edildi'].includes(r.status)).map(r=>[r.id,r.status]));
+ const records=(Array.isArray(data)?data:[]).map(r=>({...r,closed:closed.get(r.request_id)}));
+ if(quiet&&(activeTab!=='payments'||JSON.stringify(records)===JSON.stringify(paymentRecords)))return;
+ paymentRecords=records;
  const selector=document.getElementById('payRequest'),previous=selector.value;
- selector.innerHTML='<option value="">Sipariş seç</option>'+paymentRecords.map(r=>`<option value="${payEsc(r.request_id)}">${payEsc(r.request_no)} — ${payMoney(r.total)}</option>`).join('');
- if(paymentRecords.some(r=>r.request_id===previous))selector.value=previous;
+ selector.innerHTML='<option value="">Sipariş seç</option>'+paymentRecords.filter(r=>!r.closed).map(r=>`<option value="${payEsc(r.request_id)}">${payEsc(r.request_no)} — ${payMoney(r.total)}</option>`).join('');
+ if(paymentRecords.some(r=>!r.closed&&r.request_id===previous))selector.value=previous;
  renderPaymentReport();
 }
 function renderPaymentReport(){
@@ -1730,7 +1756,7 @@ function renderPaymentReport(){
  const rows=paymentRecords.filter(r=>{const date=String(r.created_at||'').slice(0,10);const status=paymentStatus(r);return (!start||date>=start)&&(!end||date<=end)&&(filter==='all'||(filter==='unpaid'&&status==='Ödenmedi')||(filter==='partial'&&status==='Kısmi ödeme')||(filter==='paid'&&status==='Ödendi'));});
  let total=0,paid=0;
  document.getElementById('payRows').innerHTML=rows.map(r=>{
- const t=Number(r.total||0),p=Number(r.paid||0);total+=t;paid+=p;
+ const t=r.closed?0:Number(r.total||0),p=Number(r.paid||0);total+=t;paid+=p;
  const entries=(r.entries||[]).map(e=>`${payEsc(e.type==='refund'?'İade':'Tahsilat')} ${payMoney(e.amount)} · ${payEsc(String(e.date||'').slice(0,10))}${e.reference?' · '+payEsc(e.reference):''}`).join('<hr style="opacity:.2">');
  return `<tr><td>${payEsc(String(r.created_at||'').slice(0,10))}</td><td>${payEsc(r.request_no)}</td><td>${payMoney(t)}</td><td>${payMoney(p)}</td><td>${payMoney(Math.max(0,t-p))}</td><td>${payEsc(paymentStatus(r))}</td><td style="min-width:160px;font-size:12px">${entries||'Hareket yok'}</td></tr>`;
  }).join('')||'<tr><td colspan="7">Bu filtrede sipariş bulunamadı.</td></tr>';
@@ -1857,6 +1883,6 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
 
 })();
 </script>
-<script src="./js/crew-admin.js?v=inline3"></script><script src="./js/hub.js?v=invite1"></script><script src="./js/admin-center.js?v=26d"></script></body>
+<script src="./js/crew-admin.js?v=inline3"></script><script src="./js/hub.js?v=invite1"></script><script src="./js/admin-center.js?v=ops1"></script><script src="./js/pv-ops.js?v=sea2"></script></body>
 
 </html>

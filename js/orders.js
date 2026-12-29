@@ -20,11 +20,11 @@ async function shipLoadOrders(){
  finally{if(seq===pmOrderSeq){pmLoading=false;pmDraw()}}
 }
 function pmGroup(s){
- return ['Teslim Edildi','Tamamlandı'].includes(s)?'done':s==='Fiyatlandırıldı'?'quote':'open';
+ return ['İptal Edildi','İade Edildi'].includes(s)?'closed':['Teslim Edildi','Tamamlandı'].includes(s)?'done':s==='Fiyatlandırıldı'?'quote':'open';
 }
 function pmLabel(s){
  const tag=pmGroup(s),icon=tag==='done'?'done':tag==='quote'?'tag':s==='Gönderiye Çıktı'?'package':'clock';
- const title=s==='Fiyatlandırıldı'?pmText('Teklif hazır','Quote ready'):shipUi(TRACK_STATUS[s]?.title||s||'Yeni');
+ const title=tag==='closed'?pmText(s,s==='İade Edildi'?'Returned':'Cancelled'):s==='Fiyatlandırıldı'?pmText('Teklif hazır','Quote ready'):shipUi(TRACK_STATUS[s]?.title||s||'Yeni');
  return `<span class="pm-pill pm-${tag}" data-no-translate>${pmIcon(icon)}${escapeHTML(title)}</span>`;
 }
 function pmDate(date){
@@ -99,6 +99,7 @@ function pmOpenOrder(i){
 }
 function pvAuthError(error){
  const code=error?.code||'', msg=error?.message||'';
+ if(code==='user_banned'||/banned/i.test(msg))return pmText('Hesabın askıya alındı. PORTIVA destek ekibiyle iletişime geç.','Account suspended. Contact PORTIVA support.');
  if(code==='email_not_confirmed'||/email not confirmed/i.test(msg))return pmText('E-posta adresin henüz doğrulanmadı. Lütfen gelen kutunu kontrol et.','Your email address is not verified yet. Please check your inbox.');
  if(code==='invalid_credentials'||/invalid login credentials/i.test(msg))return pmText('E-posta adresin veya şifren hatalı.','Your email address or password is incorrect.');
  if(error?.status===429||/rate.limit|too many|security purposes/i.test(msg))return pmText('Çok fazla deneme yaptın. Lütfen biraz bekleyip tekrar dene.','Too many attempts. Please wait and try again.');

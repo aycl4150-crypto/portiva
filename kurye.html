@@ -29,7 +29,7 @@ header{background:var(--ink);color:white;padding-top:env(safe-area-inset-top)}.b
 #dash:not(.view) #detail,.view .queue,.view .intro{display:none}.view .back{display:flex;font-size:14px;margin:-8px 0 6px;min-height:44px}.top{padding:19px}.top h2{font-size:24px;margin-top:16px}.inside{padding:0 18px 19px}.row,.person{padding:15px 0;gap:10px}.row b,.person b{font-size:16px}.call{padding:0 12px;gap:6px}.confirm{grid-template-columns:1fr}#verify{padding-top:18px}#verify input{height:52px}.top small{font-size:12px}.view #notice{overflow-wrap:anywhere}
 }
 @media(max-width:370px){.brand img{width:103px}.soft span,#logout svg,.person>svg{display:none}.job{grid-template-columns:48px minmax(0,1fr) auto}.job time{font-size:14px}.intro h1{font-size:22px}}
-</style></head>
+</style><link rel="stylesheet" href="./assets/pv-ops.css?v=sea2"></head>
 <body>
 <header><div class="bar"><div class="brand"><img src="assets/portiva/logo-on-navy.svg" alt="PORTIVA"><b>KURYE</b></div><div class="profile"><span id="who"></span><button id="logout" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3H4v18h6 M9 12h12m-5-5 5 5-5 5"/></svg> Çıkış</button></div></div></header>
 <main class="frame">
@@ -71,7 +71,7 @@ function closeDetail(){
 $('back').onclick=()=>{if(!saving){if(history.state?.delivery&&location.hash==='#teslimat')history.back();closeDetail();newJobs();$('list').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})}};
 window.addEventListener('popstate',()=>{if(location.hash!=='#teslimat'){closeDetail();newJobs()}});
 function clearView(){
- ++version;activeUid="";active=loading=saving=false;selected=previous='';jobs=[];shown=[];closeDetail();$('query').value='';$('success').hidden=true;
+ window.pvOps?.clear();++version;activeUid="";active=loading=saving=false;selected=previous='';jobs=[];shown=[];closeDetail();$('query').value='';$('success').hidden=true;
  $('list').replaceChildren();$('detail').replaceChildren();$('who').textContent='';notify('');
  $('dash').hidden=$('logout').hidden=true;$('entry').hidden=false;$('pass').value='';
 }
@@ -121,7 +121,7 @@ function drawList(){
  shown=jobs.filter(j=>[j.no,j.name,j.ship,j.port].some(x=>fold(x).includes(query)));
  $('none').hidden=!!shown.length;
  list.innerHTML=shown.map((j,i)=>`${i&&day(j.eta)===day(shown[i-1].eta)?'':'<div class="day">'+day(j.eta)+'</div>'}<button class="job" aria-pressed="${j.rid===selected}"><time>${fmt(j.eta,{hour:'2-digit',minute:'2-digit'})}</time><span><b>${esc(j.port||'Liman belirtilmedi')}</b><small>${esc(j.ship||'Gemi belirtilmedi')}</small><small>#${esc(j.no)}${j.fresh?'<span class="tag">Yeni</span>':''}</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
- list.scrollTop=offset;list.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>openJob(shown[i]));
+ list.scrollTop=offset;list.querySelectorAll('button').forEach((btn,i)=>{window.pvOps?.jobLabel(btn.querySelector('span'),shown[i]);btn.onclick=()=>openJob(shown[i])});
 }
 function openJob(j){
  if(saving||!jobs.includes(j))return;
@@ -157,6 +157,7 @@ function drawJob(j){
  ${j.note?'<div class="note"><strong>Teslimat notu</strong>'+esc(j.note)+'</div>':''}
  <form id="verify"><h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6"/></svg> Teslimat onayı</h3><p class="dim">Paketi teslim ederken alıcının ${n} haneli kodunu girin.</p>
  <div class="confirm"><input aria-label="Teslimat kodu" required inputmode="numeric" type="text" pattern="[0-9]{${n}}" maxlength="${n}" autocomplete="off" placeholder="${'•'.repeat(n)}"><button class="orange">Doğrula ve teslim et</button></div><p role="alert" class="error"></p></form></div>`;
+ window.pvOps?.delivery(j);
  const form=$('verify'),input=form.querySelector('input'),message=form.querySelector('p.error'),button=form.querySelector('button');
  input.onfocus=()=>{const current=jobs.find(x=>x.rid===j.rid);if(current?.fresh)void markSeen(current)};
  input.oninput=()=>input.value=input.value.replace(/\D/g,'');
@@ -179,8 +180,8 @@ async function refresh(){
  try{
   const data=await rpc('jobs');if(token!==version)return;
   $('entry').hidden=true;$('dash').hidden=$('logout').hidden=false;
-  $('who').textContent=data.name;$('sync').classList.remove('off');$('sync').textContent='Son güncelleme '+new Date().toLocaleTimeString('tr-TR');
-  data.jobs.sort((a,b)=>Date.parse(a.eta)-Date.parse(b.eta));const signature=JSON.stringify(data.jobs);
+  window.pvOps?.start();$('who').textContent=data.name;$('sync').classList.remove('off');$('sync').textContent='Son güncelleme '+new Date().toLocaleTimeString('tr-TR');
+  data.jobs.sort((a,b)=>Date.parse(a.eta)-Date.parse(b.eta));if(data.jobs.length)await window.pvOps?.jobDates(data.jobs);if(token!==version)return;const signature=JSON.stringify(data.jobs);
   if(previous===signature)return;
   const old=jobs.find(x=>x.rid===selected);
   previous=signature;jobs=data.jobs;
@@ -200,9 +201,9 @@ async function start(session){clearView();activeUid=session.user.id;active=true;
 $('refresh').onclick=refresh;
 $('logout').onclick=async()=>{clearView();await client.auth.signOut({scope:'local'})};
 client.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(active&&s?.user?.id!==activeUid))clearView()});
-client.auth.getSession().then(({data})=>{if(data.session&&!active)void start(data.session)});
+
 function auto(){setTimeout(()=>{if(!document.hidden&&navigator.onLine)void refresh();auto()},localStorage.pvLite==='1'?60000:8000)}auto();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh()});
 window.addEventListener('online',refresh);
 window.addEventListener('offline',()=>{$('sync').classList.add('off');$('sync').textContent='Çevrimdışı · Bilgiler güncel olmayabilir'});
-</script><script src="./js/hub.js?v=invite1"></script></body></html>
+</script><script src="./js/hub.js?v=invite1"></script><script src="./js/pv-ops.js?v=sea2"></script><script>client.auth.getSession().then(({data})=>{if(data.session&&!active)void start(data.session)});</script></body></html>

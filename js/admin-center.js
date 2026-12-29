@@ -3,12 +3,19 @@ window.pvCenter=(()=>{
  const add=(p,k,s='',c='')=>{const e=document.createElement(k);e.textContent=s;if(c)e.className=c;p.append(e);return e};
  const groups=[
   ['Genel bakış',['overview','notifications']],
-  ['Sipariş yönetimi',['new','review','quotes','orders','completed','calendar']],
-  ['Müşteri ilişkileri',['messages','tickets','reviews']],
-  ['Ticaret ve finans',['sourcing','payments','finance','crew','campaigns']],
+  ['Sipariş yönetimi',['new','review','quotes','orders','completed','cases','calendar']],
+  ['Müşteri ilişkileri',['customers','messages','tickets','reviews']],
+  ['Kurye operasyonları',['riders','dispatch']],
+  ['Ticaret ve finans',['vendors','sourcing','payments','finance','crew','campaigns']],
   ['Sistem',['settings','prefs','audit']]
  ];
  const paths={
+  customers:'M16 20v-2a6 6 0 0 0-12 0v2M10 10a4 4 0 1 0 0-8 4 4 0 1 0 0 8M17 4q7 3 0 6M18 13q4 1 4 7',
+  vendors:'M3 11v10h18V11M2 10l3-7h14l3 7q-2 4-5 0-2 4-5 0-2 4-5 0-3 4-5 0M9 21v-6h6v6',
+  riders:'M3 5h11v12H8m-5 0H2V9M14 9h4l4 5v3h-2M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+  cases:'M8 3h12v18H4V8M1 5h12m-4-4 4 4-4 4M8 14h8M8 17h5',
+  dispatch:'M2 4h20v16H2zM2 5l10 8L22 5',
+
   overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   notifications:'M6 9a6 6 0 0 1 12 0c0 6 3 6 3 8H3c0-2 3-2 3-8M10 21h4',
   new:'M12 3v10m-4-4 4 4 4-4M6 6 3 15v5h18v-5l-3-9M3 15h5l2 2h4l2-2h5',
@@ -53,10 +60,10 @@ window.pvCenter=(()=>{
  function groupBadges(){
   for(const {keys,count} of sections){
    const id=keys.includes('reviews')?'navReviews':keys.includes('notifications')?'navAlerts':keys.includes('new')?'navNew':'';
-   count.textContent=id&&+by(id).textContent?by(id).textContent:''
+   const n=(Number(by(id)?.textContent)||0)+keys.reduce((v,k)=>v+(Number(by('ops-'+k)?.textContent)||0),0); count.textContent=n||''
   }
  }
- for(const id of ['navReviews','navAlerts','navNew'])new MutationObserver(groupBadges).observe(by(id),{childList:true});
+ for(const id of ['navReviews','navAlerts','navNew','ops-cases','ops-dispatch'])new MutationObserver(groupBadges).observe(by(id),{childList:true});
  groupBadges();
  const sync=by('pvSyncState');
  function synced(ok=true){
