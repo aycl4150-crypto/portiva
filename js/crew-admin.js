@@ -41,14 +41,21 @@ window.crewAdmin=(()=>{
     const i=add(add(f,'label',name),'input');i.type='number';i.value=value;i.min=min;i.step=step;i.required=true;return i
    }
    const cost=field('Maliyet ₺',item.cost,0,.01),price=field('Fiyat ₺',item.price),pts=field('Puan',item.pts),delta=field('Stok + / −',0,-item.stock);
+   // Recompute from the saved pair, never the intermediate keystrokes.
+   price.max=pts.max=2147483647;
+   price.addEventListener('input',()=>{
+    const value=price.valueAsNumber;
+    pts.value=price.validity.valid&&value>0
+     ? Math.max(1,Math.round(value*item.pts/item.price)) : '';
+   });
    const save=add(f,'button','Kaydet');
    f.onsubmit=async e=>{
-    e.preventDefault();if(save.disabled)return;save.disabled=true;
+    e.preventDefault();if(save.disabled)return;save.disabled=true;f.inert=true;
     try{
      const d=await rpc('edit',{sku:item.sku,stock:item.stock,oldprice:item.price,oldpts:item.pts,oldcost:item.cost,cost:+cost.value,price:+price.value,pts:+pts.value,delta:+delta.value});
      Object.assign(item,d.products.find(v=>v.sku===item.sku));delta.min=-item.stock;delta.value=0;info.lastElementChild.textContent='Stok · '+item.stock;save.textContent='Kaydedildi'
     }catch{save.textContent='Yeniden dene';alert('Kaydedilemedi. Ana yönetici yetkisini kontrol edin ve güncel stok için paneli yeniden açın.')}
-    finally{save.disabled=false}
+    finally{save.disabled=false;f.inert=false}
    };
    f.oninput=()=>save.textContent='Kaydet'
   }
@@ -63,7 +70,7 @@ window.crewAdmin=(()=>{
   if(!data){state.textContent='Mağaza açılamadı. SQL kurulumunu ve yetkileri kontrol edin.';return}
   const all=Object.values(orders),sum=k=>all.reduce((v,o)=>v+Number(o[k]),0);
   state.textContent='İptal hariç demo siparişler · Kazanılan '+sum('earned')+' P · İndirim '+sum('spent')+' TL · Hediye maliyeti '+sum('cost')+' TL';
-  add(dialog,'p','Hediye stoğu ödeme onayında düşer. Pozitif sayı ekler, negatif sayı çıkarır. TL ile verilen talepler için stoğu ayrıca güncelleyin. Değişiklikler ana yönetici yetkisi gerektirir.');
+  add(dialog,'p','Fiyat değişince puan, ürünün son kayıtlı fiyat ve puan oranına göre hesaplanır. Kaydetmeden önce puanı değiştirebilirsiniz. Hediye stoğu ödeme onayında düşer. Pozitif sayı ekler, negatif sayı çıkarır. TL ile verilen talepler için stoğu ayrıca güncelleyin. Değişiklikler ana yönetici yetkisi gerektirir.');
   draw(data)
  };
  return {sync,load,label}
