@@ -1,6 +1,6 @@
 window.crewAdmin=(()=>{
  let orders={},loaded=false,available=false;
- const names={bag:'Sırt Çantası',beanie:'Bere',cap:'Şapka',flask:'Termos',keys:'Anahtarlık Seti',shirt:'T-Shirt',mask:'Kar Maskesi'};
+ const names={neck:'Boyunluk',bag:'Sırt Çantası',beanie:'Bere',cap:'Şapka',flask:'Termos',keys:'Anahtarlık Seti',shirt:'T-Shirt',mask:'Kar Maskesi'};
  const title=s=>names[s.split('-')[0]]+(s.startsWith('shirt-')?' · '+s.slice(6):'');
  const add=(p,k,v='')=>{const e=document.createElement(k);e.textContent=v;p.append(e);return e};
  const rpc=(op,a={})=>managementRPC('pv_crew',{op,a});
