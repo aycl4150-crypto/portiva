@@ -4,8 +4,20 @@ function pvAccountHome(){
  pmBy('shipAccount').style.display='block';shipAuthMsg('');pmTab();window.scrollTo(0,0);
 }
 function pvMenuClick(button,action){
- if(button.getAttribute('aria-pressed')==='true')return pvAccountHome();
- action();
+ // Keep the account menu at the same viewport position during tab changes.
+ const y=window.scrollY;
+ const menu=document.querySelector('.pm-links');
+ const top=menu?.getBoundingClientRect().top;
+ window.pvRoute?.remember();
+ try{
+  if(button.getAttribute('aria-pressed')==='true')pvAccountHome();
+  else action();
+ }finally{
+  const target=menu?.isConnected&&Number.isFinite(top)
+   ?window.scrollY+menu.getBoundingClientRect().top-top:y;
+  window.scrollTo({top:Math.max(0,target),left:0,behavior:'instant'});
+ }
+
 }
 function pmTab(){
  const closed=!!window.pvOverview&&!!shipAccountUser;
