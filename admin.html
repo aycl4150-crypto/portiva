@@ -451,7 +451,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
 .extraFlag{display:inline-block;margin-left:10px;background:#fff0b7;color:#785009;padding:4px 9px;border-radius:8px;font-weight:700}
 .extraInline .combined{font-size:14px;margin:10px 0}
 .extraInline .item-desc{overflow-wrap:anywhere}
-</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=sea2"></head>
+</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"></head>
 
 <body>
 
@@ -1159,12 +1159,7 @@ async function renderRequests(live=false){
      window.pvOps.matchOrders(group,r).catch(()=>{group.textContent='Eşleşmeler alınamadı. Tek sipariş ataması yapabilirsiniz.'});
     }
     const rows=await fleet('list');if(seq!==fleetSequence)return;
-    const states=await window.pvOps.roster();if(seq!==fleetSequence)return;
-    for(const c of rows.filter(c=>c.ready)){
-     const st=states.find(x=>x.id===c.id)?.state;
-     const opt=new Option(c.name+' · '+(st==='busy'?'Meşgul':st==='off'?'Çevrimdışı':st?'Müsait':'Durum bilinmiyor'),c.id);
-     opt.disabled=!!st&&st!=='ready'&&!(started&&c.name===dField('courier').value);picker.add(opt);
-    }
+    for(const c of rows.filter(c=>c.ready))picker.add(new Option(c.name,c.id));
     picker.disabled=picker.options.length<2;
     if(picker.disabled)assignInfo.textContent='Aktif kurye yok. Yönetici Ayarları bölümünden kurye ekleyin ve hesap doğrulamasını tamamlayın.';
    }catch(e){if(seq===fleetSequence)feedback('Kurye listesi alınamadı. '+e.message)}
@@ -1883,6 +1878,6 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
 
 })();
 </script>
-<script src="./js/crew-admin.js?v=inline3"></script><script src="./js/hub.js?v=invite1"></script><script src="./js/admin-center.js?v=ops1"></script><script src="./js/pv-ops.js?v=sea2"></script></body>
+<script src="./js/crew-admin.js?v=inline3"></script><script src="./js/hub.js?v=invite1"></script><script src="./js/admin-center.js?v=ops1"></script><script src="./js/pv-ops.js?v=case3"></script></body>
 
 </html>
