@@ -7,7 +7,6 @@ const t=(tr,en)=>shop&&typeof pmText==='function'?pmText(tr,en):tr;
 const locale=()=>t('tr-TR','en-GB'),money=n=>Number(n||0).toLocaleString(locale(),{style:'currency',currency:'TRY',maximumFractionDigits:2});
 const stamp=v=>v?new Date(v).toLocaleString(locale(),{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Istanbul'}):'—';
 const join=(...s)=>s.filter(Boolean).join(' · ');
-const states={ready:'Müsait',busy:'Meşgul',off:'Çevrimdışı'};
 const types=()=>({cancel:t('İptal','Cancellation'),return:t('İade','Return'),failed:'Başarısız teslimat',reschedule:'Yeni teslimat tarihi',done:'Teslim edildi'});
 const progress=()=>({open:t('İnceleniyor','In review'),approved:t('Onaylandı','Approved'),rejected:t('Reddedildi','Declined'),closed:t('Kapatıldı','Closed'),withdrawn:t('Geri çekildi','Withdrawn')});
 const colors={ready:'mint',approved:'mint',done:'mint',open:'amber',busy:'amber',failed:'red',rejected:'red'};
@@ -100,139 +99,12 @@ function localDate(ts){
 function future(i){
  const d=new Date(i.value+'+03:00');if(!(d>Date.now()))invalid('İleri bir tarih ve saat seçin.');return d.toISOString();
 }
-// Registered ships, planned calls and port departure windows.
-let vessels=[],shipOwner='',shipSeq=0,chosen='',chooser=null,manual=false;
-const vesselForm=shop?by('checkoutForm'):null;
 async function voyage(op,a={}){
  const token=epoch,{data,error}=await api.rpc('pv_voyage',{op,a});
  if(error||token!==epoch)throw error||Error('session');return data;
 }
-const visitDate=v=>new Date(v.arrival+'T12:00:00+03:00').toLocaleDateString(locale(),{dateStyle:'medium',timeZone:'Europe/Istanbul'});
-const ahead=s=>(s.visits||[]).filter(v=>v.departure?Date.parse(v.departure)>Date.now():v.arrival>=localDate(Date.now()).slice(0,10)).sort((a,b)=>a.arrival.localeCompare(b.arrival));
-function mountShips(){
- const cover=document.querySelector('#shipAuthMember .pm-cover');if(!cover)return;
- let strip=by('poShips');
- if(!strip){strip=root(null);strip.id='poShips';cover.after(strip)}
- strip.lang=locale();strip.replaceChildren();
- const current=vessels.find(s=>s.preferred);
- const b=button(strip,'',shipList,'po-ship-button');
- const col=box(b);el(col,'strong','',t('Gemim','My vessels'));
- const trip=current&&ahead(current)[0];
- info(col,current?join(current.name,trip?.port,trip&&visitDate(trip)):t('Gemilerini ve liman ziyaretlerini yönet','Manage vessels and port calls'));
- el(b,'span','po-chevron','›');
-}
-async function loadShips(uid){
- const n=++shipSeq;
- const data=await voyage('list');
- if(shipSeq!==n||uid!==shipAccountUser?.id)return;
- shipOwner=uid;vessels=data;mountShips();paintChooser();
-}
-function shipList(){
- const {p}=dialog(t('Gemim','My vessels'));
- const draw=loader(box(p),async list=>{
-  await loadShips(shipAccountUser.id);
-  button(list,t('Gemi ekle','Add vessel'),()=>shipEdit({},draw),'po-main','add');
-  if(!vessels.length)hint(list,t('İlk gemin varsayılan olarak seçilir. Sipariş verirken başka bir gemi de seçebilirsin.','Your first vessel is the default. You can choose another at checkout.'));
-  for(const s of vessels){
-   const v=card(list),l=line(v);title(l,s.name);
-   if(s.preferred)chip(l,t('Varsayılan','Default'),'mint');
-   const desc=join(s.imo&&'IMO '+s.imo,s.flag,s.duty);if(desc)info(v,desc);
-   const trips=ahead(s);
-   if(trips.length){
-    const visits=box(v,'po-calls');el(visits,'strong','',t('Yaklaşan limanlar','Upcoming port calls'));
-    for(const trip of trips){const item=box(visits,'po-call');el(item,'b','',trip.port);info(item,join(visitDate(trip),trip.departure&&t('Ayrılış ','Departure ')+stamp(trip.departure)+' UTC+3'))}
-   }else info(v,t('Yaklaşan liman ziyareti yok.','No upcoming port calls.'));
-   const actions=row(v),out=status(v);
-   button(actions,t('Düzenle','Edit'),()=>shipEdit(s,draw));
-   for(const op of (s.preferred?['remove']:['default','remove'])){
-    button(actions,op==='remove'?t('Sil','Delete'):t('Varsayılan yap','Make default'),b=>run(b,out,async()=>{
-     if(op==='remove'&&!confirm(s.name+' · '+t('Gemiyi ve kayıtlı ziyaretlerini silmek istiyor musun? Mevcut siparişlerin değişmez.','Delete this vessel and its calls? Existing orders will not change.')))return;
-     await voyage(op,{id:s.id});draw();
-    }),op==='remove'?'po-risk':'po-light');
-   }
-  }
- });draw();
-}
-function shipEdit(s,after){
- const {p,d}=dialog(s.id?t('Gemiyi düzenle','Edit vessel'):t('Gemi ekle','Add vessel'));
- const m=(!s.id&&!vessels.length?shipAccountUser?.user_metadata:null)||{};
- const name=field(p,t('Gemi adı *','Vessel name *'),'text',s.name||m.portiva_vessel||'',150);
- const imo=field(p,t('IMO numarası · İsteğe bağlı','IMO number · Optional'),'text',s.imo||m.portiva_imo||'',7);imo.inputMode='numeric';
- const pair=box(p,'po-pair'),flag=field(pair,t('Bayrak ülkesi','Flag state'),'text',s.flag||'',80),duty=field(pair,t('Görevin','Role on board'),'text',s.duty||m.portiva_job||'',100);
- title(p,t('Liman ziyaretleri','Port calls'));
- info(p,t('Saatleri Türkiye saatine göre gir. Değişiklikler mevcut siparişlerini etkilemez.','Use Türkiye time (UTC+3). Existing orders will not change.'));
- const list=stack(p),visits=new Map();
- function add(v={}){
-  const part=box(list,'po-visit po-stack');
-  const port=field(part,t('Liman *','Port *'),'text',v.port||'',150);
-  const arrival=field(part,t('Varış tarihi *','Arrival date *'),'date',v.arrival||'');
-  const departure=field(part,t('Ayrılış · TSİ','Departure · UTC+3'),'datetime-local',localDate(v.departure));
-  visits.set(part,{port,arrival,departure});
-  button(part,t('Ziyareti kaldır','Remove call'),()=>{visits.delete(part);part.remove()},'po-risk');
-  if(!v.port)port.focus();
- }
- (s.visits||[]).forEach(add);
- button(p,t('Liman ziyareti ekle','Add port call'),()=>add(),'po-light','add');
- const out=status(p);
- button(p,t('Kaydet','Save'),b=>run(b,out,async()=>{
-  if(!name.value.trim()||(imo.value&&!/^\d{7}$/.test(imo.value)))invalid(t('Gemi adı zorunludur. IMO girersen 7 rakam yaz.','Enter a vessel name and, if provided, a 7-digit IMO.'));
-  if(visits.size>30)invalid(t('En fazla 30 ziyaret kaydedebilirsin.','Save up to 30 calls.'));
-  const data=Array.from(visits.values(),v=>{
-   if(!v.port.value.trim()||!v.arrival.value||(v.departure.value&&v.departure.value.slice(0,10)<v.arrival.value)||!v.departure.validity.valid)invalid(t('Limanı, varış tarihini ve ayrılış sırasını kontrol et.','Check the port and date order.'));
-   return {port:v.port.value.trim(),arrival:v.arrival.value,departure:v.departure.value?new Date(v.departure.value+'+03:00').toISOString():null};
-  });
-  await voyage('save',{id:s.id,name:name.value.trim(),imo:imo.value,flag:flag.value.trim(),duty:duty.value.trim(),visits:data});
-  d.close();after();
- }),'po-main');
-}
 function paintChooser(){
- if(!shop||!vesselForm)return;
- const form=vesselForm.elements,grid=form.vessel_name.closest('.field-grid');
  const dep=by('poDepLabel');if(dep)dep.textContent=t('Geminin ayrılışı · TSİ (isteğe bağlı)','Vessel departure · UTC+3 (optional)');
- if(!chooser){chooser=root(null);chooser.id='poChooser';grid.prepend(chooser)}
- chooser.hidden=!shipAccountUser||shipOwner!==shipAccountUser.id;
- chooser.replaceChildren();if(chooser.hidden)return;
- if(!vessels.length){button(chooser,t('Gemi ve liman kaydet','Save vessels and ports'),shipList,'po-light','add');return}
- let ship=manual?null:vessels.find(v=>v.id===chosen);
- if(!ship&&!manual){
-  if(pvVesselEdits.size)ship=vessels.find(s=>s.name===form.vessel_name.value&&(s.imo||'')===form.imo_number.value);
-  else ship=vessels.find(s=>s.preferred);
- }
- function setVisit(v){
-  form.delivery_port.value=v?.port||'';form.eta_date.value=v?.arrival||'';form.pv_departure.value=localDate(v?.departure);
-  form.delivery_port.dispatchEvent(new Event('input',{bubbles:true}));
- }
- const options=Object.fromEntries(vessels.map(v=>[v.id,join(v.name,v.imo&&'IMO '+v.imo)]));
- const pick=field(chooser,t('Kayıtlı gemilerim','Saved vessels'),{'':t('Elle gir','Enter manually'),...options},ship?.id||'');
- if(ship&&!pvVesselEdits.size){form.vessel_name.value=ship.name;form.imo_number.value=ship.imo||''}
- pick.onchange=()=>{
-  chosen=pick.value;manual=!chosen;const s=vessels.find(v=>v.id===chosen);
-  form.vessel_name.value=s?.name||'';form.imo_number.value=s?.imo||'';
-  pvVesselEdits.add('vessel_name');pvVesselEdits.add('imo_number');setVisit();paintChooser();
- };
- if(ship){
-  const calls=ahead(ship);
-  if(calls.length){
-   const options={'':t('Liman ve tarihi elle gir','Enter port and dates manually')};
-   calls.forEach((v,i)=>options['v'+i]=join(v.port,visitDate(v),v.departure&&localDate(v.departure).slice(11)));
-   const sel=field(chooser,t('Liman ziyareti','Port call'),options);
-   const n=calls.findIndex(v=>v.port===form.delivery_port.value&&v.arrival===form.eta_date.value&&localDate(v.departure)===form.pv_departure.value);
-   if(n>=0)sel.value='v'+n;
-   sel.onchange=()=>setVisit(sel.value?calls[Number(sel.value.slice(1))]:null);
-  }
- }
-}
-if(shop){
- vesselForm.addEventListener('reset',()=>{chosen='';manual=false;setTimeout(paintChooser,0)});
- vesselForm.addEventListener('input',e=>{
-  const key=e.target.name;
-  if(key==='vessel_name'||key==='imo_number'){
-   manual=true;chosen='';pvVesselEdits.add('imo_number');pvVesselEdits.add('vessel_name');paintChooser();
-  }
-  if(['delivery_port','eta_date','pv_departure'].includes(key)&&chooser?.querySelectorAll('select')[1]){
-   const pick=chooser.querySelectorAll('select')[1];if(e.isTrusted)pick.value='';
-  }
- });
 }
 function departureValue(form){
  const raw=form.elements.pv_departure.value;
@@ -311,7 +183,7 @@ async function account(){
   if(seenUser&&seenUser!==uid)clear();seenUser=uid;
   const m=await call('member');if(seenUser!==uid)return;
   if(m.blocked){clear();await api.auth.signOut({scope:'local'});return}
-  if(shipOwner!==uid){mountShips();await loadShips(uid)}else if(by('poShips')?.lang!==locale()) {mountShips();paintChooser()}by('poRequests')?.check?.();
+  paintChooser();by('poRequests')?.check?.();
  }catch{}
 }
 function history(p,c){
@@ -322,13 +194,14 @@ function history(p,c){
  if(c.decision)hint(x,c.decision);if(c.decided)info(x,'İşlem zamanı · '+stamp(c.decided));
  return x;
 }
-function requestPanel(kind,id,after){
+function requestPanel(kind,id,after,past=[]){
  const customer=kind==='cancel'||kind==='return',schedule=kind==='reschedule';
  const {d,p}=dialog(({cancel:t('İptal talebi','Request cancellation'),return:t('İade talebi','Request return'),failed:'Teslimat gerçekleştirilemedi',reschedule:'Yeniden planlama talebi'})[kind]);
  hint(p,customer?t('Talebin siparişin tamamını kapsar. İnceleme sonuçlanana kadar sipariş durumun değişmez.','Your request covers the entire order. Its status stays unchanged until review.'):join(id.no,id.port));
- const opts=({cancel:['Vazgeçtim','Teslimat planım değişti','Yanlış sipariş verdim'],return:['Hasarlı ürün','Yanlış ürün','Eksik ürün','Ürün beklentimi karşılamadı'],failed:['Alıcıya ulaşılamadı','Gemi ayrıldı','Limana giriş sağlanamadı','Paket hasarlı','Teslimat reddedildi'],reschedule:['Gemi varış saati değişti','Alıcı talebi','Liman yoğunluğu','Araç arızası']})[kind];
+ if(past.length){const list=el(p,'details');el(list,'summary','',t('Talep geçmişi','Request history')+' · '+past.length);past.forEach(c=>history(list,c))}
+ const opts=({cancel:['Vazgeçtim','Teslimat planım değişti','Yanlış sipariş verdim'],return:['Vazgeçtim','Teslimat planım değişti','Hasarlı ürün','Yanlış ürün','Eksik ürün','Ürün beklentimi karşılamadı'],failed:['Alıcıya ulaşılamadı','Gemi ayrıldı','Limana giriş sağlanamadı','Paket hasarlı','Teslimat reddedildi'],reschedule:['Gemi varış saati değişti','Alıcı talebi','Liman yoğunluğu','Araç arızası']})[kind];
  opts.push('Diğer');
- const eng=kind==='cancel'?['Changed my mind','Delivery plans changed','Ordered by mistake','Other']:['Damaged item','Wrong item','Missing item','Item did not meet expectations','Other'];
+ const eng=kind==='cancel'?['Changed my mind','Delivery plans changed','Ordered by mistake','Other']:['Changed my mind','Delivery plans changed','Damaged item','Wrong item','Missing item','Item did not meet expectations','Other'];
  const reason=field(p,t('Neden','Reason'),Object.fromEntries([['',t('Seçin','Choose a reason')],...opts.map((k,i)=>[k,t(k,eng[i])])]));
  const when=customer?null:field(p,'Önerilen tarih ve saat (TSİ)'+(schedule?'':' · İsteğe bağlı'),'datetime-local');
  const note=field(p,t('Açıklama','Details'),'area');note.placeholder=t('Gerekli bilgileri yazın. Teslimat kodu paylaşmayın.','Add details. Do not include delivery codes.');
@@ -343,40 +216,38 @@ function requestPanel(kind,id,after){
 }
 function order(result,no,state){
  void customerDeparture(result,no);
- const target=result.querySelector('#shipConversation')||result.querySelector('.pm-column');if(!target)return;
- const x=root(null);x.classList.add('po-card');target.before(x);
- title(x,t('İptal ve iade','Cancellations and returns'));
- if(!shipAccountUser){info(x,t('Talep açmak için siparişini hesabına bağla.','Link this order to your account to submit a request.'));return}
- const list=box(x);let key;
- const draw=loader(list,async p=>{
-  const entries=await call('mine',{no});
-  key=JSON.stringify(entries);
-  if(!entries){info(p,t('Talep açmak için bu siparişin bağlı olduğu hesaba giriş yap.','Sign in with the account linked to this order.'));return}
-  const pending=entries.find(c=>c.state==='open');
-  if(pending){
-   history(p,pending);
-   const out=status(p);
-   button(p,t('Talebimi geri çek','Withdraw request'),b=>run(b,out,async()=>{
-    if(!confirm(t('Talebini geri çekmek istiyor musun?','Withdraw your request?')))return;
-    await call('withdraw',{id:pending.id});draw();
-   }));
-  }else if(!['İptal Edildi','İade Edildi','Teklif Reddedildi'].includes(state)){
-   const done=['Tamamlandı','Teslim Edildi'].includes(state);
-   button(p,done?t('İade talebi oluştur','Request a return'):t('İptal talebi oluştur','Request cancellation'),()=>requestPanel(done?'return':'cancel',no,draw));
-  }else hint(p,t('Bu sipariş kapandı.','This order is closed.'));
-  const old=entries.filter(c=>c!==pending);
-  if(old.length){const past=el(p,'details');el(past,'summary','',t('Talep geçmişi','Request history')+' · '+old.length);past.open=!pending;old.forEach(c=>history(past,c))}
- });
- const owner=shipAccountUser.id;
- x.id='poRequests';
- x.check=async()=>{
-  if(!x.getClientRects().length||owner!==shipAccountUser?.id||document.querySelector('dialog[open]')||!key)return;
+ const x=result.querySelector('#poRequests'),owner=shipAccountUser?.id;
+ if(!x||!owner)return;
+ let seq=0,key;
+ async function draw(){
+  const n=++seq,valid=()=>n===seq&&x.isConnected&&owner===shipAccountUser?.id&&x.check===draw;
   try{
-   const entries=await call('mine',{no});
-   if(JSON.stringify(entries)!==key&&x.isConnected)draw(true);
-  }catch{}
- };
- draw();
+   const data=await call('order_case',{no});
+   if(!valid()||key===JSON.stringify(data))return;
+   key=JSON.stringify(data);x.replaceChildren();
+   if(!data)return;
+   const {kind,entries}=data,pending=entries.find(c=>c.state==='open');
+   if(!kind&&!entries.length)return;
+   const label=pending?(pending.kind==='return'?t('İade talebim','My return'):t('İptal talebim','My cancellation')):
+    kind==='return'?t('İade talebi','Request return'):kind==='cancel'?t('İptal talebi','Request cancellation'):t('Talep geçmişi','Request history');
+   button(x,label,()=>{
+    if(!pending&&kind)return requestPanel(kind,no,draw,entries);
+    const {d,p}=dialog(label);
+    entries.forEach(c=>history(p,c));
+    if(!pending)return;
+    const out=status(p);
+    button(p,t('Talebimi geri çek','Withdraw request'),b=>run(b,out,async()=>{
+     if(!confirm(t('Talebini geri çekmek istiyor musun?','Withdraw your request?')))return;
+     await call('withdraw',{id:pending.id});d.close();draw();
+    }));
+   },pending?'po-wait':'');
+  }catch{
+   if(!valid())return;
+   key=undefined;x.replaceChildren();
+   button(x,t('Tekrar dene','Retry'),draw).title=t('Talep bilgileri alınamadı','Request details unavailable');
+  }
+ }
+ x.check=draw;draw();
 }
 
 const stages={pickup:'Paketi alırken',dropoff:'Teslim ederken'};
@@ -550,7 +421,7 @@ function reports(p,inbox=false){
   }
   const cards=box(x,'po-grid');
   for(const c of items){
-   const v=card(cards),l=line(v);title(l,c.name);chip(l,states[c.state],c.state);
+   const v=card(cards),l=line(v);title(l,c.name);
    info(v,'Şu anda '+c.assigned+' aktif teslimat');
    if(!inbox)stats(v,[['Teslim edildi',c.done],['Ort. süre',c.minutes==null?'—':c.minutes+' dk'],['Başarısız deneme',c.failed],['Plan talebi',c.reschedule]]);
    const actions=row(v);
@@ -717,23 +588,14 @@ function page(tab){
 }
 function toolbar(){
  const x=root(null);bar=x;by('empty').before(x);x.id='poBar';x.classList.add('po-card');
- const head=line(x),s=field(head,'Müsaitlik durumu',states,'ready'),now=el(s.previousElementSibling,'i','po-dot');s.disabled=true;
- const out=status(x);let previous='ready';
- const show=v=>{previous=s.value=v||'ready';now.className='po-dot '+previous};
- s.onchange=()=>run(s,out,async()=>{
-  const v=s.value;
-  try{await call('availability',{state:v});show(v);out.textContent=v==='ready'?'Yeni teslimatlar alabilirsiniz.':'Yeni atamalar durduruldu. Mevcut teslimatlar devam eder.'}catch(e){show(previous);throw e}
- });
  const grid=box(x,'po-pair');
  button(grid,'Teslimat özeti',()=>reports(dialog('Teslimat özeti').p),'po-main','chart');
  const contact=button(grid,'Mesajlar',()=>chat({uid:activeUid}),'po-main','chat');
  contact.title='Yönetim ekibiyle iletişim';const badge=el(contact,'span','po-badge');
  for(const b of document.querySelectorAll('#dash>.hubAction')){grid.append(b);b.classList.add('po-btn')}
  x.sync=data=>{
-  if(!x.initial)out.textContent='';if(!s.disabled&&s!==document.activeElement||!x.initial){show(data.state);s.disabled=false;x.initial=true}
   badge.textContent=data.messages||'';badge.hidden=!data.messages;
  };
- x.err=()=>{if(!x.initial)warn(out,'Müsaitlik okunamadı. Otomatik tekrar denenecek.')};
 }
 let fetching=false;
 async function tick(){
@@ -751,7 +613,7 @@ async function tick(){
    bar?.sync(a);
    if(prev&&(a.cases!==prev.cases||a.revision!==prev.revision))watch?.(true);
   }
- }catch{bar?.err()}finally{fetching=false}
+ }catch{bar?.err?.()}finally{fetching=false}
 }
 function start(){
  if(timer)return;
@@ -762,7 +624,7 @@ function start(){
 function clear(){
  ++epoch;seenUser='';watch=refresh=reportRefresh=lastCounts=null;
  clearInterval(timer);timer=null;bar?.remove();bar=null;
- by('opsSource')?.remove();by('poShips')?.remove();++shipSeq;vessels=[];chosen=shipOwner='';manual=false;if(chooser){chooser.remove();chooser=null}
+ by('opsSource')?.remove();const slot=by('poRequests');if(slot){slot.check=null;slot.replaceChildren()}
  if(staff){page('');for(const id of ['ops-cases','ops-dispatch']){by(id).textContent='';by(id).hidden=true}}
  for(const d of document.querySelectorAll('dialog.po'))d.close();
 }
@@ -774,5 +636,5 @@ if(shop){
  setInterval(account,60000);account();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)shop?account():tick()});
-return {page,start,clear,delivery,adminOrder,order,paintChooser,departureValue,sortOrders,priority,jobDates,jobLabel,matchOrders,bundle,voyage,roster:()=>call('roster').catch(()=>[])};
+return {page,start,clear,delivery,adminOrder,order,paintChooser,departureValue,sortOrders,priority,jobDates,jobLabel,matchOrders,bundle,voyage};
 })();

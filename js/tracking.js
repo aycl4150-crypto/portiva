@@ -54,7 +54,7 @@ function renderTracking(request) {
  <div class="pm-title pm-detailTitle"><h1>${t('Sipariş detayı','Order details')}</h1>
  <button class="pm-btn pm-secondary" onclick="${fromList?'showShipAccount(true)':'showTracking()'}">${pmIcon(fromList?'left':'search')}${fromList?t('Siparişlerim','My orders'):t('Yeni sorgu','New search')}</button></div>
  <section class="pm-progress pm-paper">
-  <div class="pm-metabar"><div>${pmLabel(request.status)}<p data-no-translate>${escapeHTML(note)}</p></div><div class="pm-num">${t('Talep no','Request no.')} ${pmCode(request.request_no)}</div></div>
+  <div class="pm-metabar"><div class="po-meta"><div class="po-status-row">${pmLabel(request.status)}<div id="poRequests" class="po" data-no-translate></div></div><p data-no-translate>${escapeHTML(note)}</p></div><div class="pm-num">${t('Talep no','Request no.')} ${pmCode(request.request_no)}</div></div>
   <div class="track-steps" data-no-translate style="${ended?'display:none;':''}--steps:${steps.length}">${steps.map((s,i)=>`<div class="track-step" data-stage="${i}"><div class="track-circle">${s.icon}</div><span>${escapeHTML(shipUi(s.name))}</span></div>`).join('')}</div>
  </section>
  ${delivered?`<section class="pm-paper" id="pvReview" data-no-translate></section>`:""}
