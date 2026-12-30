@@ -330,7 +330,14 @@ async function extraOrder(pay){
   const priced=state.amount>0;
   add(box,'strong',priced?t('Ek fiyat teklifin hazır','Your quote is ready'):t('Ek ürün talebin inceleniyor','Awaiting a quote'));
   state.items.forEach((x,i)=>{
-   const line=add(box,'div',x.qty+' × '+x.name+' '+(x.note||'')+(priced?' · '+tl(Math.round(x.qty*state.prices[i]*100)/100):''));
+   const product={product_name:x.name,...pvWear.parseNote(x.note)};
+   const clothing=product.category==='Giyim';
+   const info=clothing?pvWear.rows(product).map(([,v])=>v).filter(Boolean).join(' · '):x.note;
+   const line=add(box,'div',x.qty+' × '+x.name+' '+(info||'')+(priced?' · '+tl(Math.round(x.qty*state.prices[i]*100)/100):''));
+   if(clothing){
+    if(product.description)add(line,'small',product.description);
+    if(!/^https:\/\//i.test(x.offer?.image||''))line.insertAdjacentHTML('afterbegin',pvPictures.detail(product));
+   }
    if(!priced||!x.offer)return;
    if(x.offer.description)add(line,'small',x.offer.description);
    if(/^https:\/\//.test(x.offer.image)){

@@ -28,24 +28,33 @@ const fields = {
    <div class="ps-input"><i data-ps-icon="package"></i><input id="ps-product_name" name="product_name" placeholder="Örn. Spor ayakkabı" maxlength="200" required></div>
    <small class="ps-error" hidden></small>
   </div>
+  ${pvWear.markup()}
   <div class="ps-field ps-wide">
    <label for="ps-brand">Marka</label>
    <div class="ps-input"><i data-ps-icon="tag"></i><input id="ps-brand" name="brand" placeholder="Tercih ettiğin marka" maxlength="120"></div>
    <small class="ps-error" hidden></small>
   </div>
   <div class="ps-field ps-wide">
-   <label for="ps-size">Beden / Numara</label><div class="ps-sizes"><button type="button" data-ps-size="XS" aria-pressed="false">XS</button><button type="button" data-ps-size="S" aria-pressed="false">S</button><button type="button" data-ps-size="M" aria-pressed="false">M</button><button type="button" data-ps-size="L" aria-pressed="false">L</button><button type="button" data-ps-size="XL" aria-pressed="false">XL</button><button type="button" data-ps-size="XXL" aria-pressed="false">XXL</button></div>
+   <label class="pw-size-title" for="ps-size" data-no-translate>Beden / Numara</label>
+   <div class="ps-sizes pw-sizes" data-no-translate></div>
+   <div class="pw-pair" data-no-translate hidden></div>
    <div class="ps-input"><i data-ps-icon="ruler"></i><input id="ps-size" name="size" placeholder="Beden seç veya numara yaz" maxlength="80"></div>
    <small class="ps-error" hidden></small>
   </div>
-  <div class="ps-field">
-   <label for="ps-color">Renk</label>
+  <div class="ps-field ps-wide pw-fit-field" data-no-translate hidden>
+   <input type="hidden" name="wear_fit">
+   <div class="pw-title" id="pw-fit-title"></div>
+   <div class="pw-picks pw-fit" role="group" aria-labelledby="pw-fit-title"></div>
+  </div>
+  <div class="ps-field ps-wide">
+   <label id="pw-color-title" for="ps-color">Renk</label>
+   <div class="pw-colors" role="group" aria-labelledby="pw-color-title" data-no-translate></div>
    <div class="ps-input"><i data-ps-icon="color"></i><input id="ps-color" name="color" placeholder="Örn. Siyah" maxlength="80"></div>
    <small class="ps-error" hidden></small>
   </div>
-  <div class="ps-field">
+  <div class="ps-field ps-wide pw-fabric">
    <label for="ps-specs">Kumaş tercihi</label>
-   <div class="ps-input"><i data-ps-icon="layers"></i><input id="ps-specs" name="specs" placeholder="Örn. Pamuk" maxlength="1000"></div>
+   <div class="ps-input"><i data-ps-icon="layers"></i><input id="ps-specs" name="specs" placeholder="Örn. Pamuk" maxlength="945"></div>
    <small class="ps-error" hidden></small>
   </div>
   `,

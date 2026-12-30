@@ -35,7 +35,7 @@ document.getElementById("productForm").addEventListener("submit", function(e) {
   e.preventDefault();
   try {
     clearMessage();
-    if(!pvShop.validateAll(this))return;
+    if(!pvShop.validateAll(this)||!pvWear.validate(this))return;
     if (!selectedCategory || !fields[selectedCategory]) throw new Error("Kategori seçmelisin.");
     const quantity = Number(valueFrom(this,"quantity"));
     if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 10000){
@@ -47,6 +47,7 @@ document.getElementById("productForm").addEventListener("submit", function(e) {
     for (const key of ["product_name","brand","model","size","color","specs","package_preference","description"]) {
       item[key] = valueFrom(this,key);
     }
+    if(selectedCategory==='Giyim')item.specs=pvWear.pack(this);
     item.description=pvShop.description();
     if (!item.product_name) throw new Error("Ürün adını yaz.");
     if(window.pvCrew?.choosing)return window.pvCrew.submitExtra(item,e.submitter?.classList.contains('pvExtraMore'));
@@ -58,6 +59,7 @@ document.getElementById("productForm").addEventListener("submit", function(e) {
     retainedPhoto=null;editItem=null;
     if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
     updateCartCount();
+    pvPictures.look(item);
     this.reset();
     updatePhotoPreview();
     if(target>=0)showCart();else pvShop.added(item);
@@ -118,6 +120,7 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
     if (error) throw new Error(pmText('Talep kaydedilemedi: ','Could not save your request: ') + error.message);
     const requestNo = typeof data === "string" ? data : data?.request_no;
     if (!requestNo) throw new Error("Talep numarası alınamadı. Yöneticiyle iletişime geç.");
+    pvPictures.remember(requestNo,items);
     void pvSaveContact(contactUser,payload);
     const completedItemTypes = cart.length;
     const completedQuantity = cart.reduce((sum,item)=>sum+item.quantity,0);

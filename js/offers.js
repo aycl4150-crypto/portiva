@@ -45,16 +45,17 @@ function trackMoney(value) {
   if(!Number.isFinite(n))return '—';
   return `<span class="ship-price" data-try="${n}">${shipFormatCurrency(n)}</span>`;
 }
-function renderTrackItem(item, index) {
+function renderTrackItem(item, index, code) {
+  item=pvWear.normalize(item);
   const parts = [
-    ["Marka",item.brand],["Model",item.model],["Beden",item.size],
-    ["Renk",item.color],["Özellikler",item.specs],
+    ...pvWear.rows(item),
     ["Paket tercihi",item.package_preference],["Açıklama",item.description]
   ].filter(([,v])=>v != null && String(v).trim());
   const hasPrice=item.sale_price!==null && item.sale_price!==undefined;
   const qty=Number(item.quantity)||1;
   const pricing=hasPrice?`<div class="track-item-price"><span>Teklif edilen birim fiyat: <b>${trackMoney(item.sale_price)}</b></span><strong><span data-no-translate>${pmText(qty+" adet toplamı","Total ("+qty+(qty===1?" item)":" items)"))}:</span> ${trackMoney(Number(item.sale_price)*qty)}</strong></div>`:"";
   return `<div class="track-item">
+    ${pvPictures.detail(item,index,code)}
     <div class="track-item-title">${index+1}. ${escapeHTML(item.product_name || shipUi("Ürün"))}</div>
     <div class="track-item-meta" data-no-translate>${escapeHTML(shipKnownCategory(item.category))} · ${escapeHTML(item.quantity ?? "-")} <span>${pmText("adet",qty===1?"item":"items")}</span></div>
     ${parts.map(([k,v])=>`<div class="track-item-meta"><b>${escapeHTML(shipUi(k))}:</b> <span data-no-translate>${escapeHTML(v)}</span></div>`).join("")}

@@ -176,7 +176,7 @@ window.pvShop=(()=>{
   }catch{setError(el,t('Bağlantıyı bu alana elle yapıştırabilirsin.','Paste your link here manually.'))}
   el.focus();
  }
- function sizes(){for(const s of all('[data-ps-size]',form))s.setAttribute('aria-pressed',String(val(form,'size').toUpperCase()===s.dataset.psSize))}
+ function sizes(){for(const s of all('[data-ps-size]',form))s.setAttribute('aria-pressed',String(val(form,'size').toUpperCase()===s.dataset.psSize.toUpperCase()))}
  by('categoryFields').addEventListener('click',e=>{
   const button=e.target.closest('[data-ps-size]');if(!button)return;
   const input=field(form,'size');
@@ -184,7 +184,7 @@ window.pvShop=(()=>{
  });
  function editor(){
   by('psCategory').textContent=shipKnownCategory(selectedCategory);
-  icons(by('categoryFields'));sizes();
+  pvWear.sync(form);icons(by('categoryFields'));sizes();
   by('psFileError').hidden=true;
   for(const input of all('.ps-input input,.ps-input textarea',form))validate(input,false);
  }
@@ -206,7 +206,7 @@ window.pvShop=(()=>{
   modal(t('Sepetine eklendi','Added to your cart'),`<div class="ps-added">
     <span class="ps-burst">${icon('check')}</span>
     <strong>${esc(item.product_name)} × ${item.quantity}</strong>
-    <p>${esc([item.brand,item.model,item.size,item.color].filter(Boolean).join(' · '))}</p>
+    <p>${esc(pvWear.rows(item).slice(0,6).map(([,v])=>v).filter(Boolean).join(' · '))}</p>
     <small>${t('Sepetinde '+count+' ürün çeşidi var.',count+' product'+(count===1?'':'s')+' in your cart.')}</small>
     <button type="button" class="ps-primary">${t('Sepetime git','Go to cart')}${icon('right')}</button>
     <button type="button" class="ps-soft">${t('Alışverişe devam et','Continue shopping')}</button>
@@ -227,12 +227,10 @@ window.pvShop=(()=>{
  function itemCard(item,i){
   const {link,text}=psModel.split(item.description);
   const rows=[
-   [t('Marka','Brand'),item.brand],[t('Model','Model'),item.model],
-   [t('Beden','Size'),item.size],[t('Renk','Colour'),item.color],
-   [item.category==='Giyim'?t('Kumaş','Fabric'):t('Özellikler','Specifications'),item.specs],
+   ...pvWear.rows(item),
    [t('Paket','Pack size'),item.package_preference],[t('Not','Note'),text]
   ].filter(([,v])=>v&&String(v).trim());
-  const compact=rows.filter(([k])=>k!==t('Not','Note')).slice(0,3);
+  const compact=rows.filter(([k])=>k!==t('Not','Note')).slice(0,item.category==='Giyim'?4:3);
   const details=link||rows.length>compact.length||rows.some(([,v])=>v.length>20);
   return `<article class="ps-card ps-item">
    <div class="ps-overview">

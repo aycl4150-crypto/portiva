@@ -91,8 +91,7 @@ window.pvExtraAdmin=(()=>{
  function items(r){
   const q=get(r);
   return !q||q.amount?[]:q.items.map((x,i)=>{
-   const part=key=>x.note?.split(' · ').find(s=>s.startsWith(key+': '))?.slice(key.length+2)||'';
-   return {id:q.token+':'+i,extra:true,product_name:x.name,quantity:x.qty,brand:part('Marka'),model:part('Model'),category:part('Kategori'),description:x.note,photo_path:x.photo_path}
+   return {id:q.token+':'+i,extra:true,product_name:x.name,quantity:x.qty,...pvWear.parseNote(x.note),photo_path:x.photo_path}
   })
  }
  function events(){
@@ -139,8 +138,8 @@ window.pvExtraAdmin=(()=>{
   }
   for(const [index,item] of items(r).entries()){
    const row=document.createElement('div');row.className='item-card';row.dataset.qty=item.quantity;row.dataset.itemId=item.id;
-      const details=[["Marka",item.brand],["Model",item.model],["Beden",item.size],["Renk",item.color],["Özellikler",item.specs],["Paket",item.package_preference],["Açıklama",item.description]].map(([k,v])=>makeDetail(k,v)).filter(Boolean).join(" · ");
-   row.innerHTML=`<div class="item-head"><div><div class="item-title">${index+1}. ${escapeHTML(item.product_name||"Ürün")}</div><div class="item-desc">${escapeHTML(item.category||"Diğer")} · ${escapeHTML(item.quantity||1)} adet</div></div></div><div class="item-desc">${details}</div><div class="item-photo"></div>
+      const details=[...pvWear.rows(item),["Paket",item.package_preference],["Açıklama",item.description]].map(([k,v])=>makeDetail(k,v)).filter(Boolean).join(" · ");
+   row.innerHTML=`<div class="item-head"><div><div class="item-title">${index+1}. ${escapeHTML(item.product_name||"Ürün")}</div><div class="item-desc">${escapeHTML(item.category||"Diğer")} · ${escapeHTML(item.quantity||1)} adet</div></div></div><div class="item-desc">${details}</div><div class="item-photo">${pvPictures.admin(item)}</div>
     <div class="offer-editor"><label>Teklif edilen ürün görseli URL'si<input class="offer-image" type="url" placeholder="https://..." value="${escapeHTML(item.offer_image_url||'')}"></label><label>Veya bilgisayardan fotoğraf yükle<input class="offer-file" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Ürün satın alma / inceleme bağlantısı<input class="offer-link" type="url" placeholder="https://..." value="${escapeHTML(item.offer_product_url||'')}"></label><label>Müşteriye ürün açıklaması<textarea class="offer-description" maxlength="1500" placeholder="Marka, model, garanti, renk, ürün durumu...">${escapeHTML(item.offer_description||'')}</textarea></label><div class="offer-preview"></div></div>
    <div class="price-grid"><label>Alış birim fiyatı (₺)<input class="buy-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${item.cost_price??""}"></label><label>Satış birim fiyatı (₺)<input class="sale-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${item.sale_price??""}"></label><label>Ürün toplamı<div class="price-output line-total">—</div></label></div><div class="price-suggestion"><div class="suggestion-info">Alış fiyatını girince önerilen satış fiyatı burada görünecek.</div><button type="button" class="apply-suggestion" disabled>Öneriyi Uygula</button></div>`;
 

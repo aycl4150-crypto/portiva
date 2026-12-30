@@ -81,6 +81,7 @@ function shipAccountRender(){
  const logged=!!shipAccountUser,id=shipAccountUser?.id||null;
  const changed=pmOwner!==id;
  if(changed){
+  window.pvPictures?.forget();
   window.pvOverview=logged;pvProfileActive=false;
   pmBy('upcoming').replaceChildren();pmBy('upcoming').last=null;const old=pmOwner;pmOwner=id;++pmOrderSeq;pmRows=[];pmBinding=false;pmClearFilters();pmFailure=false;pmLoading=false;
   pmBy('shipOrders').replaceChildren();pmBy('shipClaimForm').reset();pmBy('shipAuthForm').reset();pmPassword(true);

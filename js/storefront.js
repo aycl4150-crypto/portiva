@@ -106,7 +106,7 @@ all('[data-prod]').forEach(btn=>btn.addEventListener('click',()=>requestItem(Num
 const normalize=text=>text.toLowerCase().replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const categoryKeywords=[
  /ssd|harici disk|external drive|projeksiyon|projektor|projector|medya oynatici|media player|tv box|tv kutusu|android tv|adaptor|telefon|tablet|bilgisayar|laptop|iphone|ipad|macbook|monitor|kamera|camera|akilli saat|kulaklik|power ?bank|sarj|elektronik|headphone|phone|earbuds|watch|speaker|usb|hoparlor|bluetooth|gaming|playstation|oyun konsolu|charger|elec(tronic)?s?/,
- /kiyafet|giyim|mont\b|shirt|tisort|sweat|pantolon|kazak|ayakkabi|terlik|corap|gozluk|canta|jacket|shoes|sneaker|clothes|pants|backpack|sunglass/,
+ /ceket|elbise|kaban|gomlek|bluz|jeans|trousers|sweater|blouse|dress|etek|t shirt|sapka|bere\b|bot\b|hoodie|tulum|sandalet|kiyafet|giyim|mont\b|shirt|tisort|sweat|pantolon|kazak|ayakkabi|terlik|corap|gozluk|canta|jacket|shoes|sneaker|clothes|pants|backpack|sunglass/,
  /bakim|kisisel|krem|sampuan|dis fircasi|sabun|parfum|termos|tir?as|tras|tiras|havlu|shampoo|towel|shave|perfume|flask|cream/,
  /matkap|tornavida|anahtar|kumpas|multimetre|olcu|teknik|pense|drill|tool|multimeter|wrench/,
  /kahve|cay\b|cikolata|yiyecek|icecek|biskuvi|coffee|tea\b|chocolate|snack|gida|food|drink/
@@ -120,7 +120,8 @@ function textDraft(q){
  if(cat>=0){draft(cat);return}
  const direct=items.findIndex(([tr,en,k,aliases],i)=>i>=8&&[tr,en,...aliases.split(',')].some(x=>normalize(x)===n));
  if(direct>=0){requestItem(direct);return}
- const inferred=categoryKeywords.findIndex(re=>re.test(n));
+ const matched=pvWear.categoryFor(q);
+ const inferred=matched>=0?matched:categoryKeywords.findIndex(re=>re.test(n));
  draft(inferred===-1?5:inferred,q.length<=200?q:'',q.length<=200?'':q);
 }
 let rows=[],index=-1;
@@ -186,7 +187,7 @@ function preview(){
  if(activeImage.dataset.art!==art){activeImage.dataset.art=art;activeImage.innerHTML=art;}
 }
 function loadFields(){
- all('input,textarea',$('#categoryFields')).forEach(el=>{el.value=draftFields[el.name]||''});
+ all('input,textarea',$('#categoryFields')).filter(el=>el.name).forEach(el=>{el.value=draftFields[el.name]||''});
  preview();
 }
 window.pvRefreshEditor=()=>{stepButtons();preview();setEditor(!!editItem)};
@@ -204,21 +205,24 @@ window.pvSetup=cat=>{
  draftFields={};select.value=cat;
  setEditor(false);loadFields();stepButtons();
 };
-window.pvCartPhoto=item=>itemPic(item.product_name,item.category);
+window.pvCartPhoto=item=>pvPictures.html(item,itemPic(item.product_name,item.category));
 window.pvBackFromProduct=()=>{if(editItem)showCart();else backToCategories()};
 window.pvEdit=index=>{
  const row=cart[index];if(!row)return;
  window.pvDraft?.fresh();selectCategory(row.category);
  editItem=row;
  draftFields={...row};
- all('input,textarea',$('#categoryFields')).forEach(el=>el.value=row[el.name]||'');
+ all('input,textarea',$('#categoryFields')).filter(el=>el.name).forEach(el=>el.value=row[el.name]||'');
+ pvWear.restore(productForm,row);
  pvShop.fillLink(row.description);
  quantity.value=row.quantity;
  retainedPhoto=row.photo;
  updatePhotoPreview();stepButtons();preview();setEditor(true);pvShop.editor();pvDraft.flush();
 };
 select.addEventListener('change',()=>{
- all('input,textarea',$('#categoryFields')).forEach(el=>draftFields[el.name]=el.value);
+ all('input,textarea',$('#categoryFields')).filter(el=>el.name).forEach(el=>draftFields[el.name]=el.value);
+ draftFields['specs|'+selectedCategory]=draftFields.specs;
+ draftFields.specs=draftFields['specs|'+select.value]||'';
  selectedCategory=select.value;window.pvRoute?.schedule(true);
  $('#categoryFields').innerHTML=fields[selectedCategory];
  loadFields();
@@ -244,7 +248,11 @@ window.pvReviewCart=()=>{
  cart.forEach(item=>{
   const el=document.createElement('div');el.className='pv-review-item';
   el.innerHTML='<div class="cart-item-index" aria-hidden="true">'+pvCartPhoto(item)+'</div><span data-no-translate></span><b></b>';
-  $('span[data-no-translate]',el).textContent=item.product_name;
+  const title=el.children[1];title.textContent=item.product_name;
+  if(item.category==='Giyim'){
+   const note=document.createElement('small');note.className='pw-review';
+   note.textContent=pvWear.rows(item).map(([,v])=>v).filter(Boolean).join(' · ');title.append(note);
+  }
   $('b',el).textContent='× '+item.quantity;
   box.append(el);
  });

@@ -62,7 +62,7 @@ function renderTracking(request) {
   <div class="pm-column">
    <section class="pm-paper pm-products">
     <h2>${pmIcon('package')}${t('Sipariş içeriği','Order items')}<span>${items.length}</span></h2>
-    ${items.map(renderTrackItem).join('')}
+    ${items.map((item,index)=>renderTrackItem(item,index,request.request_no)).join('')}
     ${!items.length?`<p class="pm-lead">${t('Ürün bilgisi bulunamadı.','No item details available.')}</p>`:''}
     ${priced?`<div class="track-quote-summary"><span>${t('Toplam teklif','Quote total')}</span><strong>${trackMoney(request.quote_total)}</strong>${request.quote_note?`<p data-no-translate>${escapeHTML(request.quote_note)}</p>`:''}</div>`:''}
     ${ended?'':trackDecisionPanel(request)}
