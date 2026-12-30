@@ -1,0 +1,250 @@
+/* PORTIVA • Member area */
+.mb,.mb-prof,.mb-dialog{--ink:#081d32;--sub:#50667a;--rule:#dce5ed;--paper:#fff;--ice:#f3f7fb;--fire:#ad370d;--peach:#fff0e7;--pad:clamp(16px,2.1vw,24px);color:var(--ink);font-size:14px;line-height:1.5;overflow-wrap:anywhere;min-width:0;text-align:start}
+.mb *,.mb-prof *{box-sizing:border-box;min-width:0}
+.mb [hidden],.mb[hidden],.mb-prof [hidden]{display:none!important}
+.mb .pm-i,.mb-prof .pm-i,.mb-dialog .pm-i{height:19px;width:19px;flex:none}
+.mb:is(.mb,#pvHubPage,#pvHub) h2,.mb h2,.mb h3,#pvProfilePane .mb h2{color:var(--ink);line-height:1.3;letter-spacing:-.025em;font-size:17px;font-weight:740;margin:0}
+.mb h3{font-size:16px}
+:is(#pvHubPage,#pvHub,#pvProfilePane,#shipOrders) .mb p,.mb-dialog p{font-size:14px;color:var(--sub);margin:5px 0 0;line-height:1.55;white-space:pre-line}
+:is(#pvHubPage,#pvHub) .mb small,.mb small{font-size:12px;line-height:1.5;color:var(--sub);margin:0}
+:is(#pvHubPage,#pvHub) .mb output,.mb output{display:block;color:#a53216;font-size:13px;margin-top:8px}
+.mb output:empty{display:none!important}
+:is(#pvHubPage,#pvHub) .mb output[data-success],.mb .mb-success{color:#067552!important}
+.mb .mb-card,.mb .mb-ticket,.mb .mb-ticketlink,#pvHubPage .mb details.mb-compose,.mb-order{padding:var(--pad);background:var(--paper);border:1px solid var(--rule);border-radius:17px;box-shadow:0 4px 16px #132d4a06;margin:0 0 14px}
+.mb-line,.mb-heading,.mb-ports,.mb-actions,.mb-options,.mb-row,.mb-share,.mb-tabs,.mb-stats,.mb-quick{display:flex;align-items:center;gap:12px}
+.mb-line{justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
+.mb-heading,.mb-ports{align-items:center;flex:1;min-width:min(195px,100%)}
+.mb-heading>i,.mb-ports>i{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:13px;color:var(--fire);background:var(--peach)}
+.mb-heading>i:empty{display:none}
+.mb-heading .pm-i,.mb-ports .pm-i-ship{width:22px;height:22px}
+.mb-actions{flex-wrap:wrap;gap:9px;margin-top:14px}
+.mb-actions:empty{display:none}
+:is(#pvHubPage,#pvHub,#shipOrders,#pvProfilePane) .mb button,.mb-dialog button,#pvProfilePane .mb-prof .mb-soft{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font:inherit;font-size:14px;font-weight:680;line-height:1.35;padding:11px 16px;border:1px solid transparent;border-radius:11px;background:#0b263e;color:white;cursor:pointer;white-space:normal;text-decoration:none;max-width:100%;width:auto;margin:0;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
+.mb button:disabled,.mb-prof button:disabled{opacity:.5;cursor:default}
+.mb button:focus-visible,.mb-prof button:focus-visible,.mb summary:focus-visible,.mb select:focus-visible,.mb input:focus-visible,.mb textarea:focus-visible{outline:3px solid #cf541dd4;outline-offset:2px}
+:is(#pvHubPage,#pvHub,#shipOrders,#pvProfilePane) .mb button.mb-soft,.mb-dialog button.mb-soft,#pvProfilePane .mb-prof button.mb-soft{color:#123553;background:#fff;border-color:#cedae5}
+:is(#pvHubPage,#pvHub,#shipOrders,#pvProfilePane) .mb button.mb-text,.mb-dialog button.mb-plain{padding:6px 2px;min-height:38px;font-size:13px;background:none;color:var(--fire);border:0}
+.mb-dialog button.mb-plain{width:40px;font-size:25px;color:var(--ink);background:var(--ice)}
+.mb-dialog{width:min(440px,calc(100vw - 24px));background:white;padding:22px;border:none;border-radius:20px;box-shadow:0 24px 80px #03182b30;max-height:88dvh}
+.mb-dialog::backdrop{background:#021b32a8;backdrop-filter:blur(3px)}
+.mb-dialog>button{width:100%;margin:14px 0 0}
+.mb-dialog>img{max-width:100%;max-height:60dvh;object-fit:contain;border-radius:14px;display:block;margin:18px auto}
+.mb-dialog>img.mb-avatar{width:180px;border-radius:50%}
+.mb-dialog button.danger{color:#a53722}
+.mb-dialog p{margin-top:14px}
+#shipAuthMember .pm-links button{position:relative}
+#shipAuthMember .pm-links button .mb-count{display:grid;place-items:center;min-width:19px;height:19px;line-height:1;padding:0 5px;font-style:normal;font-size:11px;font-weight:760;border-radius:50px;color:white;background:#c23e0f;margin-inline-start:auto;order:2}
+#shipAuthMember .pm-links button .mb-count.mb-dot{min-width:8px;width:8px;height:8px;padding:0;background:#ff531b}
+#shipAuthMember .pm-links button:has(.mb-count) .pm-i-chev{display:none}
+#pvProfilePane .mb-prof .pfHead{background:radial-gradient(ellipse 55% 180% at 109% -30%,#214869 0 48%,#153957 49% 62%,transparent 63%),linear-gradient(120deg,#081d32,#0e2e4b);padding:24px var(--pad);color:white;flex-wrap:nowrap;gap:18px}
+#pvProfilePane .mb-prof .pfHead #pfFace{flex:none;box-shadow:0 0 0 2px white,0 0 0 5px #ffffff22;width:76px;height:76px}
+#pvProfilePane .mb-prof .pfCaption h2{font-size:clamp(18px,2vw,23px);color:white;line-height:1.25;letter-spacing:-.025em;margin:0}
+#pvProfilePane .mb-prof .pfCaption small{color:#c0d2df;margin-top:3px}
+#pvProfilePane .mb-prof .pfCaption p{color:#d5e5f1;margin:5px 0;font-size:14px}
+.mb-verify{font-size:12px;color:#a9f4d9;display:flex;align-items:center;gap:5px}
+.mb-verify svg.pm-i{width:15px;height:15px}
+#pvProfilePane .mb-prof :is(.pfActions,.pfSection,#pvSettingsTitle),#pvProfilePane .mb-prof:not(.mb-edit) .pfFields,#pvProfilePane #pvContactSettings:not(.mb-edit),#pvProfilePane .mb-prof:not(.mb-dirty) .pfFoot button,#pvProfilePane .mb-prof:not(.mb-dirty) .pfFoot:has(#pvProfileStatus:empty){display:none!important}
+#pvProfilePane #mbVessel{padding:var(--pad)}
+#pvProfilePane .mb-edit #mbVessel,#pvProfilePane #mbContact:has(+.mb-edit){padding-bottom:0}
+.mb-edit .mb-summary :is(.mb-values,.mb-text),#mbContact:has(+.mb-edit) :is(.mb-values,.mb-text){display:none!important}
+#pvProfilePane .mb-summary .mb-values{margin:14px 0 4px}
+#pvProfilePane .mb-row{padding:12px 0;border-top:1px solid #e8edf3;font-size:14px}
+.mb-row .pm-i{color:#698198;width:17px;height:17px}
+.mb-row span{color:var(--sub)}
+.mb-row b{margin-inline-start:auto;text-align:end;max-width:63%}
+#pvProfilePane .mb-summary>p{font-size:13px;color:var(--sub)}
+#pvProfilePane .mb-prof .mb-cancel{grid-column:1/-1;justify-self:start}
+#pvProfilePane .mb-prof .mb-logout{margin:0;width:100%}
+#pvProfilePane #pvSecuritySettings .pm-field{position:relative}
+#pvProfilePane #pvSecuritySettings .pm-field input{padding-right:52px}
+#pvProfilePane #pvSecuritySettings .mb-eye{position:absolute;right:4px;top:1px;width:42px;height:42px;margin:0;background:transparent;color:#566f89;display:grid;place-items:center}
+#pvSecuritySettings .mb-strength{display:grid;gap:6px;font-size:12px;color:#48627b;grid-row:5}
+.mb-strength meter{height:10px;width:100%;accent-color:#04805f}
+.mb-nonce input{width:100%;border:1px solid #ccdce9;border-radius:10px;padding:12px}
+#pvProfilePane #prProfile.mb{padding:0;overflow:hidden;display:block}
+#prProfile .mb-ref{padding:var(--pad);background:linear-gradient(112deg,#fff8f2,#fff 92%);border-bottom:1px dashed #e6c3ab}
+.mb-kicker{font-size:11px;letter-spacing:.15em;font-weight:800;color:var(--fire);margin-bottom:9px}
+#prProfile .mb-share{flex-wrap:wrap;gap:8px;margin-top:17px}
+#prProfile .mb-share a{color:#00684e;font-weight:700;display:flex;align-items:center;justify-content:center;padding:10px;background:#e6f7f0;min-height:44px;text-decoration:none;border-radius:11px}
+#prProfile .mb-share .mb-code{flex:1 1 150px;background:white;border:1px dashed #e89467;color:#112e47;font-size:16px;letter-spacing:.09em;justify-content:space-between}
+#prProfile .mb-stats{padding:11px var(--pad);justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:13px}
+#prProfile .mb-stats button{background:none;color:var(--fire);padding:0;font-size:13px}
+#pmOrderPane .pm-tools{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px}
+#pmOrderPane .pm-search{width:100%;grid-row:1;margin:0;min-height:46px}
+#mbPeriod,.mb select{background:white;color:#19344f;border-radius:11px;border:1px solid #ccd9e3;min-height:46px;padding:8px 11px;font:inherit;max-width:100%}
+#mbPeriod{grid-column:2;grid-row:1;font-weight:650;font-size:14px;max-width:158px}
+#pmFilters{grid-column:1/-1;overflow-x:auto;gap:18px;justify-content:space-between;scrollbar-width:thin;min-width:0;padding:0 1px}
+#pmFilters button{flex:none;min-width:auto;padding:10px 0 14px;flex-direction:row}
+#pmFilters button[aria-pressed=true]:after{bottom:0}
+#shipOrders{display:block}
+#shipOrders .mb-order{cursor:pointer;transition:border-color .18s,box-shadow .18s}
+#shipOrders .mb-order .pm-code button{background:transparent;color:#55708b;height:34px;min-height:34px;padding:5px}
+#shipOrders .mb-order .pm-code button.pm-copied{color:#098362}
+#shipOrders .mb-order .pm-pill{width:fit-content;display:inline-flex;align-items:center;gap:5px;white-space:normal;font-size:12px}
+#shipOrders .mb-order .pm-pill svg{width:15px;height:15px}
+.pm-pill.pm-closed,.pm-pill.mb-declined{color:#923c33;background:#fff0ec}
+.pm-pill.mb-shipping{color:#4759a4;background:#eef1ff}
+.mb-idline{margin:7px 0 13px;font-size:13px;color:var(--sub)}
+.mb-idline b{font-size:15px;color:var(--ink)}
+.mb-ports{background:#f5f8fb;border-radius:12px;padding:14px}
+.mb-ports>i{background:white;color:#2c506e;border:1px solid #dde7ef}
+.mb-ports h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mb-ports .pm-i-right{color:#df4a17;width:17px}
+.mb-guide{padding:12px 14px;color:#674321;background:#fff6ec;font-size:13px;border-radius:11px;margin-top:12px}
+#shipOrders .mb .mb-actions button{flex:1 1 auto}
+#shipOrders .mb .mb-actions button.mb-open svg{color:#fe692f}
+.mb-wallet{overflow:hidden;isolation:isolate;position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:16px 9%;padding:24px var(--pad);border-radius:17px;background:linear-gradient(108deg,#091f35 15%,#164565);color:white}
+.mb-wallet>div{display:grid;gap:5px}
+.mb-wallet span{font-size:13px;color:#d5e6f5}
+.mb-wallet b{font-size:clamp(23px,3vw,30px);line-height:1.2;letter-spacing:-.04em}
+.mb-wallet .pm-i{position:absolute;width:120px;height:120px;transform:rotate(-20deg);right:-20px;bottom:-45px;opacity:.11;z-index:-1}
+.mb-tabs{gap:7px;margin:18px 0;overflow:auto}
+#pvHubPage .mb .mb-tabs button{background:none;color:var(--sub);padding:9px 12px;font-size:13px;border-radius:100px;flex-shrink:0;border:1px solid #d6e1eb}
+#pvHubPage .mb .mb-tabs button[aria-pressed=true]{background:#ffebe0;color:#a1350d;border-color:#ffddcc}
+.mb .mb-ticket{display:flex;align-items:stretch;overflow:hidden;padding:0;--tone:#6543aa;--shade:#f4efff}
+.mb-ticket.campaign{--tone:#153a60;--shade:#edf4fc}
+.mb-ticket.welcome{--tone:#ab3e15;--shade:#fff1e6}
+.mb-ticket.used{--tone:#5b6c7e;--shade:#eff2f5}
+.mb-ticket .mb-stub{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:31%;max-width:180px;background:var(--shade);color:var(--tone);font-size:11px;font-weight:760;letter-spacing:.1em;border-right:2px dashed #d6dfe8}
+.mb-stub b{font-size:clamp(26px,4.3vw,40px);letter-spacing:-.045em;line-height:1.2}
+.mb-stub:before,.mb-stub:after{position:absolute;content:"";right:-10px;top:-10px;width:18px;height:18px;border:1px solid var(--rule);border-radius:50%;background:#f5f7fa}
+.mb-stub:after{top:auto;bottom:-10px}
+.mb-ticketbody{padding:var(--pad);flex:1}
+#pvHubPage .mb-ticketbody details{border:0;border-radius:0;box-shadow:none;margin:9px 0 14px}
+#pvHubPage .mb-ticketbody summary{display:inline-block;cursor:pointer;color:var(--tone);font-size:13px;padding-right:22px}
+#pvHubPage .mb-ticketbody p{font-size:13px}
+#pvHubPage .mb-ticketbody .mb-main{background:var(--tone);width:100%}
+
+/* Support and app settings */
+.mb .mb-quick{margin-bottom:14px;align-items:stretch;gap:8px}
+#pvHubPage .mb .mb-quick button{flex:1;flex-direction:column;padding:14px 5px;font-size:13px;color:var(--ink);background:white;border:1px solid var(--rule);border-radius:14px}
+.mb-quick svg{color:var(--fire)}
+#pvHubPage .mb details.mb-compose{padding:0;overflow:hidden}
+#pvHubPage .mb details.mb-compose>summary{padding:16px;display:flex;align-items:center;gap:9px;min-height:56px;font-size:15px}
+#pvHubPage .mb details.mb-compose>summary:after{display:none}
+.mb-compose .pm-i-plus{border-radius:8px;background:var(--peach);color:var(--fire);padding:5px;width:28px;height:28px}
+.mb-compose .pm-i-down{margin-left:auto}
+.mb-compose[open] .pm-i-down{transform:rotate(180deg)}
+:is(#pvHubPage,#pvHub) .mb .mb-form{border:0;border-top:1px solid var(--rule);border-radius:0;padding:16px 0 0;display:grid;gap:14px;margin:16px 0 0;box-shadow:none}
+#pvHubPage .mb .mb-compose .mb-form{margin:0;padding:var(--pad)}
+.mb-form label{display:flex;flex-direction:column;font-weight:650;color:#244159;gap:6px;font-size:14px}
+:is(#pvHubPage,#pvHub) .mb :is(input,select,textarea){margin:0;padding:11px 12px;border:1px solid #cbd9e4;color:var(--ink);background:white;border-radius:10px;font-size:16px;font-weight:400;min-height:44px;width:100%;box-shadow:none;line-height:1.4;font-family:inherit}
+:is(#pvHubPage,#pvHub) .mb textarea{resize:vertical;min-height:106px}
+:is(#pvHubPage,#pvHub) .mb input[type=file]{padding:9px;font-size:13px}
+.mb-form input::file-selector-button{color:var(--ink);background:var(--ice);border:none;border-radius:7px;min-height:32px;margin-right:8px;font-weight:650}
+.mb-form .mb-guide{margin:0}
+.mb-form .mb-counter{align-self:end}
+.mb-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+:is(#pvHubPage,#pvHub) .mb-guide button.mb-text{display:flex;padding:2px 0;min-height:30px}
+:is(#pvHubPage,#pvHub) .mb .mb-bar{margin:22px 0 12px}
+:is(#pvHubPage,#pvHub) .mb .mb-bar select{width:auto;max-width:67%;font-size:14px}
+:is(#pvHubPage,#pvHub) .mb input.mb-search{margin-bottom:14px}
+:is(#pvHubPage,#pvHub) .mb .mb-ticketlink{display:block;text-align:start;width:100%;color:var(--ink);border:1px solid var(--rule);background:white;padding:17px var(--pad);border-radius:15px;margin-bottom:12px;font-weight:400;overflow-wrap:anywhere}
+.mb-ticketlink h3,.mb-thread h2{margin:12px 0 8px}
+.mb-ticketlink .pm-i{color:var(--fire)}
+.mb-unread{display:inline-block;width:9px;height:9px;background:#ff531b;border-radius:100%;margin-right:8px}
+.mb-state{display:inline-flex;padding:5px 10px;border-radius:30px;font-size:12px;font-weight:720;color:#98420d;background:#fff0df;line-height:1.45}
+.mb-state.ok{color:#03664b;background:#e3f7ef}
+.mb-state.blue{color:#245683;background:#eaf3ff}
+.mb-log{display:flex;flex-direction:column;gap:14px;margin-top:17px;border-top:1px solid var(--rule);padding-top:18px}
+.mb-bubble{padding:12px 15px;background:#ecf3fc;border-radius:15px 15px 3px 15px;align-self:flex-end;width:min(92%,520px)}
+.mb-bubble.team{border-radius:15px 15px 15px 3px;background:#f0f5f5;align-self:flex-start;border-left:3px solid #1c837a}
+:is(#pvHubPage,#pvHub) .mb .mb-bubble p{color:#1b354e;white-space:pre-wrap}
+.mb-bubble b{font-size:13px}
+.mb-form label.mb-check{flex-direction:row;align-items:center}
+#pvHub .mb-form .mb-check input{width:18px;min-height:18px;height:18px;accent-color:#122d4d}
+.mb-stars{display:flex;gap:4px}
+#pvHubPage .mb .mb-stars button{width:42px;padding:0;background:var(--ice);color:#61748a;font-size:23px}
+#pvHubPage .mb .mb-stars button[aria-pressed=true]{background:#fff0de;color:#b74809}
+#pvHubPage .mb .mb-options{margin:16px 0 11px;align-items:stretch;gap:9px}
+#pvHubPage .mb .mb-options button{flex:1;display:flex;flex-wrap:wrap;gap:4px 8px;color:#465c72;min-height:50px;background:white;border:1px solid var(--rule);padding:12px 6px;font-size:14px}
+#pvHubPage .mb .mb-options button small{width:100%;font-weight:450}
+#pvHubPage .mb .mb-options button[aria-pressed=true]{color:#8d340f;border-color:#ee975f;background:#fff6ef;box-shadow:inset 0 0 0 1px #f7bc99}
+#mbDevice,#mbPrefs{margin-top:18px}
+#mbDevice .mb-actions button{flex:auto}
+#pvHubPage #mbPrefs button.mb-switch{display:flex;width:100%;border:none;border-top:1px solid #e5edf4;border-radius:0;min-height:56px;color:#132e47;background:white;text-align:start;justify-content:space-between;padding:11px 0;position:relative}
+#mbPrefs .mb-switch:after{display:block;content:'';flex:none;width:44px;height:26px;border-radius:30px;background:#7b8da0;transition:background .2s}
+#mbPrefs .mb-switch:before{content:'';position:absolute;right:21px;top:calc(50% - 10px);height:20px;width:20px;border-radius:50%;background:white;box-shadow:0 1px 3px #0002;transition:transform .2s}
+#mbPrefs .mb-switch[aria-checked=true]:after{background:#0a7358}
+#mbPrefs .mb-switch[aria-checked=true]:before{transform:translateX(18px)}
+#pvHubPage .mb .ship-fx-panel{border-top:1px solid var(--rule);margin-top:20px;padding-top:15px}
+#pvHubPage .mb .ship-fx-buttons button{background:#edf3f8;color:var(--ink)}
+#pvHubPage .mb .ship-fx-buttons button.active{background:#0a253f;color:white}
+#pvHubPage .mb .ship-fx-info{margin-top:8px}
+.mb-tr:before,.mb-en:before{content:'';width:21px;height:21px;display:inline-block;border-radius:50%;background-size:cover;box-shadow:0 0 0 1px #0e27451e}
+html.mb-lite .pm-cover .pv-scene:before,html.mb-lite .pm-login .pv-auth-art:before{background-image:none!important}
+#pvProfileForm.mb-dirty button.mb-cancel{display:none!important}
+.mb-idline>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mb-order .pm-code{cursor:copy}
+#pmFilters button{white-space:nowrap}
+#pvProfilePane .mb-prof .mb-summary .mb-line button.mb-text{margin:0;width:auto;min-height:40px}
+#pvProfilePane .mb-prof .mb-summary .mb-line .mb-heading{min-width:140px}
+#pvProfilePane .mb-prof .pfFoot #pvProfileStatus{flex:1 1 auto}
+#pvProfilePane .mb-prof .pfFoot #pfUndo{flex-shrink:1}
+#pvProfilePane .mb-prof .pfFoot #pvProfileSave{flex-shrink:1}
+#pvHubPage .mb .mb-incoming{margin-bottom:10px}
+#pvProfilePane .mb-prof .pfCaption{overflow-wrap:anywhere}
+#pvProfilePane .mb-prof #pvContactSettings>.mb-soft{width:100%}
+#pvHubPage .mb .mb-options .mb-tr:before,#pvHubPage .mb .mb-options .mb-en:before{flex-shrink:0}
+#pvHubPage .mb .mb-ticketbody summary:after{width:6px;height:6px}
+.mb .mb-card>.mb-line+h2{margin-block:12px 5px}
+.mb :focus:not(:focus-visible){outline:0}
+.mb .mb-incoming{width:100%}
+.mb .mb-line .mb-state{max-width:100%}
+.mb .mb-bubble p{word-break:break-word}
+.mb .mb-dialog .mb-line h2{max-width:80%}
+@media(hover:hover){
+ #pvHubPage .mb button:is(.mb-ticketlink,.mb-short,.mb-soft):hover,#shipOrders .mb-order:hover,#pvHub .mb .mb-ticketlink:hover{border-color:#eab28f;box-shadow:0 7px 20px #0d29480c}
+ .mb button.mb-main:hover,.mb-dialog button.mb-main:hover{filter:brightness(1.18)}
+}
+@media(max-width:820px){
+ #shipAuthMember .pm-links button .mb-count{position:absolute;right:calc(50% - 30px);top:2px;box-shadow:0 0 0 2px white}
+ #shipAuthMember .pm-links button .mb-count.mb-dot{right:calc(50% - 20px);top:7px}
+ #shipAuthMember .pm-links button{min-height:76px;align-items:center;justify-content:center;gap:7px}
+ #shipAuthMember .pm-links button span{max-width:100%;font-size:12px}
+ #shipAuthMember .pm-links button .pm-i{width:22px;height:22px}
+ #pmFilters{justify-content:flex-start;gap:19px}
+ #pmFilters button{font-size:13px}
+}
+@media(max-width:560px){
+ .mb,.mb-prof{--pad:16px}
+ .mb h2,#pvProfilePane .mb h2{font-size:16px}
+ #pvProfilePane .mb-prof .pfHead{padding:22px 17px}
+ #pvProfilePane .mb-prof .pfHead #pfFace{width:64px;height:64px}
+ #pvProfilePane .mb-prof .pfCaption{flex:1;min-width:0}
+ #pvProfilePane .mb-prof .mb-heading{gap:8px;min-width:150px}
+ #pvProfilePane .mb-prof .mb-heading>i{width:30px;height:30px;border-radius:9px}
+ #pvProfilePane .mb-prof .mb-heading>i svg{width:18px;height:18px}
+ #pvProfilePane .mb-row{gap:7px;font-size:13px}
+ .mb-ports{padding:12px}
+ #pmOrderPane .pm-tools{grid-template-columns:1fr auto;gap:10px}
+ #pmOrderPane .pm-search{grid-column:1/-1;grid-row:1;min-width:0}
+ #pmOrderPane .pm-search input{font-size:16px}
+ #mbPeriod{grid-row:2;grid-column:2;min-height:40px;border-radius:9px;font-size:13px}
+ #pmOrderPane .pm-tools:before{content:attr(data-period);grid-row:2;grid-column:1;font-size:13px;font-weight:650;color:#4b647c}
+ #pmFilters{grid-row:3}
+ #pmFilters button{padding-top:5px;display:flex}
+ .mb-tabs{gap:5px}
+ #pvHubPage .mb .mb-tabs button{font-size:12px;padding:9px 10px}
+ .mb-dialog{margin:auto auto 0;max-width:none;width:100%;border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+ .mb-pair{grid-template-columns:1fr}
+ .mb-wallet{gap:12px 8%;padding:20px 16px}
+ .mb-wallet span{font-size:12px}
+ .mb-ticketbody{padding:15px}
+ #pvHubPage .mb-ticketbody summary{font-size:12px}
+ #prProfile .mb-share button.mb-code{flex-basis:100%}
+ #prProfile .mb-share a,#prProfile .mb-share button{flex:1}
+ #pvHubPage .mb .mb-quick button{font-size:12px}
+ #pvHubPage .mb .mb-card.mb-line{align-items:stretch}
+ #pvHubPage .mb .mb-card.mb-line .mb-soft{width:100%;margin-top:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .mb *,.mb *:before,.mb *:after,.mb-order{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+
+.mb-tr:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e30a17' d='M0 0h32v32H0z'/%3E%3Ccircle cx='13' cy='16' r='8.5' fill='white'/%3E%3Ccircle cx='15.4' cy='16' r='6.9' fill='%23e30a17'/%3E%3Cpath fill='white' d='M17 16l10-3.3-6.2 8.6V10.7l6.2 8.6z'/%3E%3C/svg%3E")}
+.mb-en:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23012169' d='M0 0h32v32H0z'/%3E%3Cpath stroke='white' stroke-width='6' d='M-8 0l48 32M-8 32L40 0'/%3E%3Cpath stroke='%23c8102e' stroke-width='2' d='M-8 0l48 32M-8 32L40 0'/%3E%3Cpath stroke='white' stroke-width='10' d='M16 0v32M0 16h32'/%3E%3Cpath stroke='%23c8102e' stroke-width='6' d='M16 0v32M0 16h32'/%3E%3C/svg%3E")}
+
+.mb-verify.mb-unverified{color:#ffd39c}
+#pvProfilePane .mb .mb-share .pm-i{width:17px;height:17px}
