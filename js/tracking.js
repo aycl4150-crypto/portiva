@@ -160,14 +160,6 @@ function escapeHTML(value) {
 
 // Arayuz yardimci fonksiyonlari
 // Ortak siparis adimlari, mobil menu ve fotograf onizlemesi
-const journeyLabels = ["Ürün seçimi","Sepet","Teslimat","Tamamlandı"];
-document.querySelectorAll(".journey").forEach(el=>{
-  const current = Number(el.dataset.step);
-  el.innerHTML = journeyLabels.map((label,index)=>{
-    const step=index+1;
-    return `${index ? '<span class="journey-connector" aria-hidden="true"></span>' : ''}<span class="journey-step ${step===current?'is-active':step<current?'is-done':''}" ${step===current?'aria-current="step"':''}><span class="journey-number">${step<current?'✓':step}</span><span>${label}</span></span>`;
-  }).join("");
-});
 function toggleMobileMenu(){
   const nav=document.getElementById("siteNav");
   const open=nav.classList.toggle("is-open");
@@ -188,7 +180,7 @@ function updatePhotoPreview(){
   const file=photoInput.files?.[0]||retainedPhoto;
   photoPreview.replaceChildren();
   if(!file) return;
-  const label=document.createElement("span");
+  const label=document.createElement("span");label.dataset.noTranslate="";
   label.textContent=file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB";
   if(file.type.startsWith("image/")){
     previewUrl=URL.createObjectURL(file);
@@ -198,16 +190,13 @@ function updatePhotoPreview(){
   photoPreview.appendChild(label);
   const clear=document.createElement('button');
   clear.type='button';clear.className='pv-remove-photo';clear.textContent='Kaldır';
-  clear.onclick=()=>{photoInput.value='';retainedPhoto=null;updatePhotoPreview()};
+  clear.onclick=()=>{photoInput.value='';retainedPhoto=null;updatePhotoPreview();window.pvDraft?.flush()};
   photoPreview.appendChild(clear);
 }
-photoInput.addEventListener("change",updatePhotoPreview);
+
 ["dragenter","dragover"].forEach(name=>photoDrop.addEventListener(name,e=>{e.preventDefault();photoDrop.classList.add("is-dragging");}));
 ["dragleave","drop"].forEach(name=>photoDrop.addEventListener(name,e=>{e.preventDefault();photoDrop.classList.remove("is-dragging");}));
-photoDrop.addEventListener("drop",e=>{
-  const file=e.dataTransfer?.files?.[0];if(!file)return;
-  const dt=new DataTransfer();dt.items.add(file);photoInput.files=dt.files;updatePhotoPreview();
-});
+
 async function copyRequestNumber(){
   const no=document.getElementById("successRequestNo").textContent.trim();
   const feedback=document.getElementById("copyFeedback");

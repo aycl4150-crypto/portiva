@@ -1,73 +1,121 @@
-// KATEGORİ FORM ALANLARI
-
+// Keep field names in sync with request_items and saved drafts.
 const fields = {
   "Elektronik": `
-    <label>Ürün adı *</label>
-    <input name="product_name" placeholder="Örn: iPhone 17 Pro" maxlength="200" required>
-
-    <label>Marka</label>
-    <input name="brand" placeholder="Örn: Apple" maxlength="120">
-
-    <label>Model / Teknik özellikler</label>
-    <input name="model" placeholder="Örn: 256 GB, siyah" maxlength="250">
+  <div class="ps-field ps-wide">
+   <label for="ps-product_name">Ürün adı<span class="ps-star" aria-hidden="true">*</span></label>
+   <div class="ps-input"><i data-ps-icon="package"></i><input id="ps-product_name" name="product_name" placeholder="Örn. Kablosuz kulaklık" maxlength="200" required></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field ps-wide">
+   <label for="ps-brand">Marka</label>
+   <div class="ps-input"><i data-ps-icon="tag"></i><input id="ps-brand" name="brand" placeholder="Tercih ettiğin marka" maxlength="120"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field">
+   <label for="ps-model">Model / Teknik özellikler</label>
+   <div class="ps-input"><i data-ps-icon="tune"></i><input id="ps-model" name="model" placeholder="Örn. Pro, 256 GB" maxlength="250"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field">
+   <label for="ps-color">Renk</label>
+   <div class="ps-input"><i data-ps-icon="color"></i><input id="ps-color" name="color" placeholder="Örn. Siyah" maxlength="80"></div>
+   <small class="ps-error" hidden></small>
+  </div>
   `,
-
   "Giyim": `
-    <label>Ürün adı *</label>
-    <input name="product_name" placeholder="Örn: Spor ayakkabı" maxlength="200" required>
-
-    <label>Marka</label>
-    <input name="brand" placeholder="Tercih ettiğin marka" maxlength="120">
-
-    <label>Beden / Numara</label>
-    <input name="size" placeholder="Örn: L beden / 42 numara" maxlength="80">
-
-    <label>Renk</label>
-    <input name="color" placeholder="Örn: Siyah" maxlength="80">
+  <div class="ps-field ps-wide">
+   <label for="ps-product_name">Ürün adı<span class="ps-star" aria-hidden="true">*</span></label>
+   <div class="ps-input"><i data-ps-icon="package"></i><input id="ps-product_name" name="product_name" placeholder="Örn. Spor ayakkabı" maxlength="200" required></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field ps-wide">
+   <label for="ps-brand">Marka</label>
+   <div class="ps-input"><i data-ps-icon="tag"></i><input id="ps-brand" name="brand" placeholder="Tercih ettiğin marka" maxlength="120"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field ps-wide">
+   <label for="ps-size">Beden / Numara</label><div class="ps-sizes"><button type="button" data-ps-size="XS" aria-pressed="false">XS</button><button type="button" data-ps-size="S" aria-pressed="false">S</button><button type="button" data-ps-size="M" aria-pressed="false">M</button><button type="button" data-ps-size="L" aria-pressed="false">L</button><button type="button" data-ps-size="XL" aria-pressed="false">XL</button><button type="button" data-ps-size="XXL" aria-pressed="false">XXL</button></div>
+   <div class="ps-input"><i data-ps-icon="ruler"></i><input id="ps-size" name="size" placeholder="Beden seç veya numara yaz" maxlength="80"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field">
+   <label for="ps-color">Renk</label>
+   <div class="ps-input"><i data-ps-icon="color"></i><input id="ps-color" name="color" placeholder="Örn. Siyah" maxlength="80"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field">
+   <label for="ps-specs">Kumaş tercihi</label>
+   <div class="ps-input"><i data-ps-icon="layers"></i><input id="ps-specs" name="specs" placeholder="Örn. Pamuk" maxlength="1000"></div>
+   <small class="ps-error" hidden></small>
+  </div>
   `,
-
   "Kişisel İhtiyaçlar": `
-    <label>Ürün adı *</label>
-    <input name="product_name" placeholder="Örn: Tıraş makinesi" maxlength="200" required>
-
-    <label>Marka tercihi</label>
-    <input name="brand" placeholder="Tercih ettiğin marka" maxlength="120">
-
-    <label>Ürün türü / Özellikleri</label>
-    <input name="model" placeholder="İstediğin özellikler" maxlength="250">
+  <div class="ps-field ps-wide">
+   <label for="ps-product_name">Ürün adı<span class="ps-star" aria-hidden="true">*</span></label>
+   <div class="ps-input"><i data-ps-icon="package"></i><input id="ps-product_name" name="product_name" placeholder="Örn. Tıraş makinesi" maxlength="200" required></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field">
+   <label for="ps-brand">Marka</label>
+   <div class="ps-input"><i data-ps-icon="tag"></i><input id="ps-brand" name="brand" placeholder="Tercih ettiğin marka" maxlength="120"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field">
+   <label for="ps-model">Ürün özellikleri</label>
+   <div class="ps-input"><i data-ps-icon="tune"></i><input id="ps-model" name="model" placeholder="Örn. Suya dayanıklı" maxlength="250"></div>
+   <small class="ps-error" hidden></small>
+  </div>
   `,
-
   "Teknik Malzemeler": `
-    <label>Malzeme adı *</label>
-    <input name="product_name" placeholder="Örn: Dijital kumpas" maxlength="200" required>
-
-    <label>Marka / Model</label>
-    <input name="brand" placeholder="Varsa marka veya model" maxlength="120">
-
-    <label>Ölçü / Teknik özellikler</label>
-    <input name="specs" placeholder="Örn: 0-150 mm" maxlength="500">
+  <div class="ps-field ps-wide">
+   <label for="ps-product_name">Malzeme adı<span class="ps-star" aria-hidden="true">*</span></label>
+   <div class="ps-input"><i data-ps-icon="package"></i><input id="ps-product_name" name="product_name" placeholder="Örn. Dijital kumpas" maxlength="200" required></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field">
+   <label for="ps-brand">Marka / Model</label>
+   <div class="ps-input"><i data-ps-icon="tag"></i><input id="ps-brand" name="brand" placeholder="Tercih ettiğin marka" maxlength="120"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field">
+   <label for="ps-specs">Ölçü / Teknik özellikler</label>
+   <div class="ps-input"><i data-ps-icon="ruler"></i><input id="ps-specs" name="specs" placeholder="Örn. 0–150 mm" maxlength="500"></div>
+   <small class="ps-error" hidden></small>
+  </div>
   `,
-
   "Yiyecek ve İçecek": `
-    <label>Ürün adı *</label>
-    <input name="product_name" placeholder="Örn: Kahve" maxlength="200" required>
-
-    <label>Marka tercihi</label>
-    <input name="brand" placeholder="Tercih ettiğin marka" maxlength="120">
-
-    <label>Paket / Miktar tercihi</label>
-    <input name="package_preference" placeholder="Örn: 1 kg paket" maxlength="150">
+  <div class="ps-field ps-wide">
+   <label for="ps-product_name">Ürün adı<span class="ps-star" aria-hidden="true">*</span></label>
+   <div class="ps-input"><i data-ps-icon="package"></i><input id="ps-product_name" name="product_name" placeholder="Örn. Filtre kahve" maxlength="200" required></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field">
+   <label for="ps-brand">Marka</label>
+   <div class="ps-input"><i data-ps-icon="tag"></i><input id="ps-brand" name="brand" placeholder="Tercih ettiğin marka" maxlength="120"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field">
+   <label for="ps-package_preference">Paket / Miktar</label>
+   <div class="ps-input"><i data-ps-icon="package"></i><input id="ps-package_preference" name="package_preference" placeholder="Örn. 1 kg paket" maxlength="150"></div>
+   <small class="ps-error" hidden></small>
+  </div>
   `,
-
   "Diğer": `
-    <label>Aradığın ürünün adı *</label>
-    <input name="product_name" placeholder="Ürün adını yaz" maxlength="200" required>
-
-    <label>Marka / Model</label>
-    <input name="brand" placeholder="Varsa marka veya model" maxlength="120">
-
-    <label>Ürün özellikleri</label>
-    <textarea name="specs" placeholder="Ürünü tarif et..." maxlength="1000"></textarea>
+  <div class="ps-field ps-wide">
+   <label for="ps-product_name">Ürün adı<span class="ps-star" aria-hidden="true">*</span></label>
+   <div class="ps-input"><i data-ps-icon="package"></i><input id="ps-product_name" name="product_name" placeholder="Ürünün adını yaz" maxlength="200" required></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field ps-wide">
+   <label for="ps-brand">Marka / Model</label>
+   <div class="ps-input"><i data-ps-icon="tag"></i><input id="ps-brand" name="brand" placeholder="Tercih ettiğin marka" maxlength="120"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  <div class="ps-field ps-wide">
+   <label for="ps-specs">Ürün özellikleri</label>
+   <div class="ps-input"><i data-ps-icon="tune"></i><textarea id="ps-specs" name="specs" placeholder="Ölçü, renk veya model" maxlength="1000"></textarea></div>
+   <small class="ps-error" hidden></small>
+  </div>
   `
 };
 
@@ -77,6 +125,7 @@ let retainedPhoto=null;
 
 function hideAll(keepExtra=false) {
   document.getElementById('crewStore').style.display='none';
+  window.pvShop?.leave();
   window.pvRoute?.leaving();
   if(keepExtra!==true)window.pvCrew?.leaveExtra();
   window.pvHubPage?.leave();
@@ -123,6 +172,7 @@ function selectCategory(category) {
   window.pvSetup?.(category);
   if(!window.pvCrew?.setupExtra())window.pvDraft?.restoreProduct(category);
 
+  window.pvShop?.editor();
   window.scrollTo(0, 0);
 }
 

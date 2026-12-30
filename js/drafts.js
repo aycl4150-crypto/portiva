@@ -103,6 +103,7 @@ window.pvDraft=(()=>{
   if(!skip&&draft?.category===category){
    const form=by('productForm');
    for(const [k,v] of Object.entries(draft.values))if(form.elements[k])form.elements[k].value=v;
+   if(!('product_url' in draft.values))window.pvShop.fillLink(draft.values.description);
    retainedPhoto=draft.photo;editItem=cart[draft.index]||null;
    updatePhotoPreview();pvRefreshEditor();
   }
