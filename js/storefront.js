@@ -221,11 +221,13 @@ window.pvEdit=index=>{
 };
 select.addEventListener('change',()=>{
  all('input,textarea',$('#categoryFields')).filter(el=>el.name).forEach(el=>draftFields[el.name]=el.value);
- draftFields['specs|'+selectedCategory]=draftFields.specs;
- draftFields.specs=draftFields['specs|'+select.value]||'';
+ for(const key of ['specs','pv_preferences','pv_overrides','model']){
+  draftFields[key+'|'+selectedCategory]=draftFields[key];
+  draftFields[key]=draftFields[key+'|'+select.value]||'';
+ }
  selectedCategory=select.value;window.pvRoute?.schedule(true);
  $('#categoryFields').innerHTML=fields[selectedCategory];
- loadFields();
+ loadFields();pvShop.editor();pvDraft.flush();
 });
 $('#categoryFields').addEventListener('input',preview);
 all('[data-step-qty]').forEach(btn=>btn.addEventListener('click',()=>{

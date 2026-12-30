@@ -29,6 +29,9 @@ window.pvPictures=(()=>{
  const fixed=new Set([3,13,22,30,41,43,47,48,49,50,51,52,53,76,77,78,79,80,81,82,83,84,85,86,87,88,89,93,95,96,99]);
  function tonePlan(pick,item){
   const n=pick.index;
+  if(pick.guided&&n!=null&&!item.photo_path&&!item.photo&&!item.offer_image_url){
+   const dye=pvWear.shade(item.color);if(dye)return {idx:n,hex:dye[2].slice(1),src:pick.src};
+  }
   if(n==null||item.category!=='Giyim'||item.photo_path||item.photo||item.offer_image_url||fixed.has(n))return;
   const dye=pvWear.shade(item.color);
   if(n===12&&(!dye||dye[2]==='#ffffff'))return;
@@ -68,6 +71,7 @@ window.pvPictures=(()=>{
    let a=cotton?255:(254-lo)*34;
    if(!cotton&&hi-lo<12&&lum>208)a=Math.min(a,(245-lum)*10);
    if(!cotton&&lum>180&&hi-lo<10&&y>.77)a=Math.min(a,(249-lum)*16);
+   if(n>=200&&n<210)a=Math.min(a,(b-r-5)*12,(b-g-2)*16);
    if(n===100&&Math.abs(x-.513)<.006&&y>.1)a=0;
    if(n===101&&y>.18&&Math.hypot(x-.497,y-.201-Math.round((y-.201)/.118)*.118)<.008)a=0;
    if(n===69&&Math.abs(x-.499)<.008&&y>.32)a=0;
@@ -144,12 +148,15 @@ window.pvPictures=(()=>{
   const {audience,fabric}=data(item);
   const request=[fabric,item.product_name,item.model].filter(Boolean).join(' ');
   let requested=pvWear.classify(request,audience,item.color);
+  const matched=pvWear.matchProduct(item.product_name,item.category);
+  if(matched?.id==='o16'||idx===3&&matched&&matched.cat===3&&requested!==48)requested=null;
   const preferences=pvWear.parseChoices(data(item).extra);
   if([6,68,69].includes(requested)){
    const hood=preferences.hood?preferences.hood==='Kapüşonlu':requested===6;
    const zip=preferences.zip?preferences.zip==='Fermuarlı':requested===69;
    requested=zip?69:hood?6:68;
   }
+  if(preferences.sleeves&&[4,5,67].includes(requested))requested=preferences.sleeves==='Uzun'?67:4;
   if(preferences.reflect&&[32,33,34,35,36,38,39].includes(requested)){
    const reflective=preferences.reflect==='Reflektörlü';
    requested=requested<35?(reflective?33:32):requested<38?(reflective?36:35):(reflective?39:38);
@@ -162,6 +169,11 @@ window.pvPictures=(()=>{
    if(n!=null&&(idx===1||idx===5||idx===-1||(idx===3&&n>=32&&n<=53)||
        (idx===0&&[51,93].includes(n))||(idx===2&&n>=78))){
     return {index:n,src:'assets/styles/'+String(n).padStart(2,'0')+'.webp',discreet:privateItem||(n>=78&&n<=89)};
+   }
+   const product=matched;
+   if(product){
+    const tintId=['e7','e10','p16','t8','o4','o24','t16','o0','e5','o5'].indexOf(product.id);
+    return {guided:true,src:'assets/goods/'+product.id+'.webp',index:tintId<0?null:(tintId>=8?210:200)+tintId};
    }
    const id=shelf.findIndex(([k,re])=>idx===k&&re.test(name));
    if(id!==-1)return {product:id};

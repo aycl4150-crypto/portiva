@@ -47,7 +47,7 @@ document.getElementById("productForm").addEventListener("submit", function(e) {
     for (const key of ["product_name","brand","model","size","color","specs","package_preference","description"]) {
       item[key] = valueFrom(this,key);
     }
-    if(selectedCategory==='Giyim')item.specs=pvWear.pack(this);
+    if(selectedCategory==='Giyim')item.specs=pvWear.pack(this);else item.specs=pvWear.packOther(this);
     item.description=pvShop.description();
     if (!item.product_name) throw new Error("Ürün adını yaz.");
     if(window.pvCrew?.choosing)return window.pvCrew.submitExtra(item,e.submitter?.classList.contains('pvExtraMore'));

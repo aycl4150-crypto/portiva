@@ -136,7 +136,7 @@ window.pvShop=(()=>{
    `<button type="button" data-index="${i}" aria-pressed="${selectedCategory===c}"><span class="pv-photo cat-photo p${i}"></span>${esc(shipKnownCategory(c))}${selectedCategory===c?icon('done'):''}</button>`).join('')+'</div>');
   for(const b of all('[data-index]',body))b.onclick=()=>{
    close();const select=by('pvCategory');select.value=names[+b.dataset.index];
-   select.dispatchEvent(new Event('change'));editor();window.pvDraft.flush();
+   select.dispatchEvent(new Event('change'));
   };
  }
  function setPhoto(file){
@@ -439,6 +439,8 @@ window.pvShop=(()=>{
   });
  }
  function leave(){
+  const gallery=form.querySelector('.pw-view');
+  if(gallery?.open)gallery.close();
   close();hidePorts();clearUndo();
   by('pageTop').classList.remove('ps-fold');
  }

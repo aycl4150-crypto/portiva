@@ -1,4 +1,4 @@
-/* PORTIVA · Clothing choices. The same descriptor is used in checkout and sourcing. */
+/* PORTIVA · Product choices. The same descriptor is used in checkout and sourcing. */
 window.pvWear=(()=>{
  'use strict';
  const groups=[['Erkek','Men'],['Kadın','Women'],['Unisex','Unisex'],['Erkek çocuk','Boys'],['Kız çocuk','Girls'],['Bebek','Baby'],['Unisex çocuk','Unisex child']];
@@ -29,6 +29,12 @@ window.pvWear=(()=>{
   return hits.size===1?[...hits][0]:null;
  }
  const optionSets={
+  neck:['Yaka tipi','Neckline',['Bisiklet','Crew neck'],['V yaka','V-neck'],['Polo','Polo']],
+  sole:['Taban','Sole',['Kauçuk','Rubber'],['EVA','EVA'],['Kaymaz','Non-slip']],
+  lining:['Astar','Lining',['Astarlı','Lined'],['Astarsız','Unlined'],['Polar','Fleece']],
+  sock:['Çorap boyu','Sock length',['Patik','No-show'],['Bilek','Ankle'],['Uzun','Crew']],
+  multipack:['Paket','Pack',['Tekli','Single'],['3’lü','3 pack'],['5’li','5 pack']],
+
   collar:['Yaka','Collar',['Klasik','Classic'],['Düğmeli','Button-down'],['Hakim','Mandarin']],
   sleeves:['Kol','Sleeves',['Uzun','Long'],['Kısa','Short']],
   hood:['Kapüşon','Hood',['Kapüşonlu','Hooded'],['Kapüşonsuz','No hood']],
@@ -40,9 +46,13 @@ window.pvWear=(()=>{
   water:['Su koruması','Water protection',['Su geçirmez','Waterproof'],['Su itici','Water repellent']]
  };
  function options(id,type){
+  if([4,5,25,67].includes(id))return ['neck','sleeves'];
+  if([2,26,37].includes(id))return ['lining','hood','water'];
+  if([30,95,96].includes(id))return ['sock','multipack'];
+  if([78,79,80,81,84].includes(id))return ['multipack'];
   if([8,43,76].includes(id))return ['collar','sleeves'];
   if([6,68,69].includes(id))return ['hood','zip'];
-  if(type==='shoe')return id===44||id===45?['material','safety','water']:['material'];
+  if(type==='shoe')return id===44||id===45?['material','sole','safety','water']:['material','sole'];
   if(type==='pants')return [32,33,34].includes(id)?['leg','reflect']:['leg'];
   if([35,36,37,38,39].includes(id))return ['reflect','water'];
   if(id===40||id===41)return ['hood','water'];
@@ -208,6 +218,8 @@ window.pvWear=(()=>{
 
  function categoryFor(name){
   const id=classify(name);
+  const profile=matchProduct(name);
+  if(profile&&(id==null||profile.cat===3||profile.id==='e5'&&clean(name).includes('kulaklik')||profile.id==='e8'||profile.id==='o16'))return profile.cat;
   if(id==null)return -1;
   if(id>=49&&id<=53)return 3;
   if(id===93)return 0;
@@ -269,21 +281,22 @@ window.pvWear=(()=>{
   return values.category?values:{description:note};
  }
  function normalize(item){
-  if(item.category==='Ek ürün'&&!item.specs&&/^Kategori: Giyim(?: · |$)/.test(item.description||''))return {...item,...parseNote(item.description)};
+  if(item.category==='Ek ürün'&&!item.specs&&/^Kategori: (?:Giyim|Elektronik|Teknik Malzemeler|Diğer|Kişisel İhtiyaçlar|Yiyecek ve İçecek)(?: · |$)/.test(item.description||''))return {...item,...parseNote(item.description)};
   return item;
  }
  function data(item){return item.category==='Giyim'?decode(item.specs):{audience:'',fit:'',fabric:''}}
  function rows(it){
   const item=normalize(it),{audience,fit,fabric}=data(item);
+  const other=unpackOther(item);
   return [[t('Kim için','For'),local(groups,audience)],[t('Marka','Brand'),item.brand],['Model',item.model],
     [t('Beden','Size'),item.size?.replace(/ (ay|mo)$/,t(' ay',' mo')).replace(/ (yaş|yr)$/,t(' yaş',' yr')).replace(/^(Standart|One size)$/,t('Standart','One size'))],
     [t('Renk','Colour'),local(colors,item.color)],[t('Kalıp','Fit'),fit],
-    item.category==='Giyim'?[t('Kumaş','Fabric'),fabric]:[t('Özellikler','Specifications'),item.specs],[t('Tercihler','Preferences'),describe(parseChoices(data(item).extra),true)]];
+    item.category==='Giyim'?[t('Kumaş','Fabric'),fabric]:[t('Özellikler','Specifications'),other.text],[t('Tercihler','Preferences'),item.category==='Giyim'?describe(parseChoices(data(item).extra),true):describeOther(other.values,true)],[t('Alerjen notu','Allergen note'),other.allergy]];
  }
  function query(it,full=false){
   const item=normalize(it),{audience,fit,fabric}=data(item);
   const fields=item.category==='Giyim'?[item.brand,audience,local(colors,item.color),fit,item.product_name,item.model,full&&item.size,full&&fabric,full&&data(item).extra]:
-   [item.product_name,item.brand,item.model,item.color];
+   [item.product_name,item.brand,item.model,item.color,full&&item.package_preference,full&&describeOther(unpackOther(item).values)];
   return [...new Set(fields.filter(Boolean))].join(' ').replace(/\s+/g,' ').trim().slice(0,250);
  }
  const input=(form,name)=>form.elements.namedItem(name);
@@ -292,7 +305,7 @@ window.pvWear=(()=>{
   return encode(who,mode.fit&&input(form,'wear_fit').value,mode.fabric&&input(form,'specs').value.trim(),input(form,'wear_options').value);
  }
  function restore(form,item){
-  if(item.category!=='Giyim')return;
+  if(item.category!=='Giyim')return restoreOther(form,item);
   const {audience,fit,fabric}=data(item);
   input(form,'wear_audience').value=audience;input(form,'wear_fit').value=fit;input(form,'specs').value=fabric;
   input(form,'wear_options').value=data(item).extra||'';
@@ -320,6 +333,500 @@ window.pvWear=(()=>{
   for(const button of root.querySelectorAll(selector)){
    const state=String(selected(button));
    if(button.getAttribute('aria-pressed')!==state)button.setAttribute('aria-pressed',state);
+  }
+ }
+ // Names and labels are local. A customer's text never becomes markup or a remote query.
+ const departments=['Elektronik','Giyim','Kişisel İhtiyaçlar','Teknik Malzemeler','Yiyecek ve İçecek','Diğer'];
+ const departmentEN=['Electronics','Clothing','Personal care','Tools & equipment','Food & drink','Other'];
+ const profiles=[
+  {"id":"e0","cat":0,"names":["telefon","iphone","smartphone","phone","cep telefonu","galaxy","akıllı telefon","mobile phone"],"keys":["storage","sim","warranty"],"en":"Phone"},
+  {"id":"e1","cat":0,"names":["tablet","ipad"],"keys":["storage","network"],"en":"Tablet"},
+  {"id":"e2","cat":0,"names":["laptop","macbook","dizüstü","dizüstü bilgisayar","notebook pc","bilgisayar"],"keys":["cpu","ram","disk"],"en":"Laptop"},
+  {"id":"e3","cat":0,"names":["monitör","monitor","ekran"],"keys":["screen","resolution","refresh"],"en":"Monitor"},
+  {"id":"e4","cat":0,"names":["projeksiyon","projektör","projector","mini projeksiyon"],"keys":["resolution","network"],"en":"Projector"},
+  {"id":"e5","cat":0,"names":["kulaklık","headphones","kulak üstü kulaklık","headset","kulakliklar"],"keys":["ear","wireless","anc","mic"],"en":"Headphone"},
+  {"id":"e6","cat":0,"names":["kulak içi kulaklık","earbuds","airpods","in ear headphones"],"keys":["wireless","anc","mic"],"en":"Earbud"},
+  {"id":"e7","cat":0,"names":["hoparlör","speaker","bluetooth hoparlör"],"keys":["wireless","power"],"en":"Speaker"},
+  {"id":"e8","cat":0,"names":["akıllı saat","smartwatch","smart watch","apple watch"],"keys":["network"],"en":"Smartwatch"},
+  {"id":"e9","cat":0,"names":["oyun kolu","gamepad","game controller","joystick"],"keys":["platform","wireless"],"en":"Controller"},
+  {"id":"e10","cat":0,"names":["powerbank","power bank","taşınabilir şarj cihazı"],"keys":["battery","power","plug"],"en":"Power bank"},
+  {"id":"e11","cat":0,"names":["şarj kablosu","usb kablo","charging cable","usb cable","type c kablo","usb c kablo"],"keys":["plug","length","power"],"en":"Cable"},
+  {"id":"e12","cat":0,"names":["şarj aleti","şarj adaptörü","charger","adaptör","adapter"],"keys":["power","plug"],"en":"Charger"},
+  {"id":"e13","cat":0,"names":["usb hub","usb çoklayıcı","usb çoğaltıcı"],"keys":["plug","ports"],"en":"USB hub"},
+  {"id":"e14","cat":0,"names":["ssd","harici disk","external drive","hard disk","hdd"],"keys":["disk","plug"],"en":"Drive"},
+  {"id":"e15","cat":0,"names":["fotoğraf makinesi","kamera","camera"],"keys":["resolution"],"en":"Camera"},
+  {"id":"e16","cat":0,"names":["aksiyon kamerası","action camera","gopro"],"keys":["resolution"],"en":"Action camera"},
+  {"id":"e17","cat":0,"names":["webcam","web kamerası"],"keys":["resolution","mic"],"en":"Webcam"},
+  {"id":"e18","cat":0,"names":["mouse","fare"],"keys":["wireless"],"en":"Mouse"},
+  {"id":"e19","cat":0,"names":["klavye","keyboard"],"keys":["wireless","layout"],"en":"Keyboard"},
+  {"id":"e20","cat":0,"names":["router","modem","yönlendirici"],"keys":["network"],"en":"Router"},
+  {"id":"e21","cat":0,"names":["hdmi kablo","hdmi kablosu","hdmi cable","hdmi"],"keys":["length","resolution"],"en":"HDMI"},
+  {"id":"e22","cat":0,"names":["usb bellek","flash bellek","flash drive","usb stick"],"keys":["storage","plug"],"en":"Flash drive"},
+  {"id":"e23","cat":0,"names":["hafıza kartı","sd kart","micro sd","microsd","memory card","sd card"],"keys":["storage"],"en":"Memory card"},
+  {"id":"e24","cat":0,"names":["telsiz","walkie talkie","el telsizi"],"keys":["band"],"en":"Radio"},
+  {"id":"p0","cat":2,"names":["parfüm","perfume","cologne"],"keys":["scent","smell","volume"],"en":"Perfume"},
+  {"id":"p1","cat":2,"names":["şampuan","shampoo"],"keys":["hair","volume","formula"],"en":"Shampoo"},
+  {"id":"p2","cat":2,"names":["diş macunu","toothpaste"],"keys":["care","aroma","weight"],"en":"Toothpaste"},
+  {"id":"p3","cat":2,"names":["deodorant","deodorant sprey"],"keys":["deo","smell","volume"],"en":"Deodorant"},
+  {"id":"p4","cat":2,"names":["güneş kremi","sunscreen","sun cream"],"keys":["spf","skin","volume"],"en":"Sunscreen"},
+  {"id":"p5","cat":2,"names":["tıraş makinesi","traş makinesi","shaver"],"keys":["usage","charge"],"en":"Shaver"},
+  {"id":"p6","cat":2,"names":["tıraş bıçağı","razor"],"keys":["pack"],"en":"Razor"},
+  {"id":"p7","cat":2,"names":["diş fırçası","toothbrush"],"keys":["bristle","pack"],"en":"Toothbrush"},
+  {"id":"p8","cat":2,"names":["elektrikli diş fırçası","electric toothbrush","şarjlı diş fırçası"],"keys":["bristle","charge"],"en":"Electric toothbrush"},
+  {"id":"p9","cat":2,"names":["ağız gargarası","gargara","mouthwash"],"keys":["aroma","volume"],"en":"Mouthwash"},
+  {"id":"p10","cat":2,"names":["duş jeli","shower gel"],"keys":["smell","volume"],"en":"Shower gel"},
+  {"id":"p11","cat":2,"names":["sabun","soap"],"keys":["smell","weight"],"en":"Soap"},
+  {"id":"p12","cat":2,"names":["yüz kremi","face cream","nemlendirici"],"keys":["skin","volume"],"en":"Face cream"},
+  {"id":"p13","cat":2,"names":["el kremi","hand cream"],"keys":["skin","volume"],"en":"Hand cream"},
+  {"id":"p14","cat":2,"names":["roll on","rollon"],"keys":["smell","volume"],"en":"Roll-on"},
+  {"id":"p15","cat":2,"names":["havlu","towel"],"keys":["fibre"],"en":"Towel"},
+  {"id":"p16","cat":2,"names":["termos","thermos","flask"],"keys":["volume","body"],"en":"Flask"},
+  {"id":"p17","cat":2,"names":["tarak","saç fırçası","hairbrush","comb"],"keys":["hair"],"en":"Comb"},
+  {"id":"p18","cat":2,"names":["bakım çantası","toiletry bag","toiletries bag"],"keys":["fibre"],"en":"Toiletry bag"},
+  {"id":"p19","cat":2,"names":["saç kurutma makinesi","hair dryer","fön makinesi"],"keys":["voltage"],"en":"Hair dryer"},
+  {"id":"p20","cat":2,"names":["tıraş köpüğü","shaving foam"],"keys":["skin","volume"],"en":"Shaving foam"},
+  {"id":"p21","cat":2,"names":["saç kesme makinesi","hair clipper","trimmer"],"keys":["usage","charge"],"en":"Hair clipper"},
+  {"id":"p22","cat":2,"names":["ıslak mendil","wet wipes"],"keys":["pack","formula"],"en":"Wet wipe"},
+  {"id":"p23","cat":2,"names":["mendil","tissue","tissues"],"keys":["pack"],"en":"Tissue"},
+  {"id":"p24","cat":2,"names":["tırnak makası","nail clipper"],"keys":["pack"],"en":"Nail clipper"},
+  {"id":"t0","cat":3,"names":["matkap","drill","vidalama","cordless drill","şarjlı matkap"],"keys":["source","voltage","chuck"],"en":"Drill"},
+  {"id":"t1","cat":3,"names":["anahtar takımı","anahtar seti","wrench set","spanner set"],"keys":["unit","pieces"],"en":"Wrench set"},
+  {"id":"t2","cat":3,"names":["multimetre","multimeter","multimetre cihazı","voltmetre"],"keys":["meter"],"en":"Multimeter"},
+  {"id":"t3","cat":3,"names":["kumpas","caliper","calipers"],"keys":["reach","meter"],"en":"Caliper"},
+  {"id":"t4","cat":3,"names":["el feneri","fener","flashlight","torch"],"keys":["lumens","source"],"en":"Flashlight"},
+  {"id":"t5","cat":3,"names":["kaynak maskesi","welding mask","welding helmet"],"keys":["dimming"],"en":"Welding mask"},
+  {"id":"t6","cat":3,"names":["baret","hard hat","hardhat"],"keys":["chin"],"en":"Hard hat"},
+  {"id":"t7","cat":3,"names":["iş eldiveni","koruyucu eldiven","work gloves","safety gloves"],"keys":["glove","coating"],"en":"Glove"},
+  {"id":"t8","cat":3,"names":["halat","rope","palamar halatı"],"keys":["thick","ropeLength","ropeType"],"en":"Rope"},
+  {"id":"t9","cat":3,"names":["iş gözlüğü","koruyucu gözlük","safety goggles","safety glasses"],"keys":["lens"],"en":"Goggles"},
+  {"id":"t10","cat":3,"names":["tornavida","screwdriver"],"keys":["tip"],"en":"Screwdriver"},
+  {"id":"t11","cat":3,"names":["pense","pliers"],"keys":["toolLength"],"en":"Pliers"},
+  {"id":"t12","cat":3,"names":["ingiliz anahtarı","ayarlı anahtar","adjustable wrench"],"keys":["toolLength"],"en":"Adjustable wrench"},
+  {"id":"t13","cat":3,"names":["çekiç","hammer"],"keys":["weight"],"en":"Hammer"},
+  {"id":"t14","cat":3,"names":["lokma takımı","lokma anahtar takımı","socket set","socket wrench set"],"keys":["unit","pieces"],"en":"Socket set"},
+  {"id":"t15","cat":3,"names":["şerit metre","tape measure","mezura"],"keys":["ropeLength"],"en":"Tape measure"},
+  {"id":"t16","cat":3,"names":["alet çantası","toolbox","tool box"],"keys":["body"],"en":"Toolbox"},
+  {"id":"t17","cat":3,"names":["taşlama makinesi","angle grinder","spiral taşlama"],"keys":["source","voltage"],"en":"Angle grinder"},
+  {"id":"t18","cat":3,"names":["su terazisi","spirit level"],"keys":["toolLength"],"en":"Spirit level"},
+  {"id":"t19","cat":3,"names":["alyan takımı","alyan seti","allen key set"],"keys":["unit","pieces"],"en":"Allen keys"},
+  {"id":"t20","cat":3,"names":["karabina","carabiner"],"keys":["body"],"en":"Carabiner"},
+  {"id":"t21","cat":3,"names":["kafa feneri","headlamp"],"keys":["lumens","source"],"en":"Headlamp"},
+  {"id":"t22","cat":3,"names":["kulak koruyucu","kulak tıkacı kulaklık","ear defenders","gürültü önleyici kulaklık"],"keys":["ear"],"en":"Ear protection"},
+  {"id":"t23","cat":3,"names":["elektrik kablosu","electric cable"],"keys":["ropeLength"],"en":"Electrical cable"},
+  {"id":"t24","cat":3,"names":["cıvata","civata","somun","bolt","nuts and bolts"],"keys":["unit","pack"],"en":"Fastener"},
+  {"id":"f0","cat":4,"names":["kahve","coffee","filtre kahve","türk kahvesi","espresso","çekirdek kahve","kahvesi"],"keys":["coffee","grind","roast"],"en":"Coffee"},
+  {"id":"f1","cat":4,"names":["çay","tea","siyah çay","yeşil çay","çayı"],"keys":["tea","teaPack"],"en":"Tea"},
+  {"id":"f2","cat":4,"names":["çikolata","chocolate","çikolatası"],"keys":["choc","flavour"],"en":"Chocolate"},
+  {"id":"f3","cat":4,"names":["kuruyemiş","nuts","mixed nuts","kuru yemiş"],"keys":["nut","salt"],"en":"Nut"},
+  {"id":"f4","cat":4,"names":["enerji içeceği","energy drink","red bull","monster energy"],"keys":["sugar","flavour"],"en":"Energy drink"},
+  {"id":"f5","cat":4,"names":["protein bar","protein çubuğu","protein barı"],"keys":["flavour","sugar"],"en":"Protein bar"},
+  {"id":"f6","cat":4,"names":["bisküvi","cookie","biscuits","biscuit","cookies"],"keys":["flavour","sugar"],"en":"Biscuit"},
+  {"id":"f7","cat":4,"names":["cips","chips","crisps"],"keys":["snack","salt"],"en":"Crisps"},
+  {"id":"f8","cat":4,"names":["su","içme suyu","water","bottled water"],"keys":["bottle"],"en":"Water"},
+  {"id":"f9","cat":4,"names":["meyve suyu","juice","portakal suyu"],"keys":["fruit","sugar"],"en":"Juice"},
+  {"id":"f10","cat":4,"names":["süt","milk"],"keys":["milk"],"en":"Milk"},
+  {"id":"f11","cat":4,"names":["kola","cola","coke","pepsi"],"keys":["sugar","bottle"],"en":"Cola"},
+  {"id":"f12","cat":4,"names":["maden suyu","soda","sparkling water"],"keys":["fruit","bottle"],"en":"Sparkling water"},
+  {"id":"f13","cat":4,"names":["bal","honey"],"keys":["honey"],"en":"Honey"},
+  {"id":"f14","cat":4,"names":["fıstık ezmesi","peanut butter"],"keys":["sugar","salt"],"en":"Peanut butter"},
+  {"id":"f15","cat":4,"names":["noodle","noodles","hazır noodle"],"keys":["snack"],"en":"Noodle"},
+  {"id":"f16","cat":4,"names":["pirinç","rice"],"keys":["rice"],"en":"Rice"},
+  {"id":"f17","cat":4,"names":["makarna","pasta"],"keys":["shape"],"en":"Pasta"},
+  {"id":"f18","cat":4,"names":["ton balığı","tuna","tuna balığı"],"keys":["oil"],"en":"Tuna"},
+  {"id":"f19","cat":4,"names":["zeytinyağı","olive oil"],"keys":["bottle"],"en":"Olive oil"},
+  {"id":"f20","cat":4,"names":["kraker","crackers"],"keys":["salt","snack"],"en":"Cracker"},
+  {"id":"f21","cat":4,"names":["kuru kayısı","dried apricots"],"keys":["sugar"],"en":"Apricot"},
+  {"id":"f22","cat":4,"names":["yulaf","oats","yulaf ezmesi"],"keys":["flavour"],"en":"Oat"},
+  {"id":"f23","cat":4,"names":["antep fıstığı","pistachios"],"keys":["nut","salt"],"en":"Pistachio"},
+  {"id":"f24","cat":4,"names":["jelibon","gummy candy","şekerleme"],"keys":["fruit","sugar"],"en":"Candy"},
+  {"id":"o0","cat":5,"names":["kitap","book"],"keys":["language","cover"],"en":"Book"},
+  {"id":"o1","cat":5,"names":["defter","notebook"],"keys":["paper","lines"],"en":"Notebook"},
+  {"id":"o2","cat":5,"names":["kalem","pen"],"keys":["ink"],"en":"Pen"},
+  {"id":"o3","cat":5,"names":["kupa","mug","kupa bardak"],"keys":["volume"],"en":"Mug"},
+  {"id":"o4","cat":5,"names":["seyahat yastığı","travel pillow","boyun yastığı"],"keys":["fibre"],"en":"Travel pillow"},
+  {"id":"o5","cat":5,"names":["şemsiye","umbrella"],"keys":["body"],"en":"Umbrella"},
+  {"id":"o6","cat":5,"names":["asma kilit","padlock"],"keys":["lock"],"en":"Padlock"},
+  {"id":"o7","cat":5,"names":["satranç","chess"],"keys":["body"],"en":"Chess"},
+  {"id":"o8","cat":5,"names":["iskambil","playing cards"],"keys":["pack"],"en":"Playing card"},
+  {"id":"o9","cat":5,"names":["futbol topu","soccer ball","football"],"keys":["ball"],"en":"Football"},
+  {"id":"o10","cat":5,"names":["vantilatör","fan"],"keys":["source"],"en":"Fan"},
+  {"id":"o11","cat":5,"names":["okuma lambası","masa lambası","reading lamp"],"keys":["source"],"en":"Lamp"},
+  {"id":"o12","cat":5,"names":["dürbün","binoculars"],"keys":["zoom"],"en":"Binocular"},
+  {"id":"o13","cat":5,"names":["pusula","compass"],"keys":["body"],"en":"Compass"},
+  {"id":"o14","cat":5,"names":["dürbün çantası","binocular case"],"keys":["fibre"],"en":"Case"},
+  {"id":"o15","cat":5,"names":["çalar saat","alarm clock"],"keys":["meter"],"en":"Alarm clock"},
+  {"id":"o16","cat":5,"names":["valiz düzenleyici","packing cubes"],"keys":["pieces"],"en":"Packing cube"},
+  {"id":"o17","cat":5,"names":["yoga matı","yoga mat"],"keys":["thick"],"en":"Yoga mat"},
+  {"id":"o18","cat":5,"names":["direnç bandı","resistance bands"],"keys":["pieces"],"en":"Resistance band"},
+  {"id":"o19","cat":5,"names":["el yayı","hand grip strengthener"],"keys":["pieces"],"en":"Hand grip"},
+  {"id":"o20","cat":5,"names":["matara","water bottle","suluk"],"keys":["volume","body"],"en":"Bottle"},
+  {"id":"o21","cat":5,"names":["dambıl","dumbbell","dumbbells"],"keys":["weight"],"en":"Dumbbell"},
+  {"id":"o22","cat":5,"names":["çamaşır torbası","laundry bag"],"keys":["fibre"],"en":"Laundry bag"},
+  {"id":"o23","cat":5,"names":["uyku maskesi","sleep mask","eye mask"],"keys":["fibre"],"en":"Sleep mask"},
+  {"id":"o24","cat":5,"names":["şişme yatak","air mattress"],"keys":["body"],"en":"Air mattress"}
+ ];
+ const attributes={
+  "storage":[["Depolama","Storage"],["64 GB","64 GB"],["128 GB","128 GB"],["256 GB","256 GB"],["512 GB","512 GB"],["1 TB","1 TB"]],
+  "disk":[["Disk","Drive"],["256 GB","256 GB"],["512 GB","512 GB"],["1 TB","1 TB"],["2 TB","2 TB"],["4 TB","4 TB"]],
+  "sim":[["SIM","SIM"],["Nano SIM","Nano SIM"],["eSIM","eSIM"],["Çift SIM","Dual SIM"]],
+  "warranty":[["Garanti","Warranty"],["Üretici","Manufacturer"],["İthalatçı","Importer"]],
+  "network":[["Bağlantı","Connectivity"],["Wi-Fi","Wi-Fi"],["4G","4G"],["5G","5G"]],
+  "cpu":[["İşlemci","Processor"],["Intel","Intel"],["AMD","AMD"],["Apple Silicon","Apple Silicon"]],
+  "ram":[["RAM","RAM"],["8 GB","8 GB"],["16 GB","16 GB"],["32 GB","32 GB"],["64 GB","64 GB"]],
+  "screen":[["Ekran","Screen"],["24″","24″"],["27″","27″"],["32″","32″"]],
+  "resolution":[["Çözünürlük","Resolution"],["HD","HD"],["Full HD","Full HD"],["2K","2K"],["4K","4K"]],
+  "refresh":[["Yenileme","Refresh rate"],["60 Hz","60 Hz"],["120 Hz","120 Hz"],["144 Hz","144 Hz"],["165 Hz","165 Hz"]],
+  "ear":[["Kulaklık tipi","Style"],["Kulak içi","In-ear"],["Kulak üstü","Over-ear"]],
+  "wireless":[["Bağlantı","Connection"],["Kablolu","Wired"],["Bluetooth","Bluetooth"],["2.4 GHz","2.4 GHz"]],
+  "anc":[["Gürültü engelleme","Noise cancellation"],["Aktif","Active"],["Pasif","Passive"]],
+  "mic":[["Mikrofon","Microphone"],["Mikrofonlu","With mic"],["Mikrofonsuz","No mic"]],
+  "platform":[["Platform","Platform"],["PC","PC"],["Xbox","Xbox"],["PlayStation","PlayStation"],["Switch","Switch"]],
+  "battery":[["Kapasite","Capacity"],["5000 mAh","5000 mAh"],["10000 mAh","10000 mAh"],["20000 mAh","20000 mAh"],["30000 mAh","30000 mAh"]],
+  "power":[["Güç","Power"],["15 W","15 W"],["20 W","20 W"],["30 W","30 W"],["45 W","45 W"],["65 W","65 W"],["100 W","100 W"]],
+  "plug":[["Uç tipi","Connector"],["USB-C","USB-C"],["USB-A","USB-A"],["Lightning","Lightning"],["Micro USB","Micro USB"]],
+  "ports":[["Port sayısı","Ports"],["3","3"],["4","4"],["6","6"],["8","8"]],
+  "length":[["Uzunluk","Length"],["0.5 m","0.5 m"],["1 m","1 m"],["2 m","2 m"],["3 m","3 m"],["5 m","5 m"]],
+  "layout":[["Tuş düzeni","Layout"],["TR Q","TR Q"],["TR F","TR F"],["US","US"],["UK","UK"]],
+  "band":[["Bant","Band"],["VHF","VHF"],["UHF","UHF"]],
+  "scent":[["Yoğunluk","Concentration"],["EDP","EDP"],["EDT","EDT"],["Parfum","Parfum"]],
+  "smell":[["Koku","Scent"],["Odunsu","Woody"],["Çiçeksi","Floral"],["Ferah","Fresh"],["Kokusuz","Unscented"]],
+  "volume":[["Hacim","Volume"],["30 ml","30 ml"],["50 ml","50 ml"],["100 ml","100 ml"],["150 ml","150 ml"],["250 ml","250 ml"],["500 ml","500 ml"],["1 L","1 L"]],
+  "hair":[["Saç tipi","Hair type"],["Kuru","Dry"],["Yağlı","Oily"],["Normal","Normal"],["Boyalı","Coloured"]],
+  "formula":[["İçerik","Formula"],["Parfümsüz","Fragrance free"],["Alkolsüz","Alcohol free"],["Sülfatsız","Sulphate free"]],
+  "care":[["Bakım","Care"],["Hassasiyet","Sensitivity"],["Beyazlatıcı","Whitening"],["Günlük","Daily"]],
+  "aroma":[["Aroma","Flavour"],["Nane","Mint"],["Meyve","Fruit"],["Aromasız","Unflavoured"]],
+  "weight":[["Ağırlık","Weight"],["50 g","50 g"],["100 g","100 g"],["250 g","250 g"],["500 g","500 g"],["1 kg","1 kg"],["2 kg","2 kg"],["5 kg","5 kg"]],
+  "deo":[["Tip","Type"],["Sprey","Spray"],["Roll-on","Roll-on"],["Stick","Stick"]],
+  "spf":[["SPF","SPF"],["15","15"],["30","30"],["50","50"],["50+","50+"]],
+  "skin":[["Cilt tipi","Skin type"],["Hassas","Sensitive"],["Kuru","Dry"],["Yağlı","Oily"],["Karma","Combination"]],
+  "usage":[["Kullanım","Use"],["Kuru","Dry"],["Islak ve kuru","Wet and dry"]],
+  "charge":[["Besleme","Power"],["Şarjlı","Rechargeable"],["Pilli","Battery"],["Kablolu","Corded"]],
+  "pack":[["Paket içi","Pack size"],["Tekli","Single"],["2'li","Pair"],["3'lü","3 pack"],["6'lı","6 pack"],["12'li","12 pack"]],
+  "bristle":[["Sertlik","Firmness"],["Yumuşak","Soft"],["Orta","Medium"],["Sert","Hard"]],
+  "fibre":[["Malzeme","Material"],["Pamuk","Cotton"],["Mikrofiber","Microfibre"],["Polyester","Polyester"]],
+  "body":[["Malzeme","Material"],["Çelik","Steel"],["Alüminyum","Aluminium"],["Plastik","Plastic"]],
+  "source":[["Besleme","Power source"],["Akülü","Rechargeable"],["Pilli","Battery"],["Kablolu","Corded"]],
+  "voltage":[["Voltaj","Voltage"],["12 V","12 V"],["18 V","18 V"],["20 V","20 V"],["24 V","24 V"],["110 V","110 V"],["220 V","220 V"]],
+  "chuck":[["Mandren","Chuck"],["10 mm","10 mm"],["13 mm","13 mm"],["SDS Plus","SDS Plus"]],
+  "unit":[["Ölçü sistemi","Units"],["Metrik","Metric"],["İnç","Imperial"]],
+  "pieces":[["Parça sayısı","Pieces"],["3","3"],["5","5"],["6","6"],["8","8"],["10","10"],["12","12"],["24","24"]],
+  "meter":[["Gösterge","Display"],["Dijital","Digital"],["Analog","Analogue"]],
+  "reach":[["Ölçüm aralığı","Range"],["0–150 mm","0–150 mm"],["0–200 mm","0–200 mm"],["0–300 mm","0–300 mm"]],
+  "lumens":[["Işık akısı","Brightness"],["300 lm","300 lm"],["500 lm","500 lm"],["1000 lm","1000 lm"],["2000 lm","2000 lm"]],
+  "dimming":[["Kararma","Shade"],["Otomatik","Automatic"],["Sabit","Fixed"]],
+  "chin":[["Çene bağı","Chin strap"],["Bağlı","With strap"],["Bağsız","Without strap"]],
+  "glove":[["Beden","Size"],["7","7"],["8","8"],["9","9"],["10","10"],["11","11"]],
+  "coating":[["Kaplama","Coating"],["Nitril","Nitrile"],["Lateks","Latex"],["PU","PU"]],
+  "thick":[["Kalınlık","Thickness"],["6 mm","6 mm"],["8 mm","8 mm"],["10 mm","10 mm"],["12 mm","12 mm"],["16 mm","16 mm"]],
+  "ropeLength":[["Uzunluk","Length"],["3 m","3 m"],["5 m","5 m"],["10 m","10 m"],["20 m","20 m"],["50 m","50 m"],["100 m","100 m"]],
+  "ropeType":[["Lif","Fibre"],["Polyester","Polyester"],["Poliamid","Polyamide"],["Polipropilen","Polypropylene"]],
+  "lens":[["Cam","Lens"],["Şeffaf","Clear"],["Füme","Smoke"]],
+  "tip":[["Uç","Tip"],["Düz","Slotted"],["Yıldız","Phillips"],["Torx","Torx"]],
+  "toolLength":[["Uzunluk","Length"],["150 mm","150 mm"],["180 mm","180 mm"],["200 mm","200 mm"],["250 mm","250 mm"],["300 mm","300 mm"]],
+  "coffee":[["Tür","Type"],["Filtre","Filter"],["Türk kahvesi","Turkish coffee"],["Espresso","Espresso"],["Hazır","Instant"]],
+  "grind":[["Öğütme","Grind"],["Çekirdek","Whole bean"],["İnce","Fine"],["Orta","Medium"],["Kalın","Coarse"]],
+  "roast":[["Kavurma","Roast"],["Açık","Light"],["Orta","Medium"],["Koyu","Dark"]],
+  "tea":[["Tür","Type"],["Siyah çay","Black tea"],["Yeşil çay","Green tea"],["Bitki çayı","Herbal tea"]],
+  "teaPack":[["Sunum","Format"],["Poşet","Bags"],["Dökme","Loose leaf"]],
+  "choc":[["Çeşit","Type"],["Sütlü","Milk"],["Bitter","Dark"],["Beyaz","White"]],
+  "flavour":[["Aroma","Flavour"],["Sade","Plain"],["Vanilya","Vanilla"],["Çikolatalı","Chocolate"],["Fındıklı","Hazelnut"],["Meyveli","Fruit"]],
+  "nut":[["İşleme","Preparation"],["Çiğ","Raw"],["Kavrulmuş","Roasted"]],
+  "salt":[["Tuz","Salt"],["Tuzlu","Salted"],["Tuzsuz","Unsalted"]],
+  "sugar":[["Şeker","Sugar"],["Şekersiz","Sugar free"],["Şekerli","Sweetened"],["İlave şekersiz","No added sugar"]],
+  "snack":[["Çeşit","Flavour"],["Sade","Plain"],["Acılı","Spicy"],["Peynirli","Cheese"]],
+  "bottle":[["Ambalaj","Container"],["Cam","Glass"],["Kutu","Can"],["PET","PET"]],
+  "fruit":[["Aroma","Flavour"],["Portakal","Orange"],["Elma","Apple"],["Limon","Lemon"],["Karışık","Mixed"]],
+  "milk":[["Tür","Type"],["Tam yağlı","Whole"],["Yarım yağlı","Semi-skimmed"],["Laktozsuz","Lactose free"]],
+  "honey":[["Tür","Type"],["Çiçek","Blossom"],["Çam","Pine"]],
+  "rice":[["Çeşit","Variety"],["Baldo","Baldo"],["Basmati","Basmati"],["Jasmine","Jasmine"]],
+  "shape":[["Çeşit","Shape"],["Spagetti","Spaghetti"],["Penne","Penne"],["Burgu","Fusilli"]],
+  "oil":[["Sos","Packing"],["Suda","In water"],["Zeytinyağlı","In olive oil"]],
+  "language":[["Dil","Language"],["Türkçe","Turkish"],["İngilizce","English"]],
+  "cover":[["Cilt","Cover"],["Sert","Hardback"],["Karton","Paperback"]],
+  "paper":[["Boyut","Size"],["A4","A4"],["A5","A5"],["A6","A6"]],
+  "lines":[["Sayfa","Pages"],["Çizgili","Lined"],["Kareli","Grid"],["Düz","Plain"]],
+  "ink":[["Mürekkep","Ink"],["Siyah","Black"],["Mavi","Blue"],["Kırmızı","Red"]],
+  "lock":[["Kilit","Mechanism"],["Şifreli","Combination"],["Anahtarlı","Key"]],
+  "ball":[["Numara","Size"],["3","3"],["4","4"],["5","5"]],
+  "zoom":[["Büyütme","Magnification"],["7×","7×"],["8×","8×"],["10×","10×"]]
+ };
+ const productAliases=profiles.flatMap(p=>p.names.map(n=>[clean(n),p])).sort((a,b)=>b[0].length-a[0].length);
+ function matchProduct(name,cat){
+  const n=clean(name).replace(/(iphone|ipad|galaxy|gopro)(\d)/g,'$1 $2');
+  if(!n||cat==='Giyim')return;
+  const text=' '+n+' ';
+  for(const [word,profile] of productAliases){
+   if(cat&&cat!=='Diğer'&&cat!==departments[profile.cat])continue;
+   if(!text.includes(' '+word+' '))continue;
+   if(profile.id==='e0'&&/\b(kilif\w*|koruyucu\w*|stand\w*|case|holder|cover|cable|charger|cam|tutucu\w*|kablosu|sarj\w*)\b/.test(n))continue;
+   if(word==='su'&&/\b(su gecirmez|su matarasi|su isiticisi)\b/.test(n))continue;
+   return profile;
+  }
+ }
+ const colourable=new Set('e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e15 e16 e18 e19 e20 e24 t6 t7 t8 t16 t23 p5 p7 p8 p15 p16 p17 p18 p19 p21 o1 o3 o4 o5 o6 o10 o11 o14 o15 o16 o17 o18 o20 o22 o23 o24'.split(' '));
+ const emit=el=>el.dispatchEvent(new Event('input',{bubbles:true}));
+ function describeOther(values,translated=false){
+  return Object.keys(values).flatMap(key=>{
+   if(!Object.hasOwn(attributes,key))return [];
+   const [label,...list]=attributes[key],v=list.find(pair=>pair[0]===values[key]);
+   return v?[(translated?t(...label):label[0])+': '+(translated?t(...v):v[0])]:[];
+  }).join(' / ');
+ }
+ function unpackOther(item){
+  let text=item.specs||'',values={},allergy='';
+  const m=/(?:^|\n)Tercihler: ([^\n]+)$/.exec(text);
+  const profile=matchProduct(item.product_name,item.category);
+  if(m&&profile){
+   for(const key of profile.keys){
+    const [label,...opts]=attributes[key];
+    const pair=opts.find(o=>m[1].split(' / ').includes(label[0]+': '+o[0]));
+    if(pair)values[key]=pair[0];
+   }
+   if(describeOther(values)===m[1])text=text.slice(0,m.index);else values={};
+  }
+  const a=/(?:^|\n)Alerjen notu: ([^\n]+)$/.exec(text);
+  if(a&&item.category===departments[4]){allergy=a[1];text=text.slice(0,a.index)}
+  return {text,values,allergy};
+ }
+ function packOther(form){
+  const val=k=>input(form,k)?.value.trim(),allergy=val('pv_allergy'),prefs=val('pv_preferences');
+  const out=[val('specs'),allergy&&'Alerjen notu: '+allergy,prefs&&'Tercihler: '+prefs].filter(Boolean).join('\n');
+  if(out.length>1000)throw Error(t('Ürün özelliklerini '+(out.length-1000)+' karakter kısalt.','Shorten the details by '+(out.length-1000)+' characters.'));
+  return out||null;
+ }
+ function restoreOther(form,item){
+  const {text,values,allergy}=unpackOther(item);
+  for(const [k,v] of Object.entries({specs:text,pv_preferences:describeOther(values),pv_allergy:allergy,pv_overrides:'color package_preference '+(matchProduct(item.product_name,item.category)?.keys||[]).join(' ')})){
+   const field=input(form,k);if(field)field.value=v;
+  }
+ }
+ function recommend(key,name){
+  if(!['storage','disk','ram','battery','coffee','tea','choc','wireless','volume','power','length','plug','bristle','ear','sugar','deo','paper','lines','salt','language','sim','cpu','platform'].includes(key))return '';
+  const tidy=s=>' '+clean(s).replace(/(\d) *(gb|tb|mah|ml|w|m|l)\b/g,'$1$2')+' ';
+  const n=tidy(name);
+  if(key==='sugar'&&/\b(ilave sekersiz|no added sugar)\b/.test(n))return 'İlave şekersiz';
+  if(key==='sugar'&&/\b(sekersiz|sugar free)\b/.test(n))return 'Şekersiz';
+  const matches=attributes[key].slice(1).filter(pair=>pair.some(v=>n.includes(tidy(v))));
+  return matches.length===1?matches[0][0]:'';
+ }
+ function summary(form,title,labels,selected){
+  const find=s=>form.querySelector(s);
+  find('.pw-optional').textContent=title;
+  const chosen=selected.filter(Boolean);
+  find('.pw-extra-note').textContent=chosen.join(' · ')||labels.filter(Boolean).join(' · ');
+  find('.pw-extra').classList.toggle('has-picks',!!chosen.length);
+  find('.pw-badge').textContent=chosen.length?String(chosen.length):'+';
+ }
+ function configureOther(form,changed){
+  const get=k=>input(form,k),find=s=>form.querySelector(s),prefs=get('pv_preferences');
+  if(!prefs)return;
+  const cat=Number(prefs.dataset.category),category=departments[cat],name=get('product_name').value;
+  const p=matchProduct(name,category),active=cat===5&&p?.cat!==5?null:p,keys=active?.keys||[];
+  const lang=document.documentElement.lang,root=find('.pw-specific'),locks=get('pv_overrides');
+  const manual=new Set(locks.value.split(' ').filter(Boolean)),palette=colourable.has(active?.id)||!p&&cat===0;
+  if(changed&&['color','package_preference'].includes(changed.name))manual.add(changed.name);
+  const current=get('color'),qty=get('package_preference');
+  if(!prefs.dataset.last&&current.value)manual.add("color");
+  if(!prefs.dataset.last&&qty?.value)manual.add("package_preference");
+  if(!palette&&prefs.dataset.last&&prefs.dataset.last!==(active?.id||'-')){
+   current.value='';manual.delete('color');
+  }
+  if(!manual.has('color'))current.value=palette&&name?infer(name).color:'';
+  if(qty&&!manual.has('package_preference'))qty.value=name.match(/\b\d+(?:[.,]\d+)?\s*(?:g|gr|kg|ml|cl|l|lt)\b/i)?.[0]||'';
+  if(prefs.dataset.last&&prefs.dataset.last!==(active?.id||'-')){
+   for(const key of Object.keys(attributes))if(!keys.includes(key))manual.delete(key);
+  }
+  prefs.dataset.last=active?.id||'-';
+  const values=unpackOther({specs:'Tercihler: '+prefs.value,category,product_name:name}).values;
+  for(const key of keys)if(!manual.has(key))values[key]=recommend(key,name);
+  locks.value=[...manual].join(' ');
+  prefs.value=describeOther(values);
+  root.hidden=!keys.length;
+  paint(root,keys.map(k=>{
+   const [label,...opts]=attributes[k];
+   return '<div><div class="pw-title" id="pv-opt-'+k+'">'+t(...label)+'</div><div class="pw-options" role="group" aria-labelledby="pv-opt-'+k+'">'+opts.map(([tr,en],i)=>'<button type="button" data-pv-key="'+k+'" data-index="'+i+'">'+t(tr,en)+'</button>').join('')+'</div></div>';
+  }).join(''),lang+keys.join());
+  press(root,'button',b=>values[b.dataset.pvKey]===attributes[b.dataset.pvKey][+b.dataset.index+1][0]);
+  const title=[['Teknik özellikler','Specifications'],null,['Ürün tercihleri','Product preferences'],['Ölçü ve donanım','Size and features'],['İçerik ve ambalaj','Contents and packaging'],['Ürün detayları','Item details']][cat];
+  const display=active?.names[0].replace(/\b(usb|ssd|hdmi)\b/g,s=>s.toUpperCase());
+  const label=active?t(display[0].toLocaleUpperCase('tr')+display.slice(1)+' tercihleri',active.en+' preferences'):t(...title);
+  const note=get('specs');
+  summary(form,label,[...keys.slice(0,3).map(k=>t(...attributes[k][0])),!keys.length&&t('Ölçü, malzeme veya diğer istekler','Size, material or special requests')],[...keys.map(k=>attributes[k].slice(1).find(pair=>pair[0]===values[k])).filter(Boolean).map(pair=>t(...pair)),note.value.trim()]);
+  find('.pw-note').textContent=cat===3?t('Ölçü ve teknik özellikler','Dimensions and specifications'):t('Diğer özellikler','Other details');
+  note.placeholder=t('Eklemek istediğin bir detay varsa yaz','Add any other details');
+  if(cat===3&&['t5','t6','t7','t9','t22'].includes(active?.id)){
+   find('.pw-note').textContent=t('Koruma sınıfı veya standart','Protection class or standard');
+   note.placeholder=t('Gereken standardı belirt','Specify the required standard');
+  }
+  if(cat===4){
+   find('.pw-allergy').textContent=t('Alerjen notu (isteğe bağlı)','Allergen note (optional)');
+   get('pv_allergy').placeholder=t('Örn. Fındık içermemeli','e.g. Must not contain hazelnuts');
+  }
+  const move=find('.pw-move');
+  const recommended=cat===5?categoryFor(name):-1;
+  move.hidden=recommended<0||recommended===5;
+  if(!move.hidden){
+   move.textContent=t(departments[recommended]+' seçeneklerini aç →','Use '+departmentEN[recommended]+' options →');
+   move.onclick=()=>{
+    const selector=document.getElementById('pvCategory');
+    if(!selector)return;
+    const details=note.value.trim(),desc=get('description');
+    if(details&&desc){
+     const combined=[desc.value,details].filter(Boolean).join('\n');
+     if(combined.length>desc.maxLength&&desc.maxLength>0){showMessage(t('Önce notunu biraz kısalt.','Shorten your note first.'),'error');return}
+     if(!desc.value.split('\n').includes(details))desc.value=combined;
+    }
+    selector.value=departments[recommended];selector.dispatchEvent(new Event('change',{bubbles:true}));
+   };
+  }
+  visuals(form,{category,product_name:name,color:current.value,brand:get('brand').value},palette||!!current.value);
+  if(!prefs.dataset.bound){
+   prefs.dataset.bound='1';
+   root.addEventListener('click',e=>{
+    const b=e.target.closest('[data-pv-key]');if(!b)return;
+    const key=b.dataset.pvKey,chosen=attributes[key][Number(b.dataset.index)+1][0];
+    const profile=matchProduct(get('product_name').value,category);
+    if(!profile?.keys.includes(key))return;
+    const data=unpackOther({category,product_name:get('product_name').value,specs:'Tercihler: '+prefs.value}).values;
+    const sorted={};data[key]=data[key]===chosen?'':chosen;
+    for(const k of profile.keys)sorted[k]=data[k];
+    locks.value+=' '+key;prefs.value=describeOther(sorted);emit(prefs);
+   });
+  }
+  if(!form.dataset.otherBound){
+   form.dataset.otherBound='1';
+   form.addEventListener('input',e=>{
+    if(get('pv_preferences')&&e.target.name)configureOther(form,e.target);
+   },true);
+  }
+ }
+ function bindViewer(form){
+  const find=s=>form.querySelector(s),view=find('.pw-view'),card=find('.pw-live');
+  const stage=find('.pw-stage'),art=find('.pw-zoom-art'),zoom=find('.pw-zoom');
+  const points=new Map();
+  let scale=1,x=0,y=0,start,dist,base,last=0,scroll=0,swipe=false;
+  function render(next=scale){
+   scale=Math.min(3,Math.max(1,next));
+   const dx=Math.max(0,(art.offsetWidth*scale-stage.clientWidth)/2),dy=Math.max(0,(art.offsetHeight*scale-stage.clientHeight)/2);
+   x=Math.max(-dx,Math.min(dx,x));y=Math.max(-dy,Math.min(dy,y));
+   art.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')';
+   zoom.textContent=scale>1?'−  1×':'+  2×';
+   zoom.setAttribute('aria-label',scale>1?t('Gerçek boyut','Reset zoom'):t('Yakınlaştır','Zoom in'));
+  }
+  const toggle=()=>{x=0;y=0;render(scale>1?1:2)};
+  const close=()=>{if(view.open)view.close()};
+  card.onclick=()=>{
+   if(view.open)return;
+   scroll=window.scrollY;
+   view.showModal();
+   document.documentElement.classList.add('pw-viewing');
+   sync(form);
+   x=0;y=0;last=0;points.clear();render(1);
+   find('.pw-close').focus({preventScroll:true});
+  };
+  view.addEventListener('close',()=>{
+   document.documentElement.classList.remove('pw-viewing');
+   art.replaceChildren();delete art.dataset.pwKey;
+   if(card.isConnected&&card.getClientRects?.().length){card.focus({preventScroll:true});window.scrollTo(0,scroll)}
+  });
+  view.addEventListener('click',e=>{if(e.target===view)close()});
+  find('.pw-close').onclick=close;
+  zoom.onclick=toggle;
+  const distance=()=>{const [a,b]=points.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+  stage.onpointerdown=e=>{
+   if(e.button!==0)return;
+   stage.setPointerCapture(e.pointerId);
+   points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(points.size===1){start={x:e.clientX,y:e.clientY};swipe=true}
+   else{dist=distance();base=scale;swipe=false;last=0}
+  };
+  stage.onpointermove=e=>{
+   const prev=points.get(e.pointerId);if(!prev)return;
+   points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(points.size===2&&dist)render(base*distance()/dist);
+   else if(points.size===1&&scale>1){x+=e.clientX-prev.x;y+=e.clientY-prev.y;render()}
+  };
+  stage.onpointerup=e=>{
+   if(!points.delete(e.pointerId)||!swipe||points.size)return;
+   const dx=e.clientX-start.x,dy=e.clientY-start.y;
+   if(scale===1&&dy>82&&Math.abs(dx)<dy*.65){close();return}
+   if(Math.hypot(dx,dy)<9){
+    const now=Date.now();
+    if(e.pointerType==='mouse'||now-last<310){toggle();last=0}else last=now;
+   }
+  };
+  stage.onpointercancel=stage.onlostpointercapture=e=>points.delete(e.pointerId);
+ }
+ function visuals(form,item,palette=true){
+  const get=k=>input(form,k),find=s=>form.querySelector(s),lang=document.documentElement.lang;
+  const current=get('color'),tone=shade(current.value),swatches=find('.pw-colors'),view=find('.pw-view');
+  const more=find('.pw-more'),expanded=more.getAttribute('aria-expanded')==='true';
+  if(swatches.dataset.pwKey&&swatches.dataset.pwKey!==lang&&tone)current.value=t(...tone);
+  item.color=current.value;
+  const btns=colors.slice(0,12).map(([tr,en,hex])=>'<button type="button" aria-label="'+t(tr,en)+'" title="'+t(tr,en)+'" data-pw-color="'+t(tr,en)+'" style="--swatch:'+hex+'"><span>'+t(tr,en)+'</span></button>').join('');
+  const paletteRoot=find('.pw-palette'),config=find('.pw-config');
+  paletteRoot.hidden=!palette;
+  const clear=find('.pw-clear'),other=find('.pw-other');
+  const custom=!!current.value&&!colors.slice(0,12).includes(tone);
+  if(!current.value&&current!==document.activeElement)delete current.dataset.user;
+  find('.pw-custom').hidden=!custom&&!current.dataset.user;
+  other.hidden=!expanded||!find('.pw-custom').hidden;
+  other.textContent=t('+ Farklı renk belirt','+ Specify another colour');
+  current.placeholder=t('Örn. Antrasit','e.g. Charcoal');
+  current.setAttribute('aria-label',t('Farklı renk','Other colour'));
+  find('#pw-color-title').textContent=t('Renk','Colour');
+  find('.pw-value').classList.toggle('pw-known',!!tone);
+  find('.pw-value').style.backgroundColor='';
+  if(tone)find('.pw-value').style.setProperty?.('--swatch',tone[2]);
+  find('.pw-value').textContent=current.value.trim()||t('İsteğe bağlı','Optional');
+  more.textContent=expanded?t('Daha az','Show less'):t('+6 renk','+6 colours');
+  clear.hidden=!current.value;clear.setAttribute('aria-label',t('Rengi temizle','Clear colour'));
+  swatches.classList.toggle('pw-expanded',expanded);
+  const card=find('.pw-live'),pick=pvPictures.local(item);
+  const photo=typeof previewUrl==='string'&&previewUrl;
+  card.hidden=!photo&&!pick.src&&pick.product==null;
+  config.hidden=card.hidden&&!palette;
+  const label=photo?t('Fotoğrafın','Your photo'):t('Temsili görsel','Illustration');
+  const conflict=palette&&current.value&&infer(item.product_name).color&&shade(infer(item.product_name).color)!==tone;
+  const hint=conflict?t('Seçtiğin renk esas alınır.','Your colour selection takes priority.'):!card.hidden&&palette&&current.value&&!pvPictures.canDye(pick,item)?t('Görselin rengi sabit.','Image colour is fixed.'):'';
+  find('.pw-hint').textContent=hint;
+  find('.pw-live-label').textContent=label;
+  card.setAttribute('aria-label',t('Görseli büyüt','Enlarge image')+' · '+item.product_name);
+  const draw=art=>{
+   if(card.hidden)return;
+   if(photo){
+    if(art.dataset.pwKey!==photo){const image=new Image();image.alt='';image.src=photo;art.replaceChildren();art.append(image);art.dataset.pwKey=photo}
+   }else{
+    const key=JSON.stringify([pick.src,pick.product,tone?.[2],item.specs,lang]);
+    if(art.dataset.pwKey!==key)paint(art,pvPictures.html(item),key);
+   }
+  };
+  draw(find('.pw-live-art'));
+  const showColours=el=>{
+   paint(el,btns,lang);
+   press(el,'button',b=>!!tone&&shade(b.dataset.pwColor)===tone);
+  };
+  showColours(swatches);
+  if(view.open){
+   draw(find('.pw-zoom-art'));
+   find('.pw-view-name').textContent=item.product_name;
+   find('.pw-view-info').textContent=[label,current.value,hint].filter(Boolean).join(' · ');
+   const second=find('.pw-view-colors');second.hidden=!palette||!!photo;
+   if(!second.hidden)showColours(second);
+   find('.pw-close').setAttribute('aria-label',t('Kapat','Close'));
+  }
+  if(!config.dataset.bound){
+   config.dataset.bound='1';
+   more.onclick=()=>{more.setAttribute('aria-expanded',String(more.getAttribute('aria-expanded')!=='true'));sync(form)};
+   other.onclick=()=>{current.dataset.user='1';find('.pw-custom').hidden=false;other.hidden=true;current.focus();current.select?.()};
+   clear.onclick=()=>{delete current.dataset.user;current.value='';emit(current);swatches.querySelector('button').focus()};
+   config.addEventListener('click',e=>{
+    const button=e.target.closest('[data-pw-color]');if(!button)return;
+    delete current.dataset.user;
+    current.value=button.getAttribute('aria-pressed')==='true'?'':button.dataset.pwColor;
+    emit(current);
+   });
+   bindViewer(form);
   }
  }
  function configure(form,mode,changed){
@@ -351,52 +858,32 @@ window.pvWear=(()=>{
    return '<div><div class="pw-title" id="pw-opt-'+k+'">'+t(tr,en)+'</div><div class="pw-options" role="group" aria-labelledby="pw-opt-'+k+'">'+items.map(([a,b])=>'<button type="button" data-pw-option="'+k+'" data-opt="'+a+'">'+t(a,b)+'</button>').join('')+'</div></div>';
   }).join(''),lang+keys.join());
   press(root,'button',b=>choices[b.dataset.pwOption]===b.dataset.opt);
-  const current=get('color'),swatches=find('.pw-colors'),tone=shade(current.value);
-  if(swatches.dataset.pwKey&&swatches.dataset.pwKey!==lang&&tone)current.value=t(...tone);
-  paint(swatches,colors.slice(0,12).map(([tr,en,hex],i)=>'<button type="button" aria-label="'+t(tr,en)+'" title="'+t(tr,en)+'" data-pw-color="'+t(tr,en)+'" style="--swatch:'+hex+'"><span>'+t(tr,en)+'</span></button>').join(''),lang);
-  press(swatches,'button',b=>!!tone&&shade(b.dataset.pwColor)===tone);
-  const more=find('.pw-more'),expanded=more.getAttribute('aria-expanded')==='true';
-  more.textContent=expanded?t('Daha az','Show less'):t('+6 renk','+6 colours');
-  swatches.classList.toggle('pw-expanded',expanded);
-  find('.pw-custom').hidden=!expanded;
-  current.placeholder=t('Başka bir renk yaz, örn. antrasit','Another colour, e.g. charcoal');
-  current.setAttribute('aria-label',t('Farklı renk','Other colour'));
-  find('#pw-color-title').textContent=t('Renk','Colour');
-  find('.pw-value').textContent=current.value.trim()||t('İsteğe bağlı','Optional');
-  const clear=find('.pw-clear');clear.hidden=!current.value;clear.setAttribute('aria-label',t('Rengi temizle','Clear colour'));
   const size=get('size'),belt=id===90;
   if(belt)find('.pw-size-title').textContent=t('Uzunluk (cm)','Length (cm)');
-  size.placeholder=belt?t('Örn. 105 cm','e.g. 105 cm'):t('Başka bir beden veya ölçü yaz','Enter another size or measurement');
-  find('.pw-optional').textContent=t('Ek ürün tercihleri','More preferences');
-  const labels=[get('brand').value,mode.fabric&&get('specs').value,get('wear_fit').value,describe(choices,true)].filter(Boolean);
-  find('.pw-extra-note').textContent=labels.join(' · ')||[t('Marka','Brand'),mode.fabric&&t('kumaş','fabric'),mode.fit&&t('kalıp','fit'),...keys.map(k=>t(...optionSets[k]))].filter(Boolean).join(', ');
-  const item={category:'Giyim',product_name:name,color:current.value,brand:get('brand').value,
-    specs:encode(get('wear_audience').value||'Unisex',get('wear_fit').value,mode.fabric?get('specs').value:'',opts.value,true)};
-  const card=find('.pw-live'),pick=pvPictures.local(item);
-  const photo=typeof previewUrl==='string'&&previewUrl;
-  card.hidden=!photo&&!pick.src&&pick.product==null;
-  const art=find('.pw-live-art');
-  if(!card.hidden){
-   if(photo){
-    if(art.dataset.pwKey!==photo){const image=new Image();image.alt='';image.src=photo;art.replaceChildren();art.append(image);art.dataset.pwKey=photo}
-   }else{
-    const key=JSON.stringify([pick.src,pick.product,tone?.[2],opts.value,lang]);
-    if(art.dataset.pwKey!==key)paint(art,pvPictures.html(item),key);
-   }
-   find('.pw-live-label').textContent=photo?t('Fotoğrafın','Your photo'):t('Temsili görsel','Illustration');
-   find('.pw-live-name').textContent=name;
-   const changedColor=pvPictures.canDye(pick,item);
-   find('.pw-live-summary').textContent=[current.value.trim(),size.value,get('wear_fit').value].filter(Boolean).join(' · ');
-   const conflict=automatic.color&&current.value.trim()&&shade(automatic.color)!==tone;
-   find('.pw-hint').textContent=conflict?t('Ürün adındaki renk farklı. Seçtiğin renk esas alınır.','The colour in the name differs. Your selection takes priority.'):!photo&&current.value.trim()&&!changedColor?t('Renk tercihin kaydedilir. Görselin rengi sabit.','Colour saved as a preference. Image colour is fixed.'):'';
-   card.setAttribute('aria-label',t('Ürün görselini büyüt veya küçült','Toggle image zoom'));
-  }
+  size.placeholder=belt?t('Örn. 105 cm','e.g. 105 cm'):t('Beden veya ölçü yaz','Enter size or measurements');
+  const otherSize=find('.pw-other-size'),box=size.closest('.ps-input');
+  const manualSize=size.value&&!mode.sizes.includes(size.value)&&!(mode.pants&&/^(W\d+( \/ L\d+)?|L\d+)$/.test(size.value));
+  if(mode.sizes.includes(size.value)||!size.value&&document.activeElement!==size)delete size.dataset.custom;
+  box.hidden=!!((mode.sizes.length||mode.pants)&&!manualSize&&!size.dataset.custom);
+  otherSize.hidden=!box.hidden;
+  otherSize.textContent=mode.type==='shoe'?t('+ Farklı numara','+ Other size'):t('+ Farklı ölçü','+ Other size');
+  otherSize.onclick=()=>{box.hidden=false;otherSize.hidden=true;size.dataset.custom='1';size.focus()};
+  const titles=mode.type==='shoe'?t('Taban ve malzeme','Sole and material'):
+    keys.includes('lining')?t('Astar ve kapüşon','Lining and hood'):
+    keys.includes('collar')||keys.includes('neck')?t('Yaka, kol ve kalıp','Neckline, sleeves and fit'):
+    keys.includes('sock')?t('Çorap boyu ve paket','Sock length and pack'):
+    keys.includes('multipack')?t('Kumaş ve paket','Fabric and pack'):
+    keys.includes('zip')?t('Kapüşon ve fermuar','Hood and zip'):
+    keys.includes('leg')?t('Paça ve kalıp','Leg and fit'):
+    mode.fit?t('Kalıp ve kumaş','Fit and fabric'):t('Ürün detayları','Item details');
+  const labels=[mode.fit&&t('Kalıp','Fit'),mode.fabric&&t('Kumaş','Fabric'),...keys.map(k=>t(...optionSets[k]))].filter(Boolean);
+  find('.pw-extra').hidden=!labels.length;
+  summary(form,titles,[t('İsteğe bağlı','Optional'),...labels.filter(l=>!titles.toLowerCase().includes(l.toLowerCase()))],
+   [mode.fabric&&get('specs').value,get('wear_fit').value,...keys.map(k=>optionSets[k].slice(2).find(row=>row[0]===choices[k])).filter(Boolean).map(r=>t(...r))]);
+  visuals(form,{category:'Giyim',product_name:name,color:get('color').value,brand:get('brand').value,
+    specs:encode(get('wear_audience').value||'Unisex',get('wear_fit').value,mode.fabric?get('specs').value:'',opts.value,true)});
   if(!opts.dataset.bound){
    opts.dataset.bound='1';
-   const emit=el=>el.dispatchEvent(new Event('input',{bubbles:true}));
-   more.onclick=()=>{more.setAttribute('aria-expanded',String(more.getAttribute('aria-expanded')!=='true'));sync(form)};
-   clear.onclick=()=>{current.value='';emit(current);swatches.querySelector('button').focus()};
-   card.onclick=()=>{const big=card.getAttribute('aria-expanded')!=='true';card.setAttribute('aria-expanded',String(big))};
    root.addEventListener('click',e=>{
     const btn=e.target.closest('[data-pw-option]');if(!btn)return;
     const key=btn.dataset.pwOption,values=parseChoices(opts.value);
@@ -406,7 +893,7 @@ window.pvWear=(()=>{
   }
  }
  function sync(form,changed){
-  const field=input(form,'wear_audience');if(!field)return;
+  const field=input(form,'wear_audience');if(!field){configureOther(form,changed);return;}
   const who=field.value,get=name=>input(form,name),find=s=>form.querySelector(s);
   const lang=document.documentElement.lang,mode=guide(get('product_name').value,who);
   const title=find('#pw-who'),choices=find('.pw-who');
@@ -416,7 +903,7 @@ window.pvWear=(()=>{
   paint(choices,[[1,'Erkek','Men'],[2,'Kadın','Women'],[4,'Çocuk','Child']].map(([bit,tr,en])=>`<button type="button" data-pw-who="${bit}"><span class="pw-dot" aria-hidden="true"></span><span>${t(tr,en)}</span></button>`).join(''),lang);
   press(choices,'button',b=>!!(bits&Number(b.dataset.pwWho)));
   find('#pw-help').textContent=t('Birden fazla seçenek işaretleyebilirsin.','You can select more than one option.');
-  find('#pw-result').textContent=who?'✓ '+local(groups,who):'';
+  find('#pw-result').textContent=who&&(![1,2].includes(bits))?'✓ '+local(groups,who):'';
   if(who){find('#pw-error').hidden=true;choices.removeAttribute('aria-invalid')}
   const fit=find('.pw-fit'),panel=find('.pw-fit-field');
   panel.hidden=!mode.fit;
@@ -457,13 +944,14 @@ window.pvWear=(()=>{
    form.dataset.pwBound='yes';
    const change=el=>el.dispatchEvent(new Event('input',{bubbles:true}));
    form.addEventListener('click',e=>{
-    const button=e.target.closest('[data-pw-who],[data-pw-fit],[data-pw-color]');if(!button)return;
-    const {pwWho,pwFit,pwColor}=button.dataset;
-    const el=get(pwWho?'wear_audience':pwFit?'wear_fit':'color');
+    if(!get('wear_audience'))return;
+    const button=e.target.closest('[data-pw-who],[data-pw-fit]');if(!button)return;
+    const {pwWho,pwFit}=button.dataset;
+    const el=get(pwWho?'wear_audience':'wear_fit');
     if(pwWho){
      const group=find('.pw-who'),bits=Number(group.dataset.pwBits||0)^Number(pwWho);
      el.value=audienceFor(bits);group.dataset.pwBits=String(bits);group.dataset.pwAudience=el.value;
-    }else el.value=button.getAttribute('aria-pressed')==='true'?'':pwFit||pwColor;
+    }else el.value=button.getAttribute('aria-pressed')==='true'?'':pwFit;
     change(el);
    });
    form.addEventListener('input',e=>{
@@ -485,5 +973,5 @@ window.pvWear=(()=>{
    },true);
   }
  }
- return {shade,infer,parseChoices,describe,markup,sync,validate,restore,pack,query,rows,data,normalize,parseNote,guide,clean,encode,decode,t,classify,categoryFor};
+ return {packOther,matchProduct,shade,infer,parseChoices,describe,markup,sync,validate,restore,pack,query,rows,data,normalize,parseNote,guide,clean,encode,decode,t,classify,categoryFor};
 })();
