@@ -8,7 +8,7 @@ const model=s=>s.split('-')[0],name=s=>t(names,en)[ids.indexOf(model(s))]+(s.inc
 const tl=v=>Number(v).toLocaleString('tr-TR')+' TL';
 function add(p,tag,text='',cls=''){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;p.append(e);return e}
 function btn(p,text,fn,cls){const e=add(p,'button',text,cls);e.type='button';e.onclick=fn;return e}
-function img(p,i){const e=add(p,'img');e.src='assets/crew/'+i+'.webp'+(ids[i]==='neck'?'?v=2':'');e.alt='PORTIVA '+name(ids[i]);e.width=e.height=418;return e}
+function img(p,i){const e=add(p,'img');if(localStorage.pvLite==='1')e.loading='lazy';e.src='assets/crew/'+i+'.webp'+(ids[i]==='neck'?'?v=2':'');e.alt='PORTIVA '+name(ids[i]);e.width=e.height=418;return e}
 async function read(op,a={}){const {data,error}=await supabaseClient.rpc('pv_crew',{op,a});if(error||!data)throw Error('crew');return data}
 function size(p,rows,fn){
  const x=add(p,'select');x.ariaLabel=t('Beden','Size');

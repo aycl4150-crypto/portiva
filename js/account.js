@@ -63,4 +63,4 @@ function shipAuthMode(mode){
  shipAccountMode=mode==='register'?'register':'login';shipAuthMsg('');
  pmPassword(true);shipAccountRender();
 }
-function pmClearFilters(){pmFilter='all';pmLimit=8;pmBy('pmSearch').value=''}
+function pmClearFilters(){pmFilter='all';pmLimit=8;pmBy('pmSearch').value='';if(pmBy('mbPeriod'))pmBy('mbPeriod').value=''}

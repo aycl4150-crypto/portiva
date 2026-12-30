@@ -24,6 +24,7 @@ async function pvRefProfile(){
   const {data,error}=await supabaseClient.rpc('pv_ref_profile');
   if(seq!==prSequence||shipAccountUser?.id!==u)return;
   if(error||!data?.code)throw error;
+  if(window.pvMember)return pvMember.referral(root,data);
   msg.textContent=t('Kullanılabilir kupon','Available coupons')+' · '+data.available;
   const group=document.createElement('div');group.className='prShare';
   group.innerHTML=`<code></code><button type="button">${t('Kopyala','Copy')}</button>`;

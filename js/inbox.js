@@ -3,6 +3,9 @@ const pvInbox=(()=>{
  'use strict';
  const t=pmText,zone='Europe/Istanbul';
  const orderTypes=new Map([
+  ['Ek ürün teklifin hazır',['offer','tag','Ek ürün teklifin hazır','Your add-on quote is ready']],
+  ['Ödemen alındı',['order','done','Ödemen alındı','Payment received']],
+  ['PORTIVA puanların kullanıma hazır',['order','done','PORTIVA puanların kullanıma hazır','Your PORTIVA points are ready']],
   ['Yeni',['order','package','Sipariş talebin alındı','Order request received']],
   ['İnceleniyor',['order','search','Talebin inceleniyor','Your request is under review']],
   ['Fiyatlandırıldı',['offer','tag','Fiyat teklifin hazır','Your quote is ready']],
@@ -42,6 +45,11 @@ const pvInbox=(()=>{
  }
  function describe(body){
   const raw=String(body.text||'').trim();
+  if(body.ticket&&/^[0-9a-f-]{36}$/i.test(body.ticket)){
+   const en={resolved:'Support request resolved',review:'Support request under review',need:'Your reply is needed',answered:'Support request answered'};
+   return {type:'support',symbol:'chat',heading:t(raw,en[body.state]||'Support update'),meta:'PV-'+body.number,target:'support',ticket:body.ticket,group:'support'}
+  }
+  if(body.reward)return {type:'coupon',symbol:'ticket',heading:t('%10 indirim kuponun hazır','Your 10% coupon is ready'),meta:body.reward==='invite'?t('Arkadaş daveti','Referral'):t('Hoş geldin','Welcome'),target:'coupons',group:'coupon'};
   const m=raw.match(/^([A-Z0-9]{4}-[A-Z0-9]{4}|PV[A-Z0-9-]{7,38})\s*·\s*(.+)$/i);
   if(m){
    const no=m[1].toUpperCase(),status=m[2].trim();
@@ -162,7 +170,7 @@ const pvInbox=(()=>{
      try{
       const {error,data}=await supabaseClient.rpc('pv_customer_seen',{p_ids:ids});
       if(error||data!==true)throw Error();
-      for(const x of chosen)x.seen=true;
+      for(const x of chosen)x.seen=true;window.pvMember?.sync(true);
      }catch{message=t('Okundu bilgisi kaydedilemedi. Lütfen tekrar dene.','Could not save read status. Please try again.')}
     }
     if(!valid())return;
@@ -174,7 +182,7 @@ const pvInbox=(()=>{
      const index=find();
      if(index>=0){pmOpenOrder(index);return}
      message=pmFailure?t('Sipariş bilgileri yüklenemedi. Tekrar dene.','Could not load this order. Try again.'):t('Bu sipariş artık hesabında görünmüyor.','This order is no longer in your account.');
-    }else if(item?.target){navigate(item.target,true);return}
+    }else if(item?.target){navigate(item.target,item.ticket||true);return}
    }catch{message=t('Bildirim açılamadı. Lütfen tekrar dene.','Could not open this notification. Try again.')}
    finally{
     busy=false;trigger.removeAttribute('aria-busy');

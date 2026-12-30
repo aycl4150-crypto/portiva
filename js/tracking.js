@@ -99,7 +99,7 @@ function pmPaintDetail(data,switching=false,conversation=null){
  const action=pmBy('shipDemoPayAction');
  window.pvPayLoading=action?prLoadPayment(action,no,phone):null;
  shipRefreshPrices();pmBy('pmLookup').hidden=true;result.style.display='block';
- if(!switching)window.scrollTo(0,0);
+ if(!switching){window.scrollTo(0,0);void window.pvMember?.locate(no)}
  void loadShipPaymentTracking(no,phone).catch(()=>{});
  if(!['İptal Edildi','İade Edildi'].includes(data.status))void loadShipDeliveryTracking(no,phone).catch(()=>{});
  const section=pmBy('shipConversation');

@@ -5,13 +5,14 @@ function pvUnique(){
 }
 window.pvRoute=(()=>{
  const $=pmBy,root=new URL(document.baseURI);
+ let referral=new URL(location.href).searchParams.get('ref')?.toUpperCase();
  const titles={'portiva-magazasi':['PORTIVA Mağazası','PORTIVA Store'],hesabim:['Hesabım','My account'],
   '':['Ana sayfa','Home'],'siparis-olustur':['Sipariş oluştur','New order'],urun:['Ürün talebi','Product request'],
   sepetim:['Sepetim','My cart'],teslimat:['Teslimat bilgileri','Delivery details'],basarili:['Talebin alındı','Request received'],
   'siparis-takip':['Sipariş takibi','Track order'],'siparis-detayi':['Sipariş detayı','Order details'],odeme:['Ödeme','Payment'],
   giris:['Giriş yap','Log in'],kayit:['Kayıt ol','Sign up'],profil:['Profilim','My profile'],siparislerim:['Siparişlerim','My orders'],
   'siparis-bagla':['Sipariş bağla','Link order'],
-  'bildirim-merkezi':['Bildirim Merkezi','Notifications'],kuponlarim:['Kuponlarım','My coupons'],'destek-merkezi':['Destek Merkezi','Support'],'veri-tasarrufu':['Veri Tasarrufu','Data saver']
+  'bildirim-merkezi':['Bildirim Merkezi','Notifications'],kuponlarim:['Kuponlarım','My coupons'],'destek-merkezi':['Destek Merkezi','Support'],'veri-tasarrufu':['Uygulama Ayarları','App settings']
  };
  const english={"portiva-magazasi":"crew-store","siparis-olustur": "create-order", "urun": "product", "sepetim": "cart", "teslimat": "delivery", "basarili": "success", "siparis-takip": "track-order", "siparis-detayi": "order-details", "odeme": "payment", "giris": "login", "kayit": "register", "profil": "profile", "siparislerim": "orders", "siparis-bagla": "link-order", "hesabim": "account", "bildirim-merkezi":"notifications", "kuponlarim":"coupons", "destek-merkezi":"support", "veri-tasarrufu":"data-saver", "": ""};
  const enCats=['electronics','clothing','personal-essentials','technical-supplies','food-and-drinks','other'];
@@ -132,7 +133,10 @@ window.pvRoute=(()=>{
     case 'profil':pvOpenProfile();break;
     case 'siparislerim':showShipAccount(true);break;
     case 'siparis-bagla':showShipAccount(true);pmSwitch(true);break;
-    case 'giris':case 'kayit':showShipAccount();shipAuthMode(page==='kayit'?'register':'login');break;
+    case 'giris':case 'kayit':showShipAccount();shipAuthMode(page==='kayit'?'register':'login');
+     if(page==='kayit'&&/^[A-F0-9]{10}$/.test(referral||'')){
+      $('prHasCode').checked=true;$('prCode').value=referral;referral=null;pvRefSync(true);pvSizeAuth();
+     }break;
     case 'siparis-takip':showTracking();break;
     case 'odeme':case 'siparis-detayi':{
      showTracking();

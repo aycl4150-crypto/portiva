@@ -4,22 +4,17 @@ function pvAccountHome(){
  pmBy('shipAccount').style.display='block';shipAuthMsg('');pmTab();window.scrollTo(0,0);
 }
 function pvMenuClick(button,action){
- // Keep the account menu at the same viewport position during tab changes.
- const y=window.scrollY;
- const menu=document.querySelector('.pm-links');
- const top=menu?.getBoundingClientRect().top;
- window.pvRoute?.remember();
- try{
-  if(button.getAttribute('aria-pressed')==='true')pvAccountHome();
-  else action();
- }finally{
-  const target=menu?.isConnected&&Number.isFinite(top)
-   ?window.scrollY+menu.getBoundingClientRect().top-top:y;
-  window.scrollTo({top:Math.max(0,target),left:0,behavior:'instant'});
- }
-
+ if(button.getAttribute('aria-pressed')==='true')return pvAccountHome();
+ const old=scrollY,top=button.closest('.pm-links')?.getBoundingClientRect().top;
+ window.pvRoute?.remember();action();
+ if(top!=null&&old>0)requestAnimationFrame(()=>{if(button.isConnected&&button.getAttribute('aria-pressed')==='true'){
+  const menu=button.closest('.pm-links');
+  const y=Math.max(0,scrollY+menu.getBoundingClientRect().top-Math.max(top,pmBy('pageTop').offsetHeight+8));
+  window.scrollTo({top:y,behavior:'instant'});
+ }});
 }
 function pmTab(){
+ window.pvMember?.sync();
  const closed=!!window.pvOverview&&!!shipAccountUser;
  pmBy('shipAuthMember').classList.toggle('pv-overview',closed);
  if(closed){
@@ -111,7 +106,7 @@ function shipAccountRender(){
  for(const field of ['pvRegisterName','pvRegisterPhone']){pmBy(field).disabled=!register;pmBy(field).required=register;}
  pvSyncTel(register);pmBy('shipPassword').autocomplete=register?'new-password':'current-password';
  pmBy('shipAuthSubmit').querySelector('span').textContent=register?pmText('Hesap oluştur','Create account'):pmText('Giriş yap','Log in');
- pmBy('shipMemberEmail').textContent=shipAccountUser?.email||'';
+ pmBy('shipMemberEmail').textContent=(shipAccountUser?.email||'').replace(/^(.).*@/,'$1•••@');
  pmBy('pmInitial').textContent=Array.from(shipAccountUser?.email||'P')[0].toLocaleUpperCase('tr-TR');
  pvProfilePaint();
  for(const el of document.querySelectorAll('[data-pv-manual-label]'))el.textContent=pmText('Sipariş no ile takip','Track by order number');

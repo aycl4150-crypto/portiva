@@ -15,7 +15,7 @@ async function shipLoadOrders(){
   const {data,error}=await supabaseClient.rpc('shipshop_my_orders');
   if(seq!==pmOrderSeq||owner!==shipAccountUser?.id)return;
   if(error||!Array.isArray(data))throw error||new Error('orders');
-  pmRows=data;
+  pmRows=data;window.pvMember?.sync();
  }catch(e){if(seq===pmOrderSeq&&!pmRows.length){pmFailure=true;}}
  finally{if(seq===pmOrderSeq){pmLoading=false;pmDraw()}}
 }
@@ -23,9 +23,9 @@ function pmGroup(s){
  return ['İptal Edildi','İade Edildi'].includes(s)?'closed':['Teslim Edildi','Tamamlandı'].includes(s)?'done':s==='Fiyatlandırıldı'?'quote':'open';
 }
 function pmLabel(s){
- const tag=pmGroup(s),icon=tag==='done'?'done':tag==='quote'?'tag':s==='Gönderiye Çıktı'?'package':'clock';
+ const tag=pmGroup(s),icon=tag==='closed'?'exit':s==='Teklif Reddedildi'?'tag':tag==='done'?'done':tag==='quote'?'tag':s==='Gönderiye Çıktı'?'package':'clock';
  const title=tag==='closed'?pmText(s,s==='İade Edildi'?'Returned':'Cancelled'):s==='Fiyatlandırıldı'?pmText('Teklif hazır','Quote ready'):shipUi(TRACK_STATUS[s]?.title||s||'Yeni');
- return `<span class="pm-pill pm-${tag}" data-no-translate>${pmIcon(icon)}${escapeHTML(title)}</span>`;
+ return `<span class="pm-pill pm-${tag} ${s==='Teklif Reddedildi'?'mb-declined':s==='Gönderiye Çıktı'?'mb-shipping':''}" data-no-translate>${pmIcon(icon)}${escapeHTML(title)}</span>`;
 }
 function pmDate(date){
  if(!date||!Number.isFinite(Date.parse(date)))return '—';
@@ -46,26 +46,45 @@ async function pmCopy(btn){
  }
 }
 function pmCard(row,index){
- const t=pmText,quote=pmGroup(row.status)==='quote';
- return `<article class="pm-order pm-paper">
- <div class="pm-rowtop"><span class="pm-date">${pmIcon('date')}${pmDate(row.created_at)}</span>
- <div class="pm-num">${t('Talep no','Request no.')} ${pmCode(row.request_no)}</div>${pmLabel(row.status)}</div>
- <div class="pm-rowbody">
- <div class="pm-box" aria-hidden="true"></div>
- <div class="pm-fieldset"><span>${pmIcon('ship')}${t('Gemi adı','Vessel')}</span><b>${escapeHTML(row.vessel_name||'—')}</b></div>
- <div class="pm-fieldset"><span>${pmIcon('pin')}${t('Teslimat limanı','Delivery port')}</span><b>${escapeHTML(row.delivery_port||'—')}</b></div>
- <button class="pm-btn ${quote?'pm-accent':'pm-secondary'}" onclick="pmOpenOrder(${index})">${quote?t('Teklifi incele','Review quote'):t('Detayları gör','View details')}${pmIcon('right')}</button>
- </div></article>`;
+ const t=pmText,x=window.pvMember?.extra(row.request_no)||{},group=pmGroup(row.status);
+ const mode=(x.status===row.status&&x.next)||(group==='quote'?'quote':group==='done'?'review':['Gönderiye Çıktı','Teslimat Planlandı'].includes(row.status)?'delivery':'');
+ const action=({pay:t('Ödemeye geç','Go to payment'),extra:t('Ek teklifi incele','Review add-on'),quote:t('Teklifi incele','Review quote'),case:t('Talebini incele','See request'),waiting:t('Ek talebi gör','View add-on'),delivery:t('Teslimatı takip et','Track delivery'),review:t('Teslimat ve değerlendirme','Delivery and review')})[mode]||t('Detayları gör','View details');
+ const note=({pay:t('Teklifin onaylandı. Siparişin ödeme bekliyor.','Quote accepted. Payment is pending.'),extra:t('Ek ürün teklifin hazır. Kararını bekliyoruz.','Your add-on quote is ready for review.'),quote:t('Ürünleri ve fiyatları kontrol edip teklifini yanıtla.','Review products and prices, then respond.'),case:x.case==='return'?t('İade talebin inceleniyor.','Return under review.'):t('İptal talebin inceleniyor.','Cancellation under review.'),waiting:t('Ek ürünlerin için fiyat teklifi hazırlanıyor.','Your add-on quote is being prepared.')})[mode];
+ const detail=[x.qty?t(x.qty+' adet',x.qty+' items'):'',x.eta&&group==='open'?t('Tahmini varış ','ETA ')+pmDate(x.eta):''].filter(Boolean).join(' · ');
+ return `<article class="pm-paper mb-order mb">
+  <div class="mb-line"><span class="pm-date">${pmIcon('date')}${pmDate(row.created_at)}</span>${pmLabel(row.status)}</div>
+  <div class="mb-line mb-idline"><div>${t('Talep no','Request')} ${pmCode(row.request_no)}</div>${x.total!=null?'<b>'+trackMoney(x.total)+'</b>':''}</div>
+  <div class="mb-ports"><i>${pmIcon('ship')}</i><div><h3>${escapeHTML(row.vessel_name||'—')} ${pmIcon('right')} ${escapeHTML(row.delivery_port||'—')}</h3>${detail?'<p>'+detail+'</p>':''}</div></div>
+  ${note?'<div class="mb-guide">'+note+'</div>':''}
+  <div class="mb-actions">${group==='done'?`<button type="button" class="mb-soft" data-again="${index}">${t('Tekrar iste','Order again')}</button>`:''}
+  <button type="button" class="mb-open ${note?'mb-main':'mb-soft'}" data-mode="${mode}" data-index="${index}">${action} ${pmIcon('right')}</button></div></article>`;
+}
+pmBy('shipOrders').addEventListener('click',e=>{
+ const card=e.target.closest('.mb-order');if(!card)return;
+ const code=e.target.closest('.pm-code');if(code){if(!e.target.closest('button'))pmCopy(code.querySelector('button'));return}
+ const again=e.target.closest('[data-again]');if(again)return pvMember.repeat(pmRows[again.dataset.again].request_no);
+ const b=card.querySelector('.mb-open');pvMember.openRow(pmRows[b.dataset.index],b.dataset.mode)
+});
+function mbOrderPeriod(){
+ let el=pmBy('mbPeriod');
+ if(!el){el=document.createElement('select');el.id='mbPeriod';el.dataset.noTranslate='';el.onchange=()=>{pmLimit=8;pmDraw()};pmBy('pmFilters').before(el)}
+ const lang=pmText('tr','en');
+ if(el.lang!==lang){
+  const v=el.value;el.lang=lang;el.parentElement.dataset.period=pmText('Sipariş dönemi','Order period');el.setAttribute('aria-label',pmText('Sipariş dönemi','Order period'));el.replaceChildren();
+  el.add(new Option(pmText('Tüm tarihler','All dates'),''));
+  for(const n of [30,90,180,365])el.add(new Option(pmText('Son '+n+' gün','Last '+n+' days'),String(n)));el.value=v;
+ }
+ return +el.value
 }
 function pmFold(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim()}
 function pmDraw(){
  if(!shipAccountUser)return;
- const t=pmText,term=pmFold(pmBy('pmSearch').value),rows=pmRows.map((r,i)=>({r,i,group:pmGroup(r.status)})).filter(({r})=>!term||pmFold([r.vessel_name,r.delivery_port,r.request_no].join(' ')).includes(term));
- const keys={all:t('Tümü','All'),quote:t('Teklifler','Quotes'),open:t('Devam eden','In progress'),done:t('Teslim edilen','Delivered')};
+ const days=mbOrderPeriod(),t=pmText,term=pmFold(pmBy('pmSearch').value),rows=pmRows.map((r,i)=>({r,i,group:window.pvMember?.extra(r.request_no)?.next==='extra'?'quote':pmGroup(r.status)})).filter(({r})=>!days||Date.parse(r.created_at)>=Date.now()-days*86400000).filter(({r})=>!term||pmFold([r.vessel_name,r.delivery_port,r.request_no].join(' ')).includes(term));
+ const keys={all:t('Tümü','All'),quote:t('Teklifler','Quotes'),open:t('Devam eden','In progress'),done:t('Teslim edilen','Delivered'),closed:t('İptal ve iade','Cancelled & returned')};
  const filters=pmBy('pmFilters');
  if(!filters.children.length)for(const key of Object.keys(keys)){
   const btn=document.createElement('button');btn.type='button';btn.dataset.pmFilter=key;
-  btn.onclick=()=>{pmFilter=key;pmLimit=8;pmDraw()};filters.append(btn);
+  btn.onclick=()=>{pmFilter=key;pmLimit=8;pmDraw();btn.scrollIntoView({inline:'nearest',block:'nearest'})};filters.append(btn);
  }
  for(const btn of filters.children){
   const key=btn.dataset.pmFilter,n=key==='all'?rows.length:rows.filter(r=>r.group===key).length;

@@ -164,5 +164,5 @@ window.pvCenter=(()=>{
   finally{if(v===seq)busy=false}
  }
  function clear(){seq++;data=[];last=0;busy=loaded=false;summary();reset.click()}
- return {refresh,select,mark,synced,clear}
+ return {refresh,select,mark,synced,clear,groupBadges}
 })();

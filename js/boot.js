@@ -1,8 +1,10 @@
 // Mount trusted local templates once. Subsequent navigation never fetches the shell.
 (async()=>{
+ if(localStorage.pvLite==='1')document.documentElement.classList.add('mb-lite');
  const ui=document.createElement('link');ui.rel='stylesheet';ui.href='assets/refine.css?v=pv26d';document.head.append(ui);const ops=ui.cloneNode();ops.href='assets/pv-ops.css?v=case3';document.head.append(ops);
  const inboxStyle=document.createElement('link');inboxStyle.rel='stylesheet';inboxStyle.href='assets/inbox.css?v=nc1';document.head.append(inboxStyle);
- const pages=['cerceve',...["giris", "profil", "siparislerim", "siparis-bagla", "odeme", "ana", "siparis-olustur", "urun", "sepetim", "teslimat", "basarili", "siparis-takip", "hesabim"]], scripts=["portiva-config.js", "vendor/supabase.js", "js/phone-setup.js", "js/payment-status.js", "js/backend.js", "js/catalog.js?v=extra2", "js/cart.js?v=case3", "js/offers.js", "js/payment.js?v=extra2", "js/tracking.js?v=case3", "js/account.js?v=case3", "js/profile.js", "js/referral.js", "js/auth.js", "js/languages.js", "js/orders.js?v=ops1", "js/storefront.js", "js/names.js", "js/password.js", "js/confirmation.js", "js/sync.js", "js/drafts.js?v=extra2", "js/inbox.js?v=nc1","js/hub.js?v=nc1","js/crew.js?v=gift75","js/pv-ops.js?v=case3","js/router.js?v=pv26d"];
+ const ms=inboxStyle.cloneNode();ms.href='assets/member.css?v=mb2';document.head.append(ms);
+ const pages=['cerceve',...["giris", "profil", "siparislerim", "siparis-bagla", "odeme", "ana", "siparis-olustur", "urun", "sepetim", "teslimat", "basarili", "siparis-takip", "hesabim"]], scripts=["portiva-config.js", "vendor/supabase.js", "js/phone-setup.js", "js/payment-status.js", "js/backend.js", "js/catalog.js?v=extra2", "js/cart.js?v=case3", "js/offers.js", "js/payment.js?v=mb2", "js/tracking.js?v=mb2", "js/account.js?v=mb2", "js/profile.js?v=mb2", "js/referral.js?v=mb2", "js/auth.js?v=mb2", "js/languages.js", "js/orders.js?v=mb2", "js/storefront.js", "js/names.js", "js/password.js", "js/confirmation.js", "js/sync.js?v=mb2", "js/drafts.js?v=extra2", "js/inbox.js?v=mb2","js/member.js?v=mb2","js/hub.js?v=mb2","js/crew.js?v=mb2","js/pv-ops.js?v=case3","js/router.js?v=mb2"];
  window.pvEnglishLink=document.documentElement.lang==='en';
  const saved=localStorage.getItem('shipshop_language');
  window.pvInitialLang=window.pvEnglishLink?'en':['tr','en'].includes(saved)?saved:/^tr(-|$)/i.test(navigator.language||'tr')?'tr':'en';
@@ -31,7 +33,8 @@
   function expand(key){
    return parts.get(key).replace(/<template data-page="([a-z-]+)"><\/template>/g,(_,name)=>expand(name));
   }
-  document.body.insertAdjacentHTML('beforeend',expand('cerceve'));
+  const shell=expand('cerceve');
+  document.body.insertAdjacentHTML('beforeend',localStorage.pvLite==='1'?shell.replace(/<img\b(?![^>]*\bloading=)/gi,'<img loading="lazy"'):shell);
   await Promise.all(scripts.map(src=>new Promise((resolve,reject)=>{
    const script=document.createElement('script');script.async=false;script.src=src;
    script.onload=resolve;script.onerror=reject;document.head.append(script);

@@ -195,14 +195,14 @@ const btn=(p,s,fun)=>{const b=el('button',s,p);b.type='button';b.onclick=async()
 if(bar)btn(bar,'✕',()=>dialog.close()).ariaLabel='Kapat';
 let turn=0,activeKey='',activeOwner='',renderedLang='',bodyRoot=null;
 let closeInbox;
-function reset(){turn++;closeInbox?.();closeInbox=null;dialog?.close();bodyRoot?.remove();bodyRoot=null}
+function reset(){turn++;window.pvMember?.leave();closeInbox?.();closeInbox=null;dialog?.close();bodyRoot?.remove();bodyRoot=null}
 if(!shop)api.auth.onAuthStateChange?.((evt)=>{if(evt==='SIGNED_OUT'||evt==='SIGNED_IN')reset()});
 const when=d=>new Date(d).toLocaleString(txt('tr-TR','en-GB'),{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'});
 const day=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
 const input=(p,s,m=false)=>{const a=el(m?'textarea':'input','',p);a.placeholder=s;a.ariaLabel=s;a.maxLength=1500;return a};
 const card=(p,a,b,c)=>{const box=el('article','',p);el('b',a,box);if(b)el('small',b,box);if(c)el('p',c,box);return box};
-const menu=staff?{calendar:'Teslimat takvimi',tickets:'Destek talepleri',campaigns:'Kampanyalar',audit:'İşlem geçmişi',prefs:'Bildirim ayarları'}:rider?{history:'Teslimat geçmişi',prefs:'Bildirim ayarları'}:{inbox:'Bildirim Merkezi',coupons:'Kuponlarım',support:'Destek Merkezi',prefs:'Veri Tasarrufu'};
-const english={inbox:'Notifications',coupons:'My coupons',support:'Support',prefs:'Data saver'};
+const menu=staff?{calendar:'Teslimat takvimi',tickets:'Destek talepleri',campaigns:'Kampanyalar',audit:'İşlem geçmişi',prefs:'Bildirim ayarları'}:rider?{history:'Teslimat geçmişi',prefs:'Bildirim ayarları'}:{inbox:'Bildirim Merkezi',coupons:'Kuponlarım',support:'Destek Merkezi',prefs:'Uygulama Ayarları'};
+const english={inbox:'Notifications',coupons:'My coupons',support:'Support',prefs:'App settings'};
 const label=k=>txt(menu[k],english[k]);
 const routes={inbox:'bildirim-merkezi',coupons:'kuponlarim',support:'destek-merkezi',prefs:'veri-tasarrufu'};
 const host=staff?$('[data-tab=settings]').parentNode:rider?$('#dash'):$('.pm-links');
@@ -210,7 +210,7 @@ for(const k of Object.keys(menu)){
  const b=btn(host,label(k),()=>shop?pvMenuClick(b,()=>navigate(k)):open(k));b.className=staff?'nav-tab hubAction':'hubAction';b.dataset.noTranslate='';if(staff)b.dataset.tool=k;
  if(shop){
   const ns='http://www.w3.org/2000/svg';
-  const paths={inbox:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',coupons:'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M13 7v2m0 3v1m0 3v1',support:'M3 13v-2a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-3M3 12h4v6H5a2 2 0 0 1-2-2z M21 12h-4v6h2a2 2 0 0 0 2-2z',prefs:'M3 9a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0M9 15a5 5 0 0 1 6 0M12 19h.01'};
+  const paths={inbox:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',coupons:'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M13 7v2m0 3v1m0 3v1',support:'M3 13v-2a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-3M3 12h4v6H5a2 2 0 0 1-2-2z M21 12h-4v6h2a2 2 0 0 0 2-2z',prefs:'M3 7h5m4 0h9M3 17h10m4 0h4M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0'};
   const svg=document.createElementNS(ns,'svg');for(const [a,v] of Object.entries({class:'pm-i',viewBox:'0 0 24 24',stroke:'currentColor',fill:'none','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(a,v);
   const path=document.createElementNS(ns,'path');path.setAttribute('d',paths[k]);svg.append(path);b.replaceChildren(svg);const caption=el('span',label(k),b);
   b.dataset.hubKey=k;b.setAttribute('aria-controls','pvHubPage');b.setAttribute('aria-pressed','false');
@@ -257,7 +257,7 @@ function navigate(k,fromNotice=false){
  });
 }
 if(shop)window.pvHubPage={
- leave,accountTab,
+ leave,accountTab,navigate,
  page(){return activeKey&&shipAccountUser?.id===activeOwner?routes[activeKey]:null},
  restore(page){return navigate(Object.keys(routes).find(k=>routes[k]===page))}
 };
@@ -337,6 +337,7 @@ async function open(k,fromNotice=false){
  if(shop){renderedLang=shipLang;pane.hidden=false}else dialog.showModal();
  const current=()=>t===turn&&root.isConnected&&(shop?activeKey===k&&shipAccountUser?.id===activeOwner:dialog.open);
  const again=()=>{if(current())return open(k)};
+ if(window.pvMember&&((shop&&['prefs','coupons','support'].includes(k))||(staff&&k==='tickets')))return pvMember.page(k,{root,current,again,navigate,enablePush,fromNotice});
  if(shop&&k==='inbox'){
   closeInbox=pvInbox.mount({root,title,current,read:()=>rpc('inbox'),navigate});
   return;

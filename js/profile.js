@@ -27,7 +27,7 @@ const profileUI=(()=>{
   preview();
  }
  function reset(){
-  ++edit;++pvAvatarSeq;
+  ++edit;++pvAvatarSeq;form.classList.remove('mb-edit','mb-dirty');
   if(dlg.open)dlg.close();
   photo=null;points.clear();file.value='';
   const u=shipAccountUser,m=u?.user_metadata||{};
@@ -37,7 +37,7 @@ const profileUI=(()=>{
   $('pvIMO').removeAttribute('aria-invalid');$('pfFeedback').textContent='';message('');preview();save.disabled=busy;
  }
  function change(){
-  const dirty=baseline!==JSON.stringify(values());$('pfUndo').hidden=!dirty;message(dirty?t('Kaydedilmemiş değişiklikler','Unsaved changes'):'','pending');
+  const dirty=baseline!==JSON.stringify(values());form.classList.toggle('mb-dirty',dirty);$('pfUndo').hidden=!dirty;message(dirty?t('Kaydedilmemiş değişiklikler','Unsaved changes'):'','pending');
  }
  function paint(){
   const user=shipAccountUser,id=user?.id||null;
@@ -133,19 +133,33 @@ const profileUI=(()=>{
 const pvSettings=(()=>{
  const $=pmBy,t=pmText,contact=$('pvContactSettings'),security=$('pvSecuritySettings');
  let owner=null,busy=false;
- function reset(){const u=shipAccountUser,m=u?.user_metadata||{};owner=u?.id||null;contact.reset();security.reset();$('pvSettingsName').value=m.full_name||m.customer_name||m.name||'';$('pvSettingsPhone').value=m.phone||m.phone_number||u?.phone||'';$('pvSettingsEmail').value=u?.email||'';$('pvSettingsStatus').textContent='';}
+ function reset(){const u=shipAccountUser,m=u?.user_metadata||{};owner=u?.id||null;contact.classList.remove('mb-edit');contact.reset();security.reset();$('pvSettingsName').value=m.full_name||m.customer_name||m.name||'';$('pvSettingsPhone').value=m.phone||m.phone_number||u?.phone||'';$('pvSettingsEmail').value=u?.email||'';$('pvSettingsStatus').textContent='';}
  function paint(){if(owner!==(shipAccountUser?.id||null))reset();}
- async function save(form,payload){const id=shipAccountUser?.id;if(!id||busy)return;busy=true;form.inert=true;const status=$('pvSettingsStatus');status.textContent=t('Kaydediliyor…','Saving…');try{const {data,error}=await supabaseClient.auth.updateUser(payload);if(error||data?.user?.id!==id)throw error||Error('Account changed');if(shipAccountUser?.id!==id)return;shipAccountUser=data.user;shipAccountRender();if(form===security)security.reset();status.textContent=t('Değişiklikler kaydedildi.','Changes saved.');}catch(e){if(shipAccountUser?.id===id)status.textContent=t('İşlem tamamlanamadı. Tekrar dene veya yeniden giriş yap.','Could not complete the update. Try again or sign in again.');}finally{busy=false;form.inert=false;}}
+ async function save(form,payload){const id=shipAccountUser?.id;if(!id||busy)return;const before=shipAccountUser.user_metadata||{};busy=true;form.inert=true;const status=$('pvSettingsStatus');status.textContent=t('Kaydediliyor…','Saving…');try{const {data,error}=await supabaseClient.auth.updateUser(payload);if(error||data?.user?.id!==id)throw error||Error('Account changed');if(shipAccountUser?.id!==id)return;shipAccountUser=data.user;
+ if(form===contact){
+  contact.classList.remove('mb-edit');
+  const x=pvDeliveryForm.elements,old=before;
+  if(!x.customer_name.value||x.customer_name.value===(old.full_name||old.name||old.customer_name))x.customer_name.value=payload.data.full_name;
+  if(!x.phone.value||x.phone.value===(old.phone||old.phone_number))x.phone.value=payload.data.phone;
+ }
+ shipAccountRender();if(form===security)security.reset();status.textContent=t('Değişiklikler kaydedildi.','Changes saved.');}catch(e){
+ if(shipAccountUser?.id!==id)return;
+ if(form===security&&e?.code==='reauthentication_needed'){
+  const response=await supabaseClient.auth.reauthenticate().catch(()=>({error:true}));
+  if(shipAccountUser?.id!==id)return;
+  if(!response.error){const line=security.querySelector('.mb-nonce');line.hidden=false;line.querySelector('input').required=true;status.textContent=t('Şifreyi değiştirmek için e-postana gönderilen kodu gir.','Enter the code sent to your email to change your password.');return}
+ }
+ if(shipAccountUser?.id===id)status.textContent=t('İşlem tamamlanamadı. Tekrar dene veya yeniden giriş yap.','Could not complete the update. Try again or sign in again.');}finally{busy=false;form.inert=false;}}
  contact.onsubmit=e=>{e.preventDefault();const name=$('pvSettingsName').value.trim(),phone=$('pvSettingsPhone').value.trim();if(!name)return;if(phone&&!/^\+?[0-9 ()-]{7,32}$/.test(phone)){$('pvSettingsStatus').textContent=t('Geçerli bir telefon gir.','Enter a valid phone number.');return;}void save(contact,{data:{full_name:name,phone}});};
- security.onsubmit=e=>{e.preventDefault();const password=$('pvNewPassword').value;if(password!==$('pvRepeatPassword').value){$('pvSettingsStatus').textContent=t('Şifreler eşleşmiyor.','Passwords do not match.');return;}void save(security,{password});};
+ security.onsubmit=e=>{e.preventDefault();const password=$('pvNewPassword').value;if(password!==$('pvRepeatPassword').value){$('pvSettingsStatus').textContent=t('Şifreler eşleşmiyor.','Passwords do not match.');return;}const nonce=security.querySelector('.mb-nonce input')?.value.trim();void save(security,{password,...(nonce?{nonce}:{})});};
  return {paint,reset};
 })();
-function pvProfilePaint(){profileUI.paint();pvSettings.paint()}
+function pvProfilePaint(){profileUI.paint();pvSettings.paint();window.pvMember?.profile()}
 function pvOpenProfile(){
  window.pvOverview=false;
  if(!shipAccountUser)return showShipAccount();
  const already=pvProfileActive&&pmBy('shipAccount').style.display==='block';
  hideAll();pmBy('shipAccount').style.display='block';pvProfilePaint();pvProfileActive=true;pmBinding=false;
- if(!already){profileUI.reset();pvSettings.reset();}
+ if(!already){profileUI.reset();pvSettings.reset();window.pvMember?.profile()}
  shipAuthMsg('');pmTab();window.scrollTo(0,0);
 }

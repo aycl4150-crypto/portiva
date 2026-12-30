@@ -38,6 +38,7 @@
  }
  async function refresh(deep){
   const u=shipAccountUser?.id;
+  if(u&&visible(pmBy('shipAccount'))&&(deep||localStorage.pvLite==='1'))window.pvMember?.sync();
   if(u&&visible(pmBy('prProfile'))){
    const seq=prSequence,info=await rpc('pv_ref_profile');
    if(seq===prSequence&&u===shipAccountUser?.id&&visible(pmBy('prProfile'))){

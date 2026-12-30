@@ -42,6 +42,12 @@ async function prLoadPayment(action,no,phone,snapshot=null){
    list.forEach((c,i)=>pick.add(new Option((c.kind==='campaign'?t('Kampanya','Campaign'):c.kind==='welcome'?t('Hoş geldin','Welcome'):t('Referans','Referral'))+' · '+(i+1),c.id)));
    toggle.onclick=()=>{action.querySelector('[role=alert]')?.remove();pay.points=0;coupon=coupon?null:list[pick.selectedIndex];render()};
   }
+  const selected=window.pvMember?.useCoupon(no);
+  if(selected){
+   coupon=list.find(x=>x.id===selected)||null;
+   if(coupon&&pick)pick.value=selected;
+   else{const note=document.createElement('p');note.role='alert';note.textContent=t('Seçtiğin kupon artık kullanılamıyor. Tutarı kontrol et.','Coupon no longer available. Review your total.');action.prepend(note)}
+  }
   render();await pay.preview;
   if(current()&&pay===prPayment)await pvCrew.extraOrder(pay);
   action.querySelector('.track-accept').onclick=()=>{if(current()&&pay===prPayment)showShipDemoPayment()};
