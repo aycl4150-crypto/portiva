@@ -1,7 +1,10 @@
 /* PORTIVA · Clothing choices. The same descriptor is used in checkout and sourcing. */
 window.pvWear=(()=>{
  'use strict';
- const groups=[['Erkek','Men'],['Kadın','Women'],['Unisex','Unisex'],['Erkek çocuk','Boys'],['Kız çocuk','Girls'],['Bebek','Baby']];
+ const groups=[['Erkek','Men'],['Kadın','Women'],['Unisex','Unisex'],['Erkek çocuk','Boys'],['Kız çocuk','Girls'],['Bebek','Baby'],['Unisex çocuk','Unisex child']];
+ const audienceBits={'':0,'Erkek':1,'Kadın':2,'Unisex':3,'Unisex çocuk':4,'Erkek çocuk':5,'Kız çocuk':6,'Bebek':4};
+ const audienceFor=bits=>['','Erkek','Kadın','Unisex','Unisex çocuk','Erkek çocuk','Kız çocuk','Unisex çocuk'][bits];
+ const babySize=value=>/^(0–3|3–6|6–9|9–12|12–18|18–24) (ay|mo)$/.test(value);
  const fits=[['Slim Fit','Dar kalıp','Slim cut'],['Regular Fit','Normal kalıp','Classic cut'],['Relaxed Fit','Rahat kalıp','Relaxed cut'],['Oversize','Bol kalıp','Oversized cut']];
  const colors=[['Siyah','Black','#191e25'],['Beyaz','White','#fff'],['Lacivert','Navy','#132f5d'],['Gri','Grey','#9099a6'],['Bej','Beige','#e5d4b7'],['Kahverengi','Brown','#89583a'],['Mavi','Blue','#347dcc'],['Yeşil','Green','#1b755b'],['Kırmızı','Red','#cb313b'],['Pembe','Pink','#f4a3bc'],['Sarı','Yellow','#f7c842'],['Turuncu','Orange','#f66b27']];
  const t=(tr,en)=>document.documentElement.lang==='en'?en:tr;
@@ -164,8 +167,10 @@ window.pvWear=(()=>{
  const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>String(i+a));
  function guide(name,who){
   const type=kind(name),baby=who==='Bebek',kid=/çocuk$/.test(who),junior=kid||baby;
-  const age=baby?['0–3','3–6','6–9','9–12','12–18','18–24'].map(x=>x+t(' ay',' mo')):['2–3','4–5','6–7','8–9','10–11','12–13','14–15'].map(x=>x+t(' yaş',' yr'));
-  const sizes=type==='accessory'||type==='bra'?[]:type==='shoe'?(baby?range(16,23):kid?range(22,35):range(35,48)):
+  const months=['0–3','3–6','6–9','9–12','12–18','18–24'].map(x=>x+t(' ay',' mo'));
+  const years=['2–3','4–5','6–7','8–9','10–11','12–13','14–15'].map(x=>x+t(' yaş',' yr'));
+  const age=junior?[...months,...years]:years;
+  const sizes=type==='accessory'||type==='bra'?[]:type==='shoe'?(junior?range(16,35):range(35,48)):
    type==='hat'?[t('Standart','One size'),'S','M','L','XL']:junior?age:
    type==='pants'||type==='other'?[]:['XS','S','M','L','XL','XXL','3XL','4XL'];
   return {type,sizes,pants:type==='pants',fit:!baby&&!!clean(name)&&['top','pants'].includes(type),fabric:!['shoe','accessory'].includes(type)};
@@ -224,8 +229,8 @@ window.pvWear=(()=>{
   return `<div class="ps-field ps-wide pw-group" data-no-translate>
     <input type="hidden" name="wear_audience">
     <div class="pw-title" id="pw-who"></div>
-    <div class="pw-picks pw-who" role="group" aria-labelledby="pw-who" aria-describedby="pw-error"></div>
-    <small role="alert" id="pw-error" hidden></small></div>`;
+    <div class="pw-picks pw-who" role="group" aria-labelledby="pw-who" aria-describedby="pw-help pw-result pw-error"></div>
+    <small id="pw-help" class="pw-help"></small><div id="pw-result" class="pw-result" role="status" aria-live="polite"></div><small role="alert" id="pw-error" hidden></small></div>`;
  }
  function validate(form){
   const field=input(form,'wear_audience');
@@ -250,8 +255,12 @@ window.pvWear=(()=>{
   const lang=document.documentElement.lang,mode=guide(get('product_name').value,who);
   const title=find('#pw-who'),choices=find('.pw-who');
   paint(title,t('Kim için?','Who is it for?')+'<span class="ps-star" aria-hidden="true">*</span>',lang);
-  paint(choices,groups.map(([tr,en])=>`<button type="button" data-pw-who="${tr}">${t(tr,en)}</button>`).join(''),lang);
-  press(choices,'button',b=>b.dataset.pwWho===who);
+  const bits=choices.dataset.pwAudience===who?Number(choices.dataset.pwBits||0):audienceBits[who]||0;
+  choices.dataset.pwBits=String(bits);choices.dataset.pwAudience=who;
+  paint(choices,[[1,'Erkek','Men'],[2,'Kadın','Women'],[4,'Çocuk','Child']].map(([bit,tr,en])=>`<button type="button" data-pw-who="${bit}"><span class="pw-dot" aria-hidden="true"></span><span>${t(tr,en)}</span></button>`).join(''),lang);
+  press(choices,'button',b=>!!(bits&Number(b.dataset.pwWho)));
+  find('#pw-help').textContent=t('Birden fazla seçenek işaretleyebilirsin.','You can select more than one option.');
+  find('#pw-result').textContent=who?'✓ '+local(groups,who):'';
   if(who){find('#pw-error').hidden=true;choices.removeAttribute('aria-invalid')}
   const fit=find('.pw-fit'),panel=find('.pw-fit-field');
   panel.hidden=!mode.fit;
@@ -297,7 +306,10 @@ window.pvWear=(()=>{
     const button=e.target.closest('[data-pw-who],[data-pw-fit],[data-pw-color]');if(!button)return;
     const {pwWho,pwFit,pwColor}=button.dataset;
     const el=get(pwWho?'wear_audience':pwFit?'wear_fit':'color');
-    el.value=!pwWho&&button.getAttribute('aria-pressed')==='true'?'':pwWho||pwFit||pwColor;
+    if(pwWho){
+     const group=find('.pw-who'),bits=Number(group.dataset.pwBits||0)^Number(pwWho);
+     el.value=audienceFor(bits);group.dataset.pwBits=String(bits);group.dataset.pwAudience=el.value;
+    }else el.value=button.getAttribute('aria-pressed')==='true'?'':pwFit||pwColor;
     change(el);
    });
    form.addEventListener('input',e=>{
@@ -306,6 +318,14 @@ window.pvWear=(()=>{
     if(target.dataset.pwPart){
      target.value=target.value.replace(/[^0-9]/g,'');
      get('size').value=Array.from(form.querySelectorAll('[data-pw-part]')).filter(el=>el.value).map(el=>el.dataset.pwPart+el.value).join(' / ');
+    }
+    if(target.name==='size'){
+     const audience=get('wear_audience'),group=find('.pw-who');
+     if(Number(group.dataset.pwBits)&4){
+      if(babySize(target.value))audience.value='Bebek';
+      else if(audience.value==='Bebek'&&/ (yaş|yr)$/.test(target.value))audience.value=audienceFor(Number(group.dataset.pwBits));
+      group.dataset.pwAudience=audience.value;
+     }
     }
     if(target.dataset.pwPart||['product_name','wear_audience','wear_fit','color','size'].includes(target.name))sync(form);
    },true);
