@@ -1,21 +1,25 @@
-<section id="cartSection" class="request-form">
-  <div class="journey" data-step="2" aria-label="Sipariş oluşturma aşamaları"></div>
+<section id="cartSection" class="ps ps-cart">
+ <div class="journey" data-step="2" aria-label="Sipariş oluşturma aşamaları"></div>
+ <div class="ps-row ps-head">
   <h2>Sepetim</h2>
-  <p style="color:#657386;margin-top:10px">Onayladığın ürünler tek talep numarasıyla gönderilecek.</p>
-  <div class="cart-layout">
-    <div>
-      <div id="cartItems" class="cart-list" aria-live="polite"></div>
-      <div class="cart-actions" style="margin-top:17px">
-        <button class="main-button" type="button" onclick="showCategories()">+ Başka Ürün Ekle</button>
-      </div>
-    </div>
-    <aside class="cart-summary">
-      <h3>Talep özeti</h3>
-      <div class="cart-summary-row"><span>Ürün çeşidi</span><strong id="cartSummaryTypes">0</strong></div>
-      <div class="cart-summary-row"><span>Toplam adet</span><strong id="cartSummaryQuantity">0</strong></div>
-      <p class="cart-summary-note">Tüm ürünlerin tek talep numarasıyla iletilir. Fiyat teklifi inceleme sonrasında hazırlanır.</p>
-      <button class="submit-button" type="button" onclick="showCheckout()" id="finishShopping">Teslimat Bilgilerine Geç →</button>
-    </aside>
-  </div>
+  <button type="button" class="ps-soft" onclick="showCategories()" id="psAdd"><i data-ps-icon="plus"></i>Başka ürün ekle</button>
+ </div>
+ <div class="ps-columns">
+  <div id="cartItems" class="ps-stack" data-no-translate></div>
+  <aside class="ps-card ps-summary">
+   <h3><span class="ps-mark"><i data-ps-icon="list"></i></span>Talep özeti</h3>
+   <div class="ps-line"><span>Ürün çeşidi</span><strong id="cartSummaryTypes">0</strong></div>
+   <div class="ps-line"><span>Toplam adet</span><strong id="cartSummaryQuantity">0</strong></div>
+   <div class="ps-line"><span>Fiyat</span><strong class="ps-tag">Teklif aşamasında</strong></div>
+   <div class="ps-advice"><i data-ps-icon="help"></i><span>Ürünlerini ve teslimat bilgilerini inceleyip sana özel bir teklif hazırlayacağız. Teklifi onaylamadan ödeme yapmazsın.</span></div>
+   <div class="ps-dock">
+    <div id="psCounts" aria-live="polite" data-no-translate></div>
+    <button type="button" class="ps-primary" onclick="showCheckout()" id="finishShopping">Teslimata devam et<i data-ps-icon="right"></i></button>
+   </div>
+  </aside>
+ </div>
+ <div class="ps-toast" id="psToast" role="status" hidden>
+  <span>Ürün sepetinden kaldırıldı.</span>
+  <button type="button" class="ps-undo" onclick="pvShop.undo()" >Geri al</button>
+ </div>
 </section>
-

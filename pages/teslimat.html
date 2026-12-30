@@ -1,48 +1,92 @@
-<section id="checkoutSection" class="request-form">
-  <div class="journey" data-step="3" aria-label="Sipariş oluşturma aşamaları"></div>
-  <h2>Talebi Tamamla</h2>
-  <p style="color:#657386;margin-top:10px">Müşteri ve gemi bilgilerini yalnızca bir kez gir.</p>
-  <div class="pv-checkout-grid">
-  <aside class="pv-review">
-   <div class="pv-review-top"><h3>Sepet özeti</h3><button type="button" onclick="showCart()">Düzenle</button></div>
-   <div id="checkoutSummary" class="checkout-summary"></div>
-   <div id="pvCheckoutItems"></div>
-  </aside>
-  <form id="checkoutForm" class="form-card">
-    <div class="field-section"><div class="field-section-title">İletişim bilgileri</div><p class="field-section-help">Talebinle ilgili sana ulaşabilmemiz için.</p><div class="field-grid">
-    <label>Ad soyad *</label>
-    <input type="text" name="customer_name"
-      placeholder="Adınız soyadınız" maxlength="120" required>
-
-    <label>Telefon numarası *</label>
-    <input type="tel" name="phone" autocomplete="tel"
-      placeholder="05XX XXX XX XX" maxlength="30" required>
-
-    </div></div>
-    <div class="field-section"><div class="field-section-title">Gemi ve teslimat bilgileri</div><p class="field-section-help">Teslimat seçeneklerini değerlendirmek için gemi ve liman bilgilerini gir.</p><div class="field-grid">
-    <label>Gemi adı *</label>
-    <input type="text" name="vessel_name" placeholder="Örn: MV Ocean Star" maxlength="150" required>
-
-    <label>IMO numarası (isteğe bağlı)</label>
-    <input type="text" name="imo_number" placeholder="7 haneli IMO numarası" inputmode="numeric" pattern="[0-9]{7}" maxlength="7" title="IMO numarası 7 rakam olmalıdır">
-
-    <label>Teslimat limanı *</label>
-    <input type="text" name="delivery_port" placeholder="Örn: İstanbul Ambarlı Limanı" maxlength="150" required>
-
-    <label>Tahmini varış tarihi - ETA (isteğe bağlı)</label>
-    <input type="date" name="eta_date">
-
-    <label id="poDepLabel" data-no-translate>Geminin ayrılışı · TSİ (isteğe bağlı)</label>
-    <input type="datetime-local" name="pv_departure">
-    <label>Teslimat notu (isteğe bağlı)</label>
-    <textarea name="delivery_note" maxlength="1000" placeholder="Teslimatla ilgili ek bilgiler..."></textarea>
-
-    </div></div>
-    <button type="submit" class="submit-button" id="checkoutButton">Talebimi Gönder →</button>
-    <div id="checkoutMessage" class="message" role="status"></div>
-    <p class="form-note">Bu adımda ödeme alınmaz. Fiyat teklifini daha sonra inceleyebilirsin.</p>
-  </form>
+<section id="checkoutSection" class="ps ps-checkout">
+ <div class="journey" data-step="3" aria-label="Sipariş oluşturma aşamaları"></div>
+ <div class="ps-row ps-head">
+  <h2>Teslimat bilgileri</h2>
+  <button type="button" class="ps-plain" onclick="showCart()" ><i data-ps-icon="left"></i>Sepete dön</button>
+ </div>
+ <form id="checkoutForm" class="ps-columns" novalidate>
+  <div class="ps-stack">
+   <section class="ps-card" id="psPanel1">
+  <div class="ps-row">
+   <h3><span class="ps-mark"><i data-ps-icon="user"></i></span>İletişim bilgileri</h3>
+   <button type="button" class="ps-link" onclick="pvShop.toggle(1)" id="psEdit1" aria-controls="psFields1" aria-expanded="true" hidden>Düzenle</button>
   </div>
-  <button class="back-button" onclick="showCart()">← Sepete dön</button>
+  <div class="ps-saved" id="psSaved1" data-no-translate hidden></div>
+  <div class="ps-grid" id="psFields1">
+   <div class="ps-field">
+   <label for="ps-customer_name">Ad soyad<span class="ps-star" aria-hidden="true">*</span></label>
+   <div class="ps-input"><i data-ps-icon="user"></i><input id="ps-customer_name" name="customer_name" placeholder="Adın ve soyadın" autocomplete="name" maxlength="120" required></div>
+   <small class="ps-error" hidden></small>
+  </div><div class="ps-field">
+   <label for="ps-phone">Telefon numarası<span class="ps-star" aria-hidden="true">*</span></label>
+   <div class="ps-input"><i data-ps-icon="phone"></i><input id="ps-phone" name="phone" placeholder="Ülke koduyla birlikte" type="tel" autocomplete="tel" maxlength="30" required></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  </div>
+ </section>
+   <section class="ps-card" id="psPanel2">
+  <div class="ps-row">
+   <h3><span class="ps-mark"><i data-ps-icon="ship"></i></span>Gemi bilgileri</h3>
+   <button type="button" class="ps-link" onclick="pvShop.toggle(2)" id="psEdit2" aria-controls="psFields2" aria-expanded="true" hidden>Düzenle</button>
+  </div>
+  <div class="ps-saved" id="psSaved2" data-no-translate hidden></div>
+  <div class="ps-grid" id="psFields2">
+   <div class="ps-field">
+   <label for="ps-vessel_name">Gemi adı<span class="ps-star" aria-hidden="true">*</span></label>
+   <div class="ps-input"><i data-ps-icon="ship"></i><input id="ps-vessel_name" name="vessel_name" placeholder="Örn. MV Ocean Star" maxlength="150" required></div>
+   <small class="ps-error" hidden></small>
+  </div><div class="ps-field">
+   <label for="ps-imo_number">IMO numarası (isteğe bağlı)</label>
+   <div class="ps-input"><i data-ps-icon="hash"></i><input id="ps-imo_number" name="imo_number" placeholder="7 haneli IMO numarası" inputmode="numeric" maxlength="7" pattern="[0-9]{7}"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+  </div>
+ </section>
+   <section class="ps-card" id="psPlan">
+    <h3><span class="ps-mark"><i data-ps-icon="pin"></i></span>Teslimat planı</h3>
+    <p>Listede olmayan bir limanı kendin yazabilirsin. Tarih ve saatler isteğe bağlıdır.</p>
+    <div class="ps-grid">
+     <div class="ps-field ps-wide">
+   <label for="ps-delivery_port">Teslimat limanı<span class="ps-star" aria-hidden="true">*</span></label>
+   <div class="ps-input"><i data-ps-icon="pin"></i><input id="ps-delivery_port" name="delivery_port" placeholder="Liman veya şehir yaz" maxlength="150" required autocomplete="off" role="combobox" aria-controls="psPorts" aria-autocomplete="list" aria-expanded="false"><div class="ps-ports" id="psPorts" role="listbox" data-no-translate hidden></div></div>
+   <small class="ps-error" hidden></small>
+  </div>
+     <div class="ps-zone ps-wide"><i data-ps-icon="clock"></i>Türkiye saati (UTC+3)</div>
+     <div class="ps-field">
+   <label for="ps-eta_date">Varış tarihi (ETA)</label>
+   <div class="ps-input"><i data-ps-icon="date"></i><input id="ps-eta_date" name="eta_date"  type="date"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+     <div class="ps-field">
+   <label for="ps-eta_time">Varış saati</label>
+   <div class="ps-input"><i data-ps-icon="clock"></i><input id="ps-eta_time" name="eta_time"  type="time"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+     <div class="ps-field ps-wide">
+   <label for="ps-pv_departure">Ayrılış tarihi ve saati (ETD)</label>
+   <div class="ps-input"><i data-ps-icon="date"></i><input id="ps-pv_departure" name="pv_departure"  type="datetime-local"></div>
+   <small class="ps-error" hidden></small>
+  </div>
+     <div class="ps-route ps-wide" id="psRoute" data-no-translate hidden></div>
+     <div class="ps-field ps-wide">
+   <label for="ps-delivery_note">Teslimat notu</label>
+   <div class="ps-input"><i data-ps-icon="chat"></i><textarea id="ps-delivery_note" name="delivery_note" placeholder="Örn. Rıhtım numarası, acente veya teslim noktası" maxlength="1000"></textarea></div>
+   <small class="ps-error" hidden></small>
+  </div>
+    </div>
+   </section>
+  </div>
+  <aside class="ps-card ps-summary">
+   <div class="ps-row">
+    <h3><span class="ps-mark"><i data-ps-icon="list"></i></span>Son kontrol</h3>
+    <button type="button" class="ps-link" onclick="showCart()" >Düzenle</button>
+   </div>
+   <p id="checkoutSummary" data-no-translate></p>
+   <div id="pvCheckoutItems" data-no-translate></div>
+   <div id="psDestination" data-no-translate></div>
+   <div class="ps-advice"><i data-ps-icon="lock"></i><span>Şimdi ödeme alınmaz. Talebini inceledikten sonra fiyat teklifini sana ileteceğiz.</span></div>
+   <button type="submit" class="ps-primary" id="checkoutButton">Sipariş talebimi gönder<i data-ps-icon="right"></i></button>
+   <div id="checkoutMessage" class="message" role="status"></div>
+  </aside>
+ </form>
 </section>
-

@@ -1,39 +1,42 @@
-<section class="categories" id="categories">
-  <div class="journey" data-step="1" aria-label="Sipariş oluşturma aşamaları"></div>
-  <h2>Ürün Kategorileri</h2>
-  <p>Talep oluşturmak istediğiniz ürün kategorisini seçin.</p>
-  <div class="category-grid">
-    <div class="category" role="button" tabindex="0" onclick="selectCategory('Elektronik')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory('Elektronik')}">
-      <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
-      <span class="category-copy"><h3>Elektronik</h3><small>Telefon, tablet ve aksesuar</small></span>
-      <span class="category-arrow" aria-hidden="true">›</span>
-    </div>
-    <div class="category" role="button" tabindex="0" onclick="selectCategory('Giyim')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory('Giyim')}">
-      <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m16 4 4 2 2 5-4 2-2-3v10H8V10l-2 3-4-2 2-5 4-2 2 2h4z"/></svg></span>
-      <span class="category-copy"><h3>Giyim</h3><small>Kıyafet ve ayakkabı</small></span>
-      <span class="category-arrow" aria-hidden="true">›</span>
-    </div>
-    <div class="category" role="button" tabindex="0" onclick="selectCategory('Kişisel İhtiyaçlar')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory('Kişisel İhtiyaçlar')}">
-      <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="14" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M5 12h14"/></svg></span>
-      <span class="category-copy"><h3>Kişisel İhtiyaçlar</h3><small>Bakım ve kişisel ürünler</small></span>
-      <span class="category-arrow" aria-hidden="true">›</span>
-    </div>
-    <div class="category" role="button" tabindex="0" onclick="selectCategory('Teknik Malzemeler')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory('Teknik Malzemeler')}">
-      <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"/></svg></span>
-      <span class="category-copy"><h3>Teknik Malzemeler</h3><small>Alet ve ekipman</small></span>
-      <span class="category-arrow" aria-hidden="true">›</span>
-    </div>
-    <div class="category" role="button" tabindex="0" onclick="selectCategory('Yiyecek ve İçecek')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory('Yiyecek ve İçecek')}">
-      <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h13v10a6.5 6.5 0 0 1-13 0V4zM17 6h2a3 3 0 0 1 0 6h-2M3 21h16"/></svg></span>
-      <span class="category-copy"><h3>Yiyecek ve İçecek</h3><small>Gıda ve içecek</small></span>
-      <span class="category-arrow" aria-hidden="true">›</span>
-    </div>
-    <div class="category" role="button" tabindex="0" onclick="selectCategory('Diğer')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory('Diğer')}">
-      <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7zM3 7l9 4 9-4M12 11v10"/></svg></span>
-      <span class="category-copy"><h3>Diğer</h3><small>Diğer ürün talepleri</small></span>
-      <span class="category-arrow" aria-hidden="true">›</span>
-    </div>
-  </div>
-  <button class="back-button" onclick="showHome()">← Ana sayfaya dön</button>
+<section class="ps ps-start" id="categories">
+ <div class="journey" data-step="1" aria-label="Sipariş oluşturma aşamaları"></div>
+ <div class="ps-intro">
+  <h2>Ne sipariş etmek istersin?</h2>
+  <p>Bir kategori seç, ürününü tarif et. Gerisini biz halledelim.</p>
+ </div>
+ <div class="ps-tiles">
+   <button type="button" class="ps-tile" onclick="selectCategory('Elektronik')">
+    <span class="ps-art"><span aria-hidden="true" class="pv-photo cat-photo p0"></span></span>
+    <span class="ps-tile-copy"><strong>Elektronik</strong><small>Telefon, tablet ve aksesuar</small></span><i data-ps-icon="chev"></i>
+   </button>
+   <button type="button" class="ps-tile" onclick="selectCategory('Giyim')">
+    <span class="ps-art"><span aria-hidden="true" class="pv-photo cat-photo p1"></span></span>
+    <span class="ps-tile-copy"><strong>Giyim</strong><small>Kıyafet ve ayakkabı</small></span><i data-ps-icon="chev"></i>
+   </button>
+   <button type="button" class="ps-tile" onclick="selectCategory('Kişisel İhtiyaçlar')">
+    <span class="ps-art"><span aria-hidden="true" class="pv-photo cat-photo p2"></span></span>
+    <span class="ps-tile-copy"><strong>Kişisel İhtiyaçlar</strong><small>Bakım ve hijyen</small></span><i data-ps-icon="chev"></i>
+   </button>
+   <button type="button" class="ps-tile" onclick="selectCategory('Teknik Malzemeler')">
+    <span class="ps-art"><span aria-hidden="true" class="pv-photo cat-photo p3"></span></span>
+    <span class="ps-tile-copy"><strong>Teknik Malzemeler</strong><small>Alet ve ekipman</small></span><i data-ps-icon="chev"></i>
+   </button>
+   <button type="button" class="ps-tile" onclick="selectCategory('Yiyecek ve İçecek')">
+    <span class="ps-art"><span aria-hidden="true" class="pv-photo cat-photo p4"></span></span>
+    <span class="ps-tile-copy"><strong>Yiyecek ve İçecek</strong><small>Gıda ve içecek</small></span><i data-ps-icon="chev"></i>
+   </button>
+   <button type="button" class="ps-tile" onclick="selectCategory('Diğer')">
+    <span class="ps-art"><span aria-hidden="true" class="pv-photo cat-photo p5"></span></span>
+    <span class="ps-tile-copy"><strong>Diğer</strong><small>Diğer ürünler</small></span><i data-ps-icon="chev"></i>
+   </button>
+ </div>
+ <div class="ps-quick">
+  <button type="button" class="ps-shortcut" onclick="pvShop.quick('link')" ><i data-ps-icon="link"></i>Ürün bağlantısıyla ekle<i data-ps-icon="chev"></i></button>
+  <button type="button" class="ps-shortcut" onclick="pvShop.quick('photo')" ><i data-ps-icon="camera"></i>Fotoğrafla talep oluştur<i data-ps-icon="chev"></i></button>
+ </div>
+ <button type="button" class="ps-back" onclick="showHome()" ><i data-ps-icon="left"></i>Ana sayfaya dön</button>
 </section>
-
+<dialog id="psSheet" class="ps-modal" aria-labelledby="psSheetTitle" data-no-translate>
+ <div class="ps-row"><h2 id="psSheetTitle"></h2><button type="button" class="ps-icon" id="psClose" data-tr-label="Kapat" data-en-label="Close" aria-label="Kapat"><i data-ps-icon="cross"></i></button></div>
+ <div id="psContent"></div>
+</dialog>
