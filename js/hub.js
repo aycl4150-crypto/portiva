@@ -154,7 +154,7 @@ css.textContent=`
 #pvHub::backdrop{background:#051a31a3}#pvHub>div{position:sticky;top:0;background:#081d32;color:white;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;z-index:1}#pvHub strong{font-size:19px}
 :is(#pvHub,#pvHubPage) section{padding:18px;overflow-wrap:anywhere}:is(#pvHub,#pvHubPage) article,:is(#pvHub,#pvHubPage) form{background:white;border:1px solid #dce5ec;border-radius:13px;padding:16px;margin-bottom:10px}
 :is(#pvHub,#pvHubPage) small{display:block;color:#536a80;margin:4px 0}:is(#pvHub,#pvHubPage) p{white-space:pre-wrap;margin:6px 0}:is(#pvHub,#pvHubPage) button,.hubAction{background:#112f4c;color:white;padding:11px 14px;font:600 14px system-ui;border:0;cursor:pointer;border-radius:9px;margin:4px 5px 4px 0}
-:is(#pvHub,#pvHubPage) button:disabled{opacity:.6}:is(#pvHub,#pvHubPage) input,:is(#pvHub,#pvHubPage) textarea{box-sizing:border-box;width:100%;padding:11px;color:#081d32;background:white;border:1px solid #cddbe6;border-radius:9px;font:16px system-ui;margin:8px 0}:is(#pvHub,#pvHubPage) textarea{min-height:90px}:is(#pvHub,#pvHubPage) article.unread{border-left:4px solid #ff531b}
+:is(#pvHub,#pvHubPage) button:disabled{opacity:.6}:is(#pvHub,#pvHubPage) input,:is(#pvHub,#pvHubPage) textarea{box-sizing:border-box;width:100%;padding:11px;color:#081d32;background:white;border:1px solid #cddbe6;border-radius:9px;font:16px system-ui;margin:8px 0}:is(#pvHub,#pvHubPage) textarea{min-height:90px}
 :is(#pvHub,#pvHubPage) output{display:block;color:#913100}:is(#pvHub,#pvHubPage) header{background:none;color:inherit;font-weight:bold;margin:12px 0}
 #dash>.hubAction{margin-bottom:15px}
 #pvHub .pvDevicePrefs article>.pvSwitch{margin-left:12px;padding:8px 14px}
@@ -194,7 +194,8 @@ if(shop)title.id='pvHubPageTitle';
 const btn=(p,s,fun)=>{const b=el('button',s,p);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fun(b)}catch(e){if(b.isConnected)el('output',e.message,b.parentNode)}finally{b.disabled=false}};return b};
 if(bar)btn(bar,'✕',()=>dialog.close()).ariaLabel='Kapat';
 let turn=0,activeKey='',activeOwner='',renderedLang='',bodyRoot=null;
-function reset(){turn++;dialog?.close();bodyRoot?.remove();bodyRoot=null}
+let closeInbox;
+function reset(){turn++;closeInbox?.();closeInbox=null;dialog?.close();bodyRoot?.remove();bodyRoot=null}
 if(!shop)api.auth.onAuthStateChange?.((evt)=>{if(evt==='SIGNED_OUT'||evt==='SIGNED_IN')reset()});
 const when=d=>new Date(d).toLocaleString(txt('tr-TR','en-GB'),{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'});
 const day=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
@@ -240,19 +241,27 @@ function accountTab(){
  }
  return true;
 }
-function navigate(k){
+function navigate(k,fromNotice=false){
  if(!shop||!Object.hasOwn(routes,k))return;
  if(!shipAccountUser){leave();return showShipAccount()}
  window.pvOverview=false;hideAll();activeKey=k;activeOwner=shipAccountUser.id;pvProfileActive=false;pmBinding=false;
  pmBy('shipAccount').style.display='block';shipAuthMsg('');pmTab();
- window.scrollTo(0,0);void open(k);
+ window.scrollTo(0,0);void open(k,fromNotice);
+ if(fromNotice)requestAnimationFrame(()=>{
+  if(activeKey!==k||pane.hidden)return;
+  title.tabIndex=-1;title.focus({preventScroll:true});
+  if(matchMedia('(max-width:820px)').matches){
+   const y=pane.getBoundingClientRect().top+scrollY-pmBy('pageTop').offsetHeight-18;
+   window.scrollTo(0,Math.max(0,y));
+  }
+ });
 }
 if(shop)window.pvHubPage={
  leave,accountTab,
  page(){return activeKey&&shipAccountUser?.id===activeOwner?routes[activeKey]:null},
  restore(page){return navigate(Object.keys(routes).find(k=>routes[k]===page))}
 };
-async function supportPage(root,current,notice=false){
+async function supportPage(root,current,notice=false,fromNotice=false){
  const t=txt;
  if(notice)el('p',t('Talebin alındı. Yanıtı buradan takip edebilirsin.','Request received. Check here for a response.'),root).className='pvSuccess';
  const box=el('details','',root);box.className='pvNew';
@@ -314,18 +323,24 @@ async function supportPage(root,current,notice=false){
    }
    if(!results.children.length)card(results,rows.length?t('Bu durumda talep yok.','No matching requests.'):t('Henüz talebin yok','No requests yet'),t('Başvurularını ve ekibimizin yanıtlarını burada görebilirsin.','Your requests and our responses appear here.'));
   }
-  filter.onchange=paint;paint()
+  if(fromNotice&&rows.some(r=>r.body.answer))filter.value='2';
+  filter.onchange=paint;paint();
+  if(fromNotice&&results.children.length===1&&results.firstElementChild.matches('details'))results.firstElementChild.open=true;
  }
  await load()
 }
 
-async function open(k){
+async function open(k,fromNotice=false){
  if(shop&&(activeKey!==k||shipAccountUser?.id!==activeOwner))return;
  reset();const t=turn;title.textContent=label(k);
  const root=bodyRoot=el('section','',surface);
  if(shop){renderedLang=shipLang;pane.hidden=false}else dialog.showModal();
  const current=()=>t===turn&&root.isConnected&&(shop?activeKey===k&&shipAccountUser?.id===activeOwner:dialog.open);
  const again=()=>{if(current())return open(k)};
+ if(shop&&k==='inbox'){
+  closeInbox=pvInbox.mount({root,title,current,read:()=>rpc('inbox'),navigate});
+  return;
+ }
  if(k==='prefs'){
   if(shop)root.className='pvPrefs';
   if(!shop)root.className='pvDevicePrefs';
@@ -363,24 +378,22 @@ async function open(k){
   btn(f,'Kupon tanımla',async()=>{if(!to.value.trim()||!confirm(to.value.trim()==='*'?'Tüm uygun hesaplara kupon verilsin mi?':to.value+' için onaylıyor musunuz?'))return;
    await rpc('campaign',{target:to.value.trim(),text:code.value.trim()});again()});
  }
- if(k==='support')return supportPage(root,current);
+ if(k==='support')return supportPage(root,current,false,fromNotice);
  const wait=el('p','…',root);
  let rows;try{rows=await rpc(k)}catch(e){wait.textContent=e.message;return}
  if(!current())return;wait.remove();
  if(!rows.length){
   if(shop){
    const empty=el('article','',root);empty.className='hub-empty';
-   const labels={inbox:[txt('Henüz bildirim yok','No notifications yet'),txt('Sipariş ve hesap güncellemelerin burada görünecek.','Order and account updates will appear here.')],coupons:[txt('Henüz kupon yok','No coupons yet'),txt('Hesabına tanımlanan kuponları burada görebilirsin.','Coupons assigned to your account will appear here.')],support:[txt('Henüz destek talebi yok','No support requests yet'),txt('Oluşturduğun talepleri ve yanıtları burada takip edebilirsin.','Track your requests and responses here.')]};
+   const labels={coupons:[txt('Henüz kupon yok','No coupons yet'),txt('Hesabına tanımlanan kuponları burada görebilirsin.','Coupons assigned to your account will appear here.')],support:[txt('Henüz destek talebi yok','No support requests yet'),txt('Oluşturduğun talepleri ve yanıtları burada takip edebilirsin.','Track your requests and responses here.')]};
    el('b',labels[k][0],empty);el('p',labels[k][1],empty);
   }else el('p','Henüz kayıt yok.',root);
  }
- if(k==='inbox'&&rows.some(x=>!x.seen))btn(root,txt('Okundu olarak işaretle','Mark as read'),async()=>{await rpc('seen');again()});
  if(k==='history'&&rows.length){const timed=rows.filter(r=>r.minutes!=null);card(root,'Son '+rows.length+' teslimat',timed.length?'Gönderimden teslimata ortalama '+Math.round(timed.reduce((s,r)=>s+Number(r.minutes),0)/timed.length)+' dakika':'')}
  for(const r of rows){
   if(k==='history'){card(root,r.request_no+' · '+r.delivery_port,when(r.delivered_at),r.minutes==null?'':r.minutes+' dk');continue}
   if(k==='coupons'){card(root,'%10 · '+({campaign:txt('Kampanya','Campaign'),welcome:txt('Hoş geldin','Welcome'),invite:txt('Referans','Referral')}[r.kind]||''),when(r.at),r.used?txt('Kullanıldı','Used'):txt('Kullanılabilir · Ödeme ekranında seçin','Available at checkout'));continue}
   const b=card(root,r.body.text,when(r.at),r.body.answer|| (k==='audit'?r.actor||'Sistem':k==='campaigns'?r.body.total+' kupon':null));
-  if(k==='inbox'&&!r.seen)b.className='unread';
   if(['support','tickets'].includes(k))el('small',r.body.answer?txt('Yanıtlandı','Answered'):txt('Yanıt bekliyor','Pending'),b);
   if(k==='tickets'&&!r.body.answer){const reply=input(b,'Yanıt',true);btn(b,'Yanıtla',async()=>{await rpc('reply',{id:r.id,text:reply.value});again()})}
  }
