@@ -49,6 +49,7 @@ const pvInbox=(()=>{
    const en={resolved:'Support request resolved',review:'Support request under review',need:'Your reply is needed',answered:'Support request answered'};
    return {type:'support',symbol:'chat',heading:t(raw,en[body.state]||'Support update'),meta:'PV-'+body.number,target:'support',ticket:body.ticket,group:'support'}
   }
+  if(body.reward==='pending')return {type:'coupon',symbol:'ticket',heading:t('Davetin kabul edildi','Your invite was accepted'),meta:t('İlk uygun teslimattan 24 saat sonra %10 kazan.','Get 10% off 24 hours after the first eligible delivery.'),target:'coupons',group:'coupon',ticket:'pending'};
   if(body.reward)return {type:'coupon',symbol:'ticket',heading:t('%10 indirim kuponun hazır','Your 10% coupon is ready'),meta:body.reward==='invite'?t('Arkadaş daveti','Referral'):t('Hoş geldin','Welcome'),target:'coupons',group:'coupon'};
   const m=raw.match(/^([A-Z0-9]{4}-[A-Z0-9]{4}|PV[A-Z0-9-]{7,38})\s*·\s*(.+)$/i);
   if(m){

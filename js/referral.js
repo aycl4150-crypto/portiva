@@ -6,7 +6,7 @@ function pvRefSync(register){
  pmBy('prLabel').textContent=pmText('Referans kodum var','I have a referral code');
  field.placeholder=pmText('Referans kodu','Referral code');
  field.setAttribute('aria-label',field.placeholder);
- pmBy('prHelp').textContent=pmText('E-postanı doğruladığında ikiniz de birer %10 indirim kuponu kazanırsınız.','Confirm your email to get a 10% coupon for each of you.');
+ pmBy('prHelp').textContent=pmText('E-postanı doğruladığında %10 indirim kuponun hazır.','Verify your email to receive a 10% coupon.');
 }
 pmBy('prHasCode').onchange=()=>{
  pvRefSync(true);pvSizeAuth();
@@ -18,7 +18,7 @@ async function pvRefProfile(){
  const seq=++prSequence,u=shipAccountUser?.id,root=pmBy('prProfile'),t=pmText;
  root.replaceChildren();
  if(!u||!pvProfileActive)return;
- root.innerHTML=`<div class="prDesc"><h2>${t('Referans kodum','My referral code')}</h2><p>${t('Kodunla kaydolan arkadaşın e-postasını doğruladığında ikiniz de tek kullanımlık %10 indirim kuponu kazanırsınız.','When a friend signs up with your code and confirms their email, you each receive a single-use 10% coupon.')}</p><strong role="status">…</strong></div>`;
+ root.innerHTML=`<div class="prDesc"><h2>${t('Referans kodum','My referral code')}</h2><p>${t('İlk uygun teslimattan 24 saat sonra %10 indirim kazan.','Earn 10% off 24 hours after the first eligible delivery.')}</p><strong role="status">…</strong></div>`;
  const msg=root.querySelector('strong');
  try{
   const {data,error}=await supabaseClient.rpc('pv_ref_profile');

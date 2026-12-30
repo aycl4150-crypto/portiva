@@ -27,6 +27,7 @@ function dialog(title){
  document.body.append(d);d.showModal();return d;
 }
 function info(s){const d=dialog(t('Bilgilendirme','Notice'));const p=document.createElement('p');p.textContent=s;d.append(p,button(t('Tamam','OK'),()=>d.close()))}
+let rewardTimer;
 let who='',snapshot={},tick=0,last=0,pending=null,deviceState='',supportUpdate=null;
 function badge(el,val,label){
  if(!el)return;
@@ -44,6 +45,8 @@ function paintBadges(){
   badge(document.querySelector('[data-hub-key="'+k+'"]'),v,txt+(typeof v==='number'?' · '+v:''));
  const pts=document.querySelector('.crewAccount');
  if(pts&&s.points!=null)pts.textContent=t('PORTIVA Puanlarım','My PORTIVA points')+' · '+s.points+' P →';
+ if($('mbPending'))$('mbPending').textContent=s.pendingInvites??'—';
+ if($('mbTotal'))$('mbTotal').textContent=s.invites==null?'—':s.invites+(s.pendingInvites||0);
  if($('mbInvites')&&s.invites!=null)$('mbInvites').textContent=s.invites;
 }
 function sync(force=false){
@@ -128,13 +131,17 @@ function profile(){
  security.querySelector('.mb-nonce span').textContent=t('E-postana gelen doğrulama kodu','Code sent to your email');
  c.parentNode.querySelector('.mb-logout').textContent=t('Diğer cihazlardan çıkış yap','Sign out on other devices');
 }
+function terms(){
+ return '<details style="margin-top:12px;font-size:13px"><summary style="font-size:13px;cursor:pointer">'+t('Kampanya koşulları','Referral terms')+'</summary><p>'+t('Davet başına bir ödül kazanırsın. İndirim ve iadelerden sonra tek siparişte en az 1.000 TL ödenmiş olmalı. Teslimattan 24 saat sonra açık iptal veya iade talebi yoksa kuponun açılır. Tam iadede ya da tutar sınırın altına düştüğünde sonraki uygun sipariş beklenir. Açılmış kuponun sonradan geri alınmaz.','One reward per referral. A single order must have at least TRY 1,000 paid after discounts and refunds. The coupon unlocks 24 hours after delivery unless a return or cancellation is pending. A full refund or a balance below the threshold means waiting for the next eligible order. Unlocked coupons are retained.')+'</p></details>'
+}
 function referral(root,data){
  const code=data.code;
  if(!/^[A-F0-9]{10}$/.test(code))return;
  const url=new URL(t('kayit/','en/register/'),document.baseURI);url.searchParams.set('ref',code);
- const text=t('PORTIVA’ya davetimle katıl. E-postanı doğruladığında ikimiz de %10 indirim kazanalım.','Join PORTIVA with my invite. Verify your email and we both get 10% off.');
+ const text=t('PORTIVA’ya davetimle katıl. E-postanı doğrula, %10 indirim kazan.','Join PORTIVA with my invite. Verify your email for 10% off.');
  root.classList.add('mb');
- root.innerHTML=`<div class="mb-ref"><div class="mb-kicker">PORTIVA · ${t('DAVET','INVITE')}</div><h2>${t('Bir arkadaşını davet et','Invite a friend')}</h2><p>${t('Arkadaşın kodunla kaydolup e-postasını doğruladığında ikinize de tek kullanımlık %10 indirim kuponu verilir.','When a friend signs up with your code and verifies their email, you each get a single-use 10% coupon.')}</p><div class="mb-share"><button class="mb-code" type="button"><code>${code}</code>${icon('copy')}</button><button type="button">${t('Paylaş','Share')}</button><a target="_blank" rel="noopener noreferrer">WhatsApp</a></div><output role="status"></output></div><div class="mb-stats"><span>${t('Başarılı davet','Verified invites')} · <b id="mbInvites">${snapshot.invites??'—'}</b></span><button type="button"><strong>${t('Kullanılabilir kupon','Available coupons')} · ${data.available}</strong> ${icon('chev')}</button></div>`;
+ root.innerHTML=`<div class="mb-ref"><div class="mb-kicker">PORTIVA · ${t('DAVET','INVITE')}</div><h2>${t('Bir arkadaşını davet et','Invite a friend')}</h2><p>${t('Arkadaşın e-postasını doğrulayınca %10 indirim kazanır. Senin %10 kuponun da ilk uygun teslimattan 24 saat sonra açılır.','Your friend gets 10% off after email verification. Your 10% coupon unlocks 24 hours after their first eligible delivery.')}</p><div class="mb-share"><button class="mb-code" type="button"><code>${code}</code>${icon('copy')}</button><button type="button">${t('Paylaş','Share')}</button><a target="_blank" rel="noopener noreferrer">WhatsApp</a></div><output role="status"></output></div><div class="mb-stats"><span>${t('Toplam davet','Total invites')} · <b id="mbTotal">${snapshot.invites==null?'—':snapshot.invites+(snapshot.pendingInvites||0)}</b></span><span>${t('Bekleyen','Pending')} · <b id="mbPending">${snapshot.pendingInvites??'—'}</b></span><span>${t('Başarılı davet','Successful invites')} · <b id="mbInvites">${snapshot.invites??'—'}</b></span><button type="button"><strong>${t('Kullanılabilir kupon','Available coupons')} · ${data.available}</strong> ${icon('chev')}</button></div>`;
+ root.querySelector('.mb-ref').insertAdjacentHTML('beforeend',terms());
  const [copy,share,go]=root.querySelectorAll('button'),status=root.querySelector('output');
  root.querySelector('a').href='https://wa.me/?text='+encodeURIComponent(text+' '+url.href);
  const write=async val=>{try{await navigator.clipboard.writeText(val);status.textContent=t('Kopyalandı','Copied')}catch{status.textContent=val;window.getSelection()?.selectAllChildren(status)}};
@@ -198,16 +205,17 @@ function offers(data,apply){
  const d=dialog(t('Sipariş seç','Choose an order'));
  for(const [no,r] of list)d.append(button([no,r.vessel,r.port].join(' · '),()=>{d.close();order(no,'pay',apply)},'mb-soft'))
 }
-async function coupons({root,current}){
+async function coupons({root,current,fromNotice}){
  const data=await rpc('coupons');if(!current())return;
  const available=data.list.filter(x=>!x.used),used=data.list.filter(x=>x.used);
  const saved=used.reduce((n,c)=>n+(c.validSaving?Number(c.discount):0),0);
- root.innerHTML=`<div class="mb-wallet"><div><span>${t('Kullanılabilir kupon','Available coupons')}</span><b>${available.length}</b></div><div><span>${t('Toplam kupon indirimi','Total savings')}</span><b>${money(saved)}</b></div>${icon('tag')}</div><div class="mb-tabs"></div><div class="mb-list"></div><div class="mb-card mb-line">${head('user',t('Davet et, %10 kazan','Invite friends, get 10% off'),t('Arkadaşın e-postasını doğruladığında ikinize de birer kupon gelir.','You both get a coupon when your friend confirms their email.'))}</div>`;
+ root.innerHTML=`<div class="mb-wallet"><div><span>${t('Kullanılabilir kupon','Available coupons')}</span><b>${available.length}</b></div><div><span>${t('Toplam kupon indirimi','Total savings')}</span><b>${money(saved)}</b></div>${icon('tag')}</div><div class="mb-tabs"></div><div class="mb-list"></div><div class="mb-card mb-line">${head('user',t('Davet et, %10 kazan','Invite friends, get 10% off'),t('Arkadaşın doğrulamada, sen ilk uygun teslimattan 24 saat sonra kazanırsın.','Your friend earns a coupon on verification. Yours unlocks 24 hours after their first eligible delivery.'))}</div>`;
  root.lastChild.append(button(t('Davet et','Invite'),()=>{
   pvOpenProfile();requestAnimationFrame(()=>{if(pvProfileActive)focusAt($('prProfile'))})
  },'mb-soft'));
  const tabs=root.querySelector('.mb-tabs'),list=root.querySelector('.mb-list');
  const groups=[[t('Kullanılabilir','Available'),available],[t('Kullanılmış','Used'),used]];
+ if(data.pending?.length)groups.push([t('Bekleyen','Pending'),data.pending]);
  function draw(index){
   list.replaceChildren();[...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   if(!groups[index][1].length){
@@ -215,6 +223,12 @@ async function coupons({root,current}){
    return
   }
   for(const x of groups[index][1]){
+   if(index===2){
+    const card=document.createElement('div');card.className='mb-ticket welcome';
+    const reason=x.held?t('Açık talep sonuçlandığında uygunluk yeniden kontrol edilecek.','Eligibility will be checked when the open request is resolved.'):x.due?t('Tahmini açılış · ','Estimated unlock · ')+stamp(x.due)+' (TR)':t('İlk uygun alışverişin teslim edilmesi bekleniyor.','Waiting for the first eligible delivery.');
+    card.innerHTML='<div class="mb-stub"><b>'+t('%10','10%')+'</b></div><div class="mb-ticketbody"><h2>'+t('Davet ödülü','Referral reward')+'</h2><details><summary>'+t('Ödülün beklemede','Reward pending')+'</summary><p>'+reason+'</p></details>'+terms()+'</div>';
+    list.append(card);continue
+   }
    const kind=['welcome','invite'].includes(x.kind)?x.kind:'campaign';
    const label=kind==='welcome'?t('Hoş geldin','Welcome'):kind==='invite'?t('Arkadaş daveti','Referral'):t('Kampanya','Campaign');
    const card=document.createElement('div');card.className='mb-ticket '+(x.used?'used':kind);
@@ -224,7 +238,12 @@ async function coupons({root,current}){
    list.append(card);
   }
  }
- groups.forEach(([name,rows],i)=>tabs.append(button(name+' · '+rows.length,()=>draw(i),'mb-tab')));draw(0)
+ groups.forEach(([name,rows],i)=>tabs.append(button(name+' · '+rows.length,()=>draw(i),'mb-tab')));draw(fromNotice==='pending'&&data.pending?.length?2:0)
+ const due=Math.min(...(data.pending||[]).filter(x=>x.due&&!x.held).map(x=>Date.parse(x.due)-Date.now()));
+ if(due>0&&due<=86400000){
+  const timer=setTimeout(()=>{if(current()){sync(true);void page('coupons',{root,current,again:()=>pvHubPage.navigate('coupons')})}},due+1500);
+  rewardTimer=timer
+ }
 }
 async function device(){
  if(!window.Notification||!navigator.serviceWorker||!window.PushManager||!isSecureContext)return {state:'unsupported'};
@@ -482,5 +501,5 @@ if(staff){
  document.addEventListener('pv-ready',()=>{liteMode();profile();sync(true)});
  window.addEventListener('focus',()=>{if($('shipAccount').style.display==='block')sync()})
 }
-return {page,profile,referral,order,openRow,repeat,locate,useCoupon,sync,leave(){supportUpdate=null},extra:no=>snapshot.orders?.[no]||{}}
+return {page,profile,referral,order,openRow,repeat,locate,useCoupon,sync,leave(){clearTimeout(rewardTimer);supportUpdate=null},extra:no=>snapshot.orders?.[no]||{}}
 })();
