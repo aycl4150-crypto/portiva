@@ -6,9 +6,77 @@ window.pvWear=(()=>{
  const audienceFor=bits=>['','Erkek','Kadın','Unisex','Unisex çocuk','Erkek çocuk','Kız çocuk','Unisex çocuk'][bits];
  const babySize=value=>/^(0–3|3–6|6–9|9–12|12–18|18–24) (ay|mo)$/.test(value);
  const fits=[['Slim Fit','Dar kalıp','Slim cut'],['Regular Fit','Normal kalıp','Classic cut'],['Relaxed Fit','Rahat kalıp','Relaxed cut'],['Oversize','Bol kalıp','Oversized cut']];
- const colors=[['Siyah','Black','#191e25'],['Beyaz','White','#fff'],['Lacivert','Navy','#132f5d'],['Gri','Grey','#9099a6'],['Bej','Beige','#e5d4b7'],['Kahverengi','Brown','#89583a'],['Mavi','Blue','#347dcc'],['Yeşil','Green','#1b755b'],['Kırmızı','Red','#cb313b'],['Pembe','Pink','#f4a3bc'],['Sarı','Yellow','#f7c842'],['Turuncu','Orange','#f66b27']];
  const t=(tr,en)=>document.documentElement.lang==='en'?en:tr;
  const clean=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
+ const colors=[
+ ['Siyah','Black','#202124'],['Mavi','Blue','#356ab3'],['Kırmızı','Red','#c52d38'],['Pembe','Pink','#e8a5b7'],['Bej','Beige','#dcc9aa'],['Beyaz','White','#ffffff'],
+ ['Lacivert','Navy','#122742'],['Bordo','Burgundy','#722638'],['Kahverengi','Brown','#79513b'],['Yeşil','Green','#38734b'],['Haki','Khaki','#777b50'],['Gri','Grey','#96999e'],
+ ['Buz mavisi','Ice blue','#b5d8e7'],['Petrol mavisi','Petrol blue','#17576a'],['Gece mavisi','Midnight blue','#1c2848'],['Koyu mavi','Dark blue','#244485'],['Açık mavi','Light blue','#92c6ef'],['Saks mavisi','Royal blue','#244ad4'],['Gök mavisi','Sky blue','#74beee'],['Turkuaz','Turquoise','#27b7ba'],['Antrasit','Charcoal','#383e42'],['Füme','Smoke grey','#555860'],['Açık gri','Light grey','#cdd0d4'],['Koyu gri','Dark grey','#474a50'],['Ekru','Ecru','#f1e8d5'],['Kırık beyaz','Off white','#f6f4eb'],['Krem','Cream','#fff1cf'],['Kum beji','Sand','#cfb38b'],['Taba','Tan','#b67949'],['Karamel','Caramel','#bd7e45'],['Koyu kahverengi','Dark brown','#492f26'],['Sarı','Yellow','#f9ca29'],['Hardal','Mustard','#dea735'],['Turuncu','Orange','#f46b25'],['Kiremit','Terracotta','#b65032'],['Mercan','Coral','#f67968'],['Somon','Salmon','#f49a89'],['Vişne','Cherry','#90203a'],['Koyu kırmızı','Dark red','#921821'],['Pudra','Blush','#f2c3c4'],['Toz pembe','Powder pink','#f9d0df'],['Fuşya','Fuchsia','#d42581'],['Lila','Lilac','#c3a4da'],['Mor','Purple','#763c97'],['Lavanta','Lavender','#a99dd3'],['Mint','Mint','#96e3bd'],['Zümrüt yeşili','Emerald green','#16794d'],['Koyu yeşil','Dark green','#154332'],['Açık yeşil','Light green','#a0d08a'],['Zeytin yeşili','Olive green','#6f7839'],['Orman yeşili','Forest green','#175440'],['Bebek mavisi','Baby blue','#abd7fb'],['Gül kurusu','Dusty rose','#b76d7d'],['Taş','Stone','#c8bfae'],['Vizon','Taupe','#998474']
+ ];
+ const aliases={'gray':'grey','navy blue':'navy','dark gray':'dark grey','light gray':'light grey','petrol':'petrol blue','saks':'royal blue','pudra pembesi':'blush','mint yesili':'mint','hardal sarisi':'mustard','haki yesili':'khaki','emerald':'emerald green','olive':'olive green','siyha':'black','kirmzi':'red','laciver':'navy','beyz':'white'};
+ const shades=new Map();
+ for(const row of colors)for(const v of row.slice(0,2))shades.set(clean(v),row);
+ for(const [key,v] of Object.entries(aliases))shades.set(key,shades.get(v));
+ const shade=v=>shades.get(clean(v));
+ function scanColor(text){
+  const words=clean(text).split(' '),hits=new Set();
+  for(let i=0;i<words.length;i++){
+   const two=words[i+1]&&shade(words[i]+' '+words[i+1]);
+   const match=two||shade(words[i]);if(!match)continue;
+   if(two)i++;
+   if(!['tas','petrol'].includes(words[i])||words.length===1)hits.add(match);
+  }
+  return hits.size===1?[...hits][0]:null;
+ }
+ const optionSets={
+  collar:['Yaka','Collar',['Klasik','Classic'],['Düğmeli','Button-down'],['Hakim','Mandarin']],
+  sleeves:['Kol','Sleeves',['Uzun','Long'],['Kısa','Short']],
+  hood:['Kapüşon','Hood',['Kapüşonlu','Hooded'],['Kapüşonsuz','No hood']],
+  zip:['Fermuar','Zip',['Fermuarlı','Zip-up'],['Fermuarsız','Pullover']],
+  leg:['Paça','Leg',['Düz','Straight'],['Dar','Tapered'],['Lastikli','Cuffed']],
+  material:['Malzeme','Material',['Deri','Leather'],['Süet','Suede'],['Tekstil','Textile'],['Sentetik','Synthetic']],
+  reflect:['Reflektör','Reflective strips',['Reflektörlü','Reflective'],['Reflektörsüz','Non-reflective']],
+  safety:['Koruma','Protection',['Çelik burun','Steel toe'],['Kompozit burun','Composite toe']],
+  water:['Su koruması','Water protection',['Su geçirmez','Waterproof'],['Su itici','Water repellent']]
+ };
+ function options(id,type){
+  if([8,43,76].includes(id))return ['collar','sleeves'];
+  if([6,68,69].includes(id))return ['hood','zip'];
+  if(type==='shoe')return id===44||id===45?['material','safety','water']:['material'];
+  if(type==='pants')return [32,33,34].includes(id)?['leg','reflect']:['leg'];
+  if([35,36,37,38,39].includes(id))return ['reflect','water'];
+  if(id===40||id===41)return ['hood','water'];
+  if(id===90)return ['material'];
+  return [];
+ }
+ function parseChoices(text){
+  const choices={};
+  for(const value of (text||'').split(' / ')){
+   for(const [key,[tr,en,...opts]] of Object.entries(optionSets)){
+    const opt=opts.find(o=>tr+': '+o[0]===value);if(opt)choices[key]=opt[0];
+   }
+  }
+  return choices;
+ }
+ function describe(values,translated=false){
+  return Object.entries(optionSets).flatMap(([key,[tr,en,...opts]])=>{
+   const opt=opts.find(o=>values[key]===o[0]);if(!opt)return [];
+   return [(translated?t(tr,en):tr)+': '+(translated?t(...opt):opt[0])];
+  }).join(' / ');
+ }
+ function infer(name){
+  const s=terms(name),tone=scanColor(s);
+  const fit=[[/\b(oversize[d]?|bol kalip)\b/,'Oversize'],[/\b(slim( fit)?|dar kalip)\b/,'Slim Fit'],[/\b(regular( fit)?|normal kalip)\b/,'Regular Fit'],[/\b(relaxed( fit)?|rahat kalip)\b/,'Relaxed Fit']].find(([re])=>re.test(s))?.[1];
+  const opts={};
+  if(/\b(hoodie|hooded|kapusonlu)\b/.test(s))opts.hood='Kapüşonlu';
+  if(/\b(fermuarli|zip|zipped)\b/.test(s))opts.zip='Fermuarlı';
+  if(/\b(kisa kollu|short sleeves?)\b/.test(s))opts.sleeves='Kısa';
+  if(/\b(uzun kollu|long sleeves?)\b/.test(s))opts.sleeves='Uzun';
+  if(/\b(reflektorlu|reflective)\b/.test(s))opts.reflect='Reflektörlü';
+  if(/\b(deri|leather)\b/.test(s))opts.material='Deri';
+  const fabric=[['Pamuk','Cotton'],['Keten','Linen'],['Yün','Wool'],['Polyester','Polyester']].find(row=>row.some(v=>(' '+s+' ').includes(' '+clean(v)+' ')));
+  return {color:tone?t(...tone):'',wear_fit:fit||'',specs:fabric?t(...fabric):'',opts};
+ }
  const named=(list,value)=>list.find(([name])=>name===value);
  const local=(list,value)=>{const pair=list.find(([tr,en])=>value===tr||value===en);return pair?t(...pair):value};
  // IDs are the zero-based WebP filenames. Test compound terms before generic types.
@@ -17,7 +85,7 @@ window.pvWear=(()=>{
   pantoln:'pantolon',pantalon:'pantolon',pantlan:'pantolon',pantlon:'pantolon',pantlonu:'pantolonu',pantolnu:'pantolonu',pantalonu:'pantolonu',
   esortman:'esofman',esofmon:'esofman',esofmani:'esofman',esofmanalti:'esofman alti',
   tshrt:'tshirt',tisrt:'tisort',tshort:'tshirt',tisortum:'tisort',tisortsu:'tisort',
-  swetshirt:'sweatshirt',sweatshirtu:'sweatshirt',sutyeni:'sutyen',sutyenler:'sutyen',sutyenim:'sutyen',
+  kapsonlu:'kapusonlu',kapson:'kapusonlu',kapuson:'kapusonlu',swetshirt:'sweatshirt',sweatshirtu:'sweatshirt',sutyeni:'sutyen',sutyenler:'sutyen',sutyenim:'sutyen',
   baksir:'boxer',baksor:'boxer',bokser:'boxer',boxser:'boxer',isbotu:'is botu',gogle:'goggles',boxershort:'boxer',sweatpant:'sweatpants',pantalonun:'pantolon',kullot:'kulot',kulod:'kulot',
   reflektor:'reflektorlu',reflektorli:'reflektorlu',reflektorluu:'reflektorlu',
   isayakkabisi:'is ayakkabisi',ispantolonu:'is pantolonu',celikburunlu:'celik burunlu',
@@ -43,7 +111,7 @@ window.pvWear=(()=>{
   const insulated=has(/\b(termal|thermal|base layer|iclik\w*|iclig\w*|long johns)\b/);
   const winter=has(/\b(kislik|kar|kisin|winter|snow|insulated|su gecirmez|waterproof)\b/);
   const leather=has(/\b(deri|leather)\b/),hike=has(/\b(outdoor|trekking|doga|dag|yuruyus|hiking|hike|trail|mountain)\b/);
-  const zipped=has(/\b(fermuar\w*|zip\w*)\b/);
+  const zipped=has(/\b(fermuarli|fermuar|zip\w*)\b/);
   const weld=has(/\b(kaynak\w*|weld\w*)\b/);
   const set=has(/\b(takim\w*|set|alt ust|ust alt|suit|two piece)\b/);
   const bottom=has(/\b(alt|alti|bottom\w*|tayt|leggings|pants|long johns)\b/);
@@ -170,21 +238,24 @@ window.pvWear=(()=>{
   const months=['0–3','3–6','6–9','9–12','12–18','18–24'].map(x=>x+t(' ay',' mo'));
   const years=['2–3','4–5','6–7','8–9','10–11','12–13','14–15'].map(x=>x+t(' yaş',' yr'));
   const age=junior?[...months,...years]:years;
-  const sizes=type==='accessory'||type==='bra'?[]:type==='shoe'?(junior?range(16,35):range(35,48)):
+  const sizes=classify(name)===90?['80','85','90','95','100','105','110','115'].map(x=>x+' cm'):type==='accessory'||type==='bra'?[]:type==='shoe'?(junior?range(16,35):range(35,48)):
    type==='hat'?[t('Standart','One size'),'S','M','L','XL']:junior?age:
    type==='pants'||type==='other'?[]:['XS','S','M','L','XL','XXL','3XL','4XL'];
   return {type,sizes,pants:type==='pants',fit:!baby&&!!clean(name)&&['top','pants'].includes(type),fabric:!['shoe','accessory'].includes(type)};
  }
  // Human-readable, version-compatible storage for request_items.specs and extra product notes.
  function decode(s){
+  const opts=/\nTercihler: ([^\n]+)$/.exec(s||'');
+  const extra=opts&&describe(parseChoices(opts[1]))===opts[1]?opts[1]:'';
+  if(extra)s=s.slice(0,opts.index);
   const match=/^Kim için: ([^\n]+)(?:\nKalıp: ([^\n]+))?(?:\nKumaş: ([\s\S]*))?$/.exec(s||'');
   if(!match||!named(groups,match[1])||(match[2]&&!named(fits,match[2])))return {audience:'',fit:'',fabric:s||''};
-  return {audience:match[1],fit:match[2]||'',fabric:match[3]||''};
+  return {audience:match[1],fit:match[2]||'',fabric:match[3]||'',extra};
  }
- function encode(audience,fit,fabric){
+ function encode(audience,fit,fabric,extra='',preview=false){
   if(!named(groups,audience))throw Error(t('Ürünün kim için olduğunu seç.','Choose who the item is for.'));
-  const value=['Kim için: '+audience,named(fits,fit)&&'Kalıp: '+fit,fabric&&'Kumaş: '+fabric].filter(Boolean).join('\n');
-  if(value.length>1000)throw Error(t('Kumaş tercihini biraz kısalt.','Shorten the fabric preference.'));
+  const value=['Kim için: '+audience,named(fits,fit)&&'Kalıp: '+fit,fabric&&'Kumaş: '+fabric,extra&&'Tercihler: '+extra].filter(Boolean).join('\n');
+  if(!preview&&value.length>1000)throw Error(t('Kumaş tercihini biraz kısalt.','Shorten the fabric preference.'));
   return value;
  }
  function parseNote(note){
@@ -207,23 +278,25 @@ window.pvWear=(()=>{
   return [[t('Kim için','For'),local(groups,audience)],[t('Marka','Brand'),item.brand],['Model',item.model],
     [t('Beden','Size'),item.size?.replace(/ (ay|mo)$/,t(' ay',' mo')).replace(/ (yaş|yr)$/,t(' yaş',' yr')).replace(/^(Standart|One size)$/,t('Standart','One size'))],
     [t('Renk','Colour'),local(colors,item.color)],[t('Kalıp','Fit'),fit],
-    item.category==='Giyim'?[t('Kumaş','Fabric'),fabric]:[t('Özellikler','Specifications'),item.specs]];
+    item.category==='Giyim'?[t('Kumaş','Fabric'),fabric]:[t('Özellikler','Specifications'),item.specs],[t('Tercihler','Preferences'),describe(parseChoices(data(item).extra),true)]];
  }
  function query(it,full=false){
   const item=normalize(it),{audience,fit,fabric}=data(item);
-  const fields=item.category==='Giyim'?[item.brand,audience,local(colors,item.color),fit,item.product_name,item.model,full&&item.size,full&&fabric]:
+  const fields=item.category==='Giyim'?[item.brand,audience,local(colors,item.color),fit,item.product_name,item.model,full&&item.size,full&&fabric,full&&data(item).extra]:
    [item.product_name,item.brand,item.model,item.color];
   return [...new Set(fields.filter(Boolean))].join(' ').replace(/\s+/g,' ').trim().slice(0,250);
  }
  const input=(form,name)=>form.elements.namedItem(name);
  function pack(form){
   const who=input(form,'wear_audience').value,mode=guide(input(form,'product_name').value,who);
-  return encode(who,mode.fit&&input(form,'wear_fit').value,mode.fabric&&input(form,'specs').value.trim());
+  return encode(who,mode.fit&&input(form,'wear_fit').value,mode.fabric&&input(form,'specs').value.trim(),input(form,'wear_options').value);
  }
  function restore(form,item){
   if(item.category!=='Giyim')return;
   const {audience,fit,fabric}=data(item);
   input(form,'wear_audience').value=audience;input(form,'wear_fit').value=fit;input(form,'specs').value=fabric;
+  input(form,'wear_options').value=data(item).extra||'';
+  input(form,'wear_locks').value=['color','wear_fit','specs',...Object.keys(optionSets)].join(' ');
  }
  function markup(){
   return `<div class="ps-field ps-wide pw-group" data-no-translate>
@@ -249,7 +322,90 @@ window.pvWear=(()=>{
    if(button.getAttribute('aria-pressed')!==state)button.setAttribute('aria-pressed',state);
   }
  }
- function sync(form){
+ function configure(form,mode,changed){
+  const get=key=>input(form,key),find=s=>form.querySelector(s),name=get('product_name').value;
+  const opts=get('wear_options'),locked=get('wear_locks'),lang=document.documentElement.lang;
+  const automatic=infer(name),id=classify(name,get('wear_audience').value),keys=options(id,mode.type);
+  
+  const manual=new Set(locked.value.split(' ').filter(Boolean));
+  if(changed&&['color','specs','wear_fit'].includes(changed.name))manual.add(changed.name);
+  for(const key of ['color','specs','wear_fit']){
+   const el=get(key);
+   if(!opts.dataset.ready&&el.value&&el.value!==automatic[key])manual.add(key);
+   if(!changed&&el.value&&!opts.dataset.lastName&&!name)manual.add(key);
+   if(!manual.has(key))el.value=automatic[key];
+  }
+  if(!mode.fit)get('wear_fit').value='';
+  opts.dataset.ready='1';opts.dataset.lastName=name;
+  const choices=parseChoices(opts.value);
+  for(const key of Object.keys(optionSets)){
+   if(!keys.includes(key)){delete choices[key];manual.delete(key)}
+   else if(!manual.has(key))choices[key]=automatic.opts[key]||'';
+  }
+  locked.value=[...manual].join(' ');
+  opts.value=describe(choices);
+  const root=find('.pw-specific');
+  root.hidden=!keys.length;
+  paint(root,keys.map(k=>{
+   const [tr,en,...items]=optionSets[k];
+   return '<div><div class="pw-title" id="pw-opt-'+k+'">'+t(tr,en)+'</div><div class="pw-options" role="group" aria-labelledby="pw-opt-'+k+'">'+items.map(([a,b])=>'<button type="button" data-pw-option="'+k+'" data-opt="'+a+'">'+t(a,b)+'</button>').join('')+'</div></div>';
+  }).join(''),lang+keys.join());
+  press(root,'button',b=>choices[b.dataset.pwOption]===b.dataset.opt);
+  const current=get('color'),swatches=find('.pw-colors'),tone=shade(current.value);
+  if(swatches.dataset.pwKey&&swatches.dataset.pwKey!==lang&&tone)current.value=t(...tone);
+  paint(swatches,colors.slice(0,12).map(([tr,en,hex],i)=>'<button type="button" aria-label="'+t(tr,en)+'" title="'+t(tr,en)+'" data-pw-color="'+t(tr,en)+'" style="--swatch:'+hex+'"><span>'+t(tr,en)+'</span></button>').join(''),lang);
+  press(swatches,'button',b=>!!tone&&shade(b.dataset.pwColor)===tone);
+  const more=find('.pw-more'),expanded=more.getAttribute('aria-expanded')==='true';
+  more.textContent=expanded?t('Daha az','Show less'):t('+6 renk','+6 colours');
+  swatches.classList.toggle('pw-expanded',expanded);
+  find('.pw-custom').hidden=!expanded;
+  current.placeholder=t('Başka bir renk yaz, örn. antrasit','Another colour, e.g. charcoal');
+  current.setAttribute('aria-label',t('Farklı renk','Other colour'));
+  find('#pw-color-title').textContent=t('Renk','Colour');
+  find('.pw-value').textContent=current.value.trim()||t('İsteğe bağlı','Optional');
+  const clear=find('.pw-clear');clear.hidden=!current.value;clear.setAttribute('aria-label',t('Rengi temizle','Clear colour'));
+  const size=get('size'),belt=id===90;
+  if(belt)find('.pw-size-title').textContent=t('Uzunluk (cm)','Length (cm)');
+  size.placeholder=belt?t('Örn. 105 cm','e.g. 105 cm'):t('Başka bir beden veya ölçü yaz','Enter another size or measurement');
+  find('.pw-optional').textContent=t('Ek ürün tercihleri','More preferences');
+  const labels=[get('brand').value,mode.fabric&&get('specs').value,get('wear_fit').value,describe(choices,true)].filter(Boolean);
+  find('.pw-extra-note').textContent=labels.join(' · ')||[t('Marka','Brand'),mode.fabric&&t('kumaş','fabric'),mode.fit&&t('kalıp','fit'),...keys.map(k=>t(...optionSets[k]))].filter(Boolean).join(', ');
+  const item={category:'Giyim',product_name:name,color:current.value,brand:get('brand').value,
+    specs:encode(get('wear_audience').value||'Unisex',get('wear_fit').value,mode.fabric?get('specs').value:'',opts.value,true)};
+  const card=find('.pw-live'),pick=pvPictures.local(item);
+  const photo=typeof previewUrl==='string'&&previewUrl;
+  card.hidden=!photo&&!pick.src&&pick.product==null;
+  const art=find('.pw-live-art');
+  if(!card.hidden){
+   if(photo){
+    if(art.dataset.pwKey!==photo){const image=new Image();image.alt='';image.src=photo;art.replaceChildren();art.append(image);art.dataset.pwKey=photo}
+   }else{
+    const key=JSON.stringify([pick.src,pick.product,tone?.[2],opts.value,lang]);
+    if(art.dataset.pwKey!==key)paint(art,pvPictures.html(item),key);
+   }
+   find('.pw-live-label').textContent=photo?t('Fotoğrafın','Your photo'):t('Temsili görsel','Illustration');
+   find('.pw-live-name').textContent=name;
+   const changedColor=pvPictures.canDye(pick,item);
+   find('.pw-live-summary').textContent=[current.value.trim(),size.value,get('wear_fit').value].filter(Boolean).join(' · ');
+   const conflict=automatic.color&&current.value.trim()&&shade(automatic.color)!==tone;
+   find('.pw-hint').textContent=conflict?t('Ürün adındaki renk farklı. Seçtiğin renk esas alınır.','The colour in the name differs. Your selection takes priority.'):!photo&&current.value.trim()&&!changedColor?t('Renk tercihin kaydedilir. Görselin rengi sabit.','Colour saved as a preference. Image colour is fixed.'):'';
+   card.setAttribute('aria-label',t('Ürün görselini büyüt veya küçült','Toggle image zoom'));
+  }
+  if(!opts.dataset.bound){
+   opts.dataset.bound='1';
+   const emit=el=>el.dispatchEvent(new Event('input',{bubbles:true}));
+   more.onclick=()=>{more.setAttribute('aria-expanded',String(more.getAttribute('aria-expanded')!=='true'));sync(form)};
+   clear.onclick=()=>{current.value='';emit(current);swatches.querySelector('button').focus()};
+   card.onclick=()=>{const big=card.getAttribute('aria-expanded')!=='true';card.setAttribute('aria-expanded',String(big))};
+   root.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-pw-option]');if(!btn)return;
+    const key=btn.dataset.pwOption,values=parseChoices(opts.value);
+    values[key]=values[key]===btn.dataset.opt?'':btn.dataset.opt;
+    opts.value=describe(values);locked.value+=' '+key;emit(opts);
+   });
+  }
+ }
+ function sync(form,changed){
   const field=input(form,'wear_audience');if(!field)return;
   const who=field.value,get=name=>input(form,name),find=s=>form.querySelector(s);
   const lang=document.documentElement.lang,mode=guide(get('product_name').value,who);
@@ -295,10 +451,8 @@ window.pvWear=(()=>{
    const match=value.match(new RegExp('(?:^|/\\s*)'+unit.dataset.pwPart+'(\\d{1,3})(?:\\s*/|$)','i'));
    if(document.activeElement!==unit)unit.value=match?.[1]||'';
   }
-  const swatches=find('.pw-colors'),color=get('color').value.trim();
-  if(swatches.dataset.pwKey&&swatches.dataset.pwKey!==lang&&color)get('color').value=local(colors,color);
-  paint(swatches,colors.map(([tr,en,hex])=>`<button type="button" title="${t(tr,en)}" aria-label="${t(tr,en)}" data-pw-color="${t(tr,en)}" style="--swatch:${hex}"></button>`).join(''),lang);
-  press(swatches,'button',b=>clean(b.dataset.pwColor)===clean(local(colors,color)));
+  configure(form,mode,changed);
+  press(fit,'button',b=>b.dataset.pwFit===get('wear_fit').value);
   if(!form.dataset.pwBound){
    form.dataset.pwBound='yes';
    const change=el=>el.dispatchEvent(new Event('input',{bubbles:true}));
@@ -327,9 +481,9 @@ window.pvWear=(()=>{
       group.dataset.pwAudience=audience.value;
      }
     }
-    if(target.dataset.pwPart||['product_name','wear_audience','wear_fit','color','size'].includes(target.name))sync(form);
+    if(target.dataset.pwPart||['product_name','wear_audience','wear_fit','color','size','brand','specs','wear_options'].includes(target.name))sync(form,target);
    },true);
   }
  }
- return {markup,sync,validate,restore,pack,query,rows,data,normalize,parseNote,guide,clean,encode,decode,t,classify,categoryFor};
+ return {shade,infer,parseChoices,describe,markup,sync,validate,restore,pack,query,rows,data,normalize,parseNote,guide,clean,encode,decode,t,classify,categoryFor};
 })();

@@ -179,7 +179,7 @@ function updatePhotoPreview(){
   if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
   const file=photoInput.files?.[0]||retainedPhoto;
   photoPreview.replaceChildren();
-  if(!file) return;
+  if(!file){window.pvWear?.sync(photoInput.form||document.getElementById('productForm'));return}
   const label=document.createElement("span");label.dataset.noTranslate="";
   label.textContent=file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB";
   if(file.type.startsWith("image/")){
@@ -192,6 +192,7 @@ function updatePhotoPreview(){
   clear.type='button';clear.className='pv-remove-photo';clear.textContent='Kaldır';
   clear.onclick=()=>{photoInput.value='';retainedPhoto=null;updatePhotoPreview();window.pvDraft?.flush()};
   photoPreview.appendChild(clear);
+  window.pvWear?.sync(photoInput.form||document.getElementById('productForm'));
 }
 
 ["dragenter","dragover"].forEach(name=>photoDrop.addEventListener(name,e=>{e.preventDefault();photoDrop.classList.add("is-dragging");}));

@@ -29,10 +29,17 @@ const fields = {
    <small class="ps-error" hidden></small>
   </div>
   ${pvWear.markup()}
-  <div class="ps-field ps-wide">
-   <label for="ps-brand">Marka</label>
-   <div class="ps-input"><i data-ps-icon="tag"></i><input id="ps-brand" name="brand" placeholder="Tercih ettiğin marka" maxlength="120"></div>
-   <small class="ps-error" hidden></small>
+  <input type="hidden" name="wear_options"><input type="hidden" name="wear_locks">
+  <div class="ps-field ps-wide pw-config" data-no-translate>
+    <button type="button" class="pw-live" aria-expanded="false" hidden>
+     <span class="pw-live-art"></span>
+     <span class="pw-live-copy"><small class="pw-live-label"></small><strong class="pw-live-name"></strong><span class="pw-live-summary"></span><small class="pw-hint"></small></span>
+     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+    </button>
+    <div class="pw-line"><b id="pw-color-title"></b><span class="pw-value" aria-live="polite"></span><button type="button" class="pw-clear" hidden>×</button><button type="button" class="pw-more" aria-expanded="false" aria-controls="pw-palette"></button></div>
+    <div id="pw-palette" class="pw-colors" role="group" aria-labelledby="pw-color-title"></div>
+    <div class="pw-custom" hidden><div class="ps-input"><i data-ps-icon="color"></i><input id="ps-color" name="color" maxlength="80"></div></div>
+    <small class="ps-error" hidden></small>
   </div>
   <div class="ps-field ps-wide">
    <label class="pw-size-title" for="ps-size" data-no-translate>Beden / Numara</label>
@@ -41,22 +48,27 @@ const fields = {
    <div class="ps-input"><i data-ps-icon="ruler"></i><input id="ps-size" name="size" placeholder="Beden seç veya numara yaz" maxlength="80"></div>
    <small class="ps-error" hidden></small>
   </div>
+  <details class="ps-wide pw-extra">
+   <summary data-no-translate><span><b class="pw-optional"></b><small class="pw-extra-note"></small></span></summary>
+   <div class="ps-grid">
+  <div class="ps-field ps-wide">
+   <label for="ps-brand">Marka</label>
+   <div class="ps-input"><i data-ps-icon="tag"></i><input id="ps-brand" name="brand" placeholder="Tercih ettiğin marka" maxlength="120"></div>
+   <small class="ps-error" hidden></small>
+  </div>
   <div class="ps-field ps-wide pw-fit-field" data-no-translate hidden>
    <input type="hidden" name="wear_fit">
    <div class="pw-title" id="pw-fit-title"></div>
    <div class="pw-picks pw-fit" role="group" aria-labelledby="pw-fit-title"></div>
-  </div>
-  <div class="ps-field ps-wide">
-   <label id="pw-color-title" for="ps-color">Renk</label>
-   <div class="pw-colors" role="group" aria-labelledby="pw-color-title" data-no-translate></div>
-   <div class="ps-input"><i data-ps-icon="color"></i><input id="ps-color" name="color" placeholder="Örn. Siyah" maxlength="80"></div>
-   <small class="ps-error" hidden></small>
   </div>
   <div class="ps-field ps-wide pw-fabric">
    <label for="ps-specs">Kumaş tercihi</label>
    <div class="ps-input"><i data-ps-icon="layers"></i><input id="ps-specs" name="specs" placeholder="Örn. Pamuk" maxlength="945"></div>
    <small class="ps-error" hidden></small>
   </div>
+    <div class="ps-wide pw-specific" data-no-translate></div>
+   </div>
+  </details>
   `,
   "Kişisel İhtiyaçlar": `
   <div class="ps-field ps-wide">
