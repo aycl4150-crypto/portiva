@@ -20,7 +20,7 @@
   style.id = 'pvZoomPolicy';
   style.textContent = `
     html.pvx-app, html.pvx-app * { touch-action: pan-x pan-y !important; }
-    html.pvx-app :is(.pw-stage, .pw-stage *, #pfCanvas, input[type="range"]) {
+    html.pvx-app :is(.px-full .px-strip, .px-full .px-strip *, .pw-stage, .pw-stage *, #pfCanvas, input[type="range"]) {
       touch-action: none !important;
     }
     html.pvx-app :is(input, select, textarea) { font-size: 16px !important; }
@@ -36,7 +36,7 @@
     }
   }
 
-  const surface = node => node?.closest?.('.pw-stage,#pfCanvas') || null;
+  const surface = node => node?.closest?.('.pw-stage,#pfCanvas,.px-full .px-strip') || null;
   function imageGesture(touches) {
     // Only allow custom pointer handlers when ALL fingers are on the same image surface.
     if (!touches?.length) return false;

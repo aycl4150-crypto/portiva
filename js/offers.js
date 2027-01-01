@@ -45,7 +45,8 @@ function trackMoney(value) {
   if(!Number.isFinite(n))return '—';
   return `<span class="ship-price" data-try="${n}">${shipFormatCurrency(n)}</span>`;
 }
-function renderTrackItem(item, index, code) {
+function renderTrackItem(item, index, code, port) {
+  if(item.sale_price!=null)return pvProduct.card(pvWear.normalize(item),port);
   item=pvWear.normalize(item);
   const parts = [
     ...pvWear.rows(item),

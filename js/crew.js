@@ -336,20 +336,15 @@ async function extraOrder(pay){
   add(box,'strong',priced?t('Ek fiyat teklifin hazır','Your quote is ready'):t('Ek ürün talebin inceleniyor','Awaiting a quote'));
   state.items.forEach((x,i)=>{
    const product={product_name:x.name,...pvWear.parseNote(x.note)};
+   if(priced&&x.offer){
+    box.insertAdjacentHTML('beforeend',pvProduct.card({...product,quantity:x.qty,sale_price:state.prices[i],offer_description:x.offer.description,offer_image_url:x.offer.image,offer_product_url:x.offer.link},typeof pmDetail!=='undefined'?pmDetail?.data?.delivery_port:''));return
+   }
    const clothing=product.category==='Giyim';
    const info=clothing?pvWear.rows(product).map(([,v])=>v).filter(Boolean).join(' · '):x.note;
    const line=add(box,'div',x.qty+' × '+x.name+' '+(info||'')+(priced?' · '+tl(Math.round(x.qty*state.prices[i]*100)/100):''));
    if(clothing){
     if(product.description)add(line,'small',product.description);
     if(!/^https:\/\//i.test(x.offer?.image||''))line.insertAdjacentHTML('afterbegin',pvPictures.detail(product));
-   }
-   if(!priced||!x.offer)return;
-   if(x.offer.description)line.insertAdjacentHTML('beforeend',pvDiff.render(x.offer.description,shipLang==='en'));
-   if(/^https:\/\//.test(x.offer.image)){
-    const img=add(line,'img');img.src=x.offer.image;img.alt=x.name;img.className='offer-customer-img';img.referrerPolicy='no-referrer'
-   }
-   if(/^https:\/\//.test(x.offer.link)){
-    const a=add(line,'a',t('Ürünü incele ↗','View product ↗'));a.href=x.offer.link;a.target='_blank';a.rel='noopener noreferrer'
    }
   });
   add(box,'small',t('Mevcut sipariş','Current order')+' · '+tl(state.base));

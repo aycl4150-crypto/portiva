@@ -6,7 +6,7 @@
 
 <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0"><script src="js/pv-zoom.js?v=20270101"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><script src="js/pv-zoom.js?v=px1"></script>
 
 <title>PORTIVA | Yönetim Paneli</title>
 <meta name="application-name" content="PORTIVA Admin">
@@ -454,7 +454,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
 .extraFlag{display:inline-block;margin-left:10px;background:#fff0b7;color:#785009;padding:4px 9px;border-radius:8px;font-weight:700}
 .extraInline .combined{font-size:14px;margin:10px 0}
 .extraInline .item-desc{overflow-wrap:anywhere}
-</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"><link rel="stylesheet" href="assets/portiva-plus.css?v=p1"><link rel="stylesheet" href="assets/voyage-fix.css?v=3"><script src="js/quote-diff.js?v=3"></script></head>
+</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"><link rel="stylesheet" href="assets/portiva-plus.css?v=p1"><link rel="stylesheet" href="assets/voyage-fix.css?v=3"><script src="js/quote-diff.js?v=3"></script><link rel="stylesheet" href="assets/pv-product.css?v=1"></head>
 
 <body>
 
@@ -610,6 +610,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
  </div>
 </main>
 
+<script src="js/pv-product.js?v=1"></script><script src="js/pv-editor.js?v=1"></script>
 <script>
 
 const SUPABASE_URL = window.PORTIVA?.url?.trim().replace(/[/]+$/, "");
@@ -1309,7 +1310,7 @@ async function renderRequests(live=false){
     btn.onclick=()=>openItemResearch(r,item,btn);
     row.querySelector('.item-title').append(btn);
    }
-   pvDiff.mount(row,item);grid.appendChild(row);
+   pvEditor.mount(row,item,r);grid.appendChild(row);
    if(item.photo_path){const {data:photo,error}=await db.storage.from("product-photos").createSignedUrl(item.photo_path,3600);if(!error&&photo?.signedUrl){const img=document.createElement("img");img.src=photo.signedUrl;img.className="photo";img.alt="Ürün fotoğrafı";row.querySelector(".item-photo").appendChild(img);}}
    row.querySelector('.buy-price').addEventListener('input',()=>{updatePriceSuggestion(row);recalcQuote(card);});
    row.querySelector('.sale-price').addEventListener('input',()=>recalcQuote(card));
@@ -1319,35 +1320,20 @@ async function renderRequests(live=false){
     recalcQuote(card);
    });
    updatePriceSuggestion(row);
-   const preview=row.querySelector('.offer-preview');
-   row.querySelector('.offer-image').addEventListener('input',()=>{const u=row.querySelector('.offer-image').value.trim();preview.textContent=u?'Görsel adresi kaydettiğinde müşteriye sunulacak.':'';});
   }
   recalcQuote(card);
   card.querySelector(".quote-save").addEventListener("click",async()=>{
    const result=recalcQuote(card);const feedback=card.querySelector(".quote-save").closest(".quote-panel").querySelector(".inline-feedback");
    if(!result.complete){feedback.textContent="Önce bütün ürünlerin satış fiyatını gir.";feedback.className="inline-feedback error";return;}
+   const btn=card.querySelector(".quote-save");if(btn.disabled)return;
+   btn.disabled=true;btn.textContent="Kaydediliyor...";
    const entries=[];
+   try{
    for(const row of grid.querySelectorAll('.item-card')){
-     let imageUrl=row.querySelector('.offer-image').value.trim();
-     const link=row.querySelector('.offer-link').value.trim();
-     let description;try{description=row.vfRead()}catch(e){feedback.textContent=e.message;feedback.className='inline-feedback error';row.querySelector('.vf-editor').scrollIntoView({block:'center'});return}
-     const file=row.querySelector('.offer-file').files[0];
-     if(file){
-       if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){feedback.textContent='Fotoğraf JPG, PNG veya WEBP ve en fazla 5 MB olmalı.';return;}
-       const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
-       const path=`${r.id}/${row.dataset.itemId}/${crypto.randomUUID()}.${ext}`;
-       const uploaded=await db.storage.from('shipshop-offer-images').upload(path,file,{contentType:file.type,upsert:false});
-       if(uploaded.error){feedback.textContent='Görsel yüklenemedi: '+uploaded.error.message;return;}
-       imageUrl=db.storage.from('shipshop-offer-images').getPublicUrl(path).data.publicUrl;
-       row.querySelector('.offer-image').value=imageUrl;
-     }
-     if(imageUrl && !/^https:\/\//i.test(imageUrl)){feedback.textContent='Görsel URL https:// ile başlamalı.';return;}
-     if(link && !/^https:\/\//i.test(link)){feedback.textContent='Ürün bağlantısı https:// ile başlamalı.';return;}
+     const {image:imageUrl,link,description}=await row.pxPublish();
      entries.push({item_id:row.dataset.itemId||null,cost_price:numMoney(row.querySelector('.buy-price').value),sale_price:numMoney(row.querySelector('.sale-price').value),offer_image_url:imageUrl||null,offer_product_url:link||null,offer_description:description||null});
    }
    if(entries.some(x=>!x.item_id)){feedback.textContent="Bu talebin ürün kaydı request_items tablosunda bulunamadı. Eski tek ürünlü talepler için ayrı geçiş gerekir.";feedback.className="inline-feedback error";return;}
-   const btn=card.querySelector(".quote-save");btn.disabled=true;btn.textContent="Kaydediliyor...";
-   try{
     const {error}=await db.rpc("shipshop_save_quote",{p_request_id:r.id,p_items:entries,p_note:card.querySelector(".quote-note").value.trim()});
     if(error)throw error;
     const crewOK=await window.crewAdmin?.sync();
@@ -1902,6 +1888,6 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
 
 })();
 </script>
-<script src="js/research.js?v=3"></script><script src="./js/crew-admin.js?v=fix3"></script><link rel="stylesheet" href="./assets/member.css?v=mb2"><script src="./js/member.js?v=p1"></script><script src="./js/hub.js?v=p1"></script><script src="./js/admin-center.js?v=mb2"></script><script src="./js/pv-ops.js?v=case3"></script><script src="js/portiva-plus.js?v=zoom2"></script></body>
+<script src="js/research.js?v=3"></script><script src="./js/crew-admin.js?v=px1"></script><link rel="stylesheet" href="./assets/member.css?v=mb2"><script src="./js/member.js?v=p1"></script><script src="./js/hub.js?v=p1"></script><script src="./js/admin-center.js?v=mb2"></script><script src="./js/pv-ops.js?v=case3"></script><script src="js/portiva-plus.js?v=zoom2"></script></body>
 
 </html>
