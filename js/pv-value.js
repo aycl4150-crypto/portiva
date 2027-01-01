@@ -21,9 +21,21 @@ window.PVValue=(()=>{
   return Math.round((Math.max(cost*prev,floor)+1e-8)*100)/100
  }
  const money=n=>Number(n).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
- function breakdown(note,total,en){
-  const m=/^PV9 (\d+\.\d+) (\d+\.\d+)\n?/.exec(note||'');if(!m)return '';
-  return [[en?'Products':'Ürünler',total-m[1]-m[2]],[en?'Sourcing & service':'Tedarik ve hizmet',m[1]],[en?'Shipping & port delivery':'Kargo ve liman teslimatı',m[2]]].map(([k,v])=>'<div class="pvx-line" style="display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0">'+k+'<b>'+money(v)+'</b></div>').join('')
+ function delivery(note,en){
+  const line=/^PV9 [0-9.]+ [0-9.]+\nPV3 (\{.*\})\n/.exec(note||'');
+  if(!line)return '';
+  const clean=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  try{
+   const a=JSON.parse(line[1]),m=en?['Standard','Same day','Express']:['Standart','Aynı gün','Ekspres'],alt=a.pref>=0&&a.pref!==a.speed;
+   return '<section data-no-translate style="background:'+(alt?'#fff6ed':'#f1f6fa')+';color:#112b42;padding:14px;border-radius:13px;margin:12px 0;font:14px/1.55 system-ui;overflow-wrap:anywhere"><strong style="display:block;font-size:15px">'+(alt?(en?'Alternative delivery':'Alternatif teslimat'):(en?'Delivery plan':'Teslimat planı'))+'</strong>'+
+    (alt?(en?'Your choice · ':'Tercihin · ')+m[a.pref]+'<br>':'')+(en?'Offered · ':'Teklifimiz · ')+'<b>'+m[a.speed]+'</b> · '+clean(a.port)+'<br>'+
+    (en?'Estimated time after payment · ':'Ödeme sonrası tahmini süre · ')+clean(a.hours)+(en?' h':' sa.')+
+    (alt?'<div style="margin-top:8px">'+clean(a.reason)+'</div><small>'+(en?'Continue to payment only if this plan works for you.':'Plan sana uygunsa ödemeye geç. Uygun değilse sipariş üzerinden bize yazabilirsin.')+'</small>':'')+'</section>'
+  }catch{return ''}
  }
- return {same,key,rates,fee,money,breakdown,strip:s=>(s||'').replace(/^PV9 \d+\.\d+ \d+\.\d+\n?/,''),set:d=>{dictionary=Object.fromEntries(Object.entries(d||{}).map(([k,v])=>[fold(k),fold(v)]))}}
+ function breakdown(note,total,en){
+  const m=/^PV9 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)\n?/.exec(note||'');if(!m)return '';
+  return delivery(note,en)+[[en?'Products':'Ürünler',total-m[1]-m[2]],[en?'Sourcing & service':'Tedarik ve hizmet',m[1]],[en?'Shipping & port delivery':'Kargo ve liman teslimatı',m[2]]].map(([k,v])=>'<div class="pvx-line" style="display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0">'+k+'<b>'+money(v)+'</b></div>').join('')
+ }
+ return {same,key,rates,fee,money,breakdown,strip:s=>(s||'').replace(/^PV9 [0-9.]+ [0-9.]+\n?(?:PV3 \{.*\}\n)?/,''),set:d=>{dictionary=Object.fromEntries(Object.entries(d||{}).map(([k,v])=>[fold(k),fold(v)]))}}
 })();

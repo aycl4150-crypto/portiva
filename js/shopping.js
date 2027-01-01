@@ -341,7 +341,22 @@ window.pvShop=(()=>{
   option.scrollIntoView({block:'nearest'});
  });
  const routeData=()=>{const [day,time='']=val(delivery,'eta_date').split('T');return [day,time,val(delivery,'pv_departure')]};
- const note=()=>psModel.delivery(routeData()[1],val(delivery,'delivery_note'));
+ const modes=['Standart','Aynı gün','Ekspres'];
+ const options=document.createElement('fieldset');
+ options.className='ps-wide';options.dataset.noTranslate='';
+ options.style.cssText='border:0;padding:6px 0;margin:0;min-width:0;width:100%';
+ field(delivery,'delivery_note').closest('.ps-field').before(options);
+ function shippingOptions(){
+  const current=options.querySelector(':checked')?.value||'0';
+  options.innerHTML='<legend style="font-weight:700;color:#102a42;font-size:15px">'+t('Teslimat tercihin','Delivery preference')+'</legend><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0 10px">'+
+   modes.map((n,i)=>'<label style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #d7dfe7;border-radius:11px;min-height:66px;cursor:pointer;font-size:13px;font-weight:650"><input style="appearance:auto;width:16px;height:16px;accent-color:#e74b14;margin:0;padding:0" type="radio" name="pv3speed" value="'+i+'" '+(+current===i?'checked':'')+'>'+t(n,['Standard','Same day','Express'][i])+'</label>').join('')+'</div><div style="color:#506579;font-size:13px;line-height:1.5" aria-live="polite"></div>';
+  options.onchange=()=>{
+   const i=+options.querySelector(':checked').value;
+   options.querySelectorAll('label').forEach((l,j)=>{l.style.background=i===j?'#fff5ef':'white';l.style.borderColor=i===j?'#ee774a':'#d7dfe7'});
+   options.lastElementChild.textContent=[t('Uygun maliyet öncelikli.','Prioritise cost.'),t('Ödeme günü teslimat hedeflenir.','Delivery targeted for the day of payment.'),t('En erken uygun teslimat hedeflenir.','Prioritise earliest possible delivery.')][i]+' '+t('Süre ve ücret teklifinde netleşir. Değişiklikleri ödemeden önce inceleyebilirsin.','Review the proposed timing, cost and any changes before payment.');
+  };options.onchange()
+ }
+ const note=()=>psModel.delivery(routeData()[1],[val(delivery,'delivery_note'),'Teslimat tercihi: '+modes[+(options.querySelector(':checked')?.value||0)]].filter(Boolean).join('\n'));
  function itinerary(){
   const [day,time,dep]=routeData(),{minutes}=psModel.schedule(day,time,dep);
   const name=port.value.trim(),city=psModel.city(name),vessel=val(delivery,'vessel_name');
@@ -366,6 +381,10 @@ window.pvShop=(()=>{
   };
  }
  function checkout(refresh=false){
+  shippingOptions();
+  const departure=field(delivery,'pv_departure');
+  departure.required=true;
+  departure.labels[0].textContent=t('Ayrılış tarihi ve saati (ETD) *','Departure date and time (ETD) *');
   hidePorts();
   const today=psModel.today();
   field(delivery,'eta_date').min=today+'T00:00';
@@ -390,7 +409,7 @@ window.pvShop=(()=>{
   if(el.name==='imo_number'&&v&&!/^\d{7}$/.test(v))return t('IMO numarası 7 rakam olmalı.','Enter a 7-digit IMO number.');
   if(el.name==='product_url'&&psModel.url(v)===null)return t('http:// veya https:// ile başlayan bir bağlantı gir.','Enter a link starting with http:// or https://.');
   if(el.name==='description'&&description()?.length>2000)return t('Bağlantı ve not toplam 2.000 karakteri aşamaz.','Link and note can contain up to 2,000 characters combined.');
-  if(el.name==='delivery_note'&&note()?.length>1000)return t('Varış saatiyle birlikte not 1.000 karakteri aşamaz.','Note and arrival time must fit within 1,000 characters.');
+  if(el.name==='delivery_note'&&note()?.length>1000)return t('Varış saati ve teslimat tercihiyle birlikte not 1.000 karakteri aşamaz.','Note and arrival time must fit within 1,000 characters.');
   if(['eta_date','pv_departure'].includes(el.name)){
    const errors=psModel.schedule(...routeData()).errors;
    const code=errors[el.name]||(el.name==='eta_date'&&errors.eta_time);
