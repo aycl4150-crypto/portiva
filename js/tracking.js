@@ -1,5 +1,6 @@
 let currentShipShopOffer=null;
 async function decideShipShopQuote(decision){
+ if(decision==='accepted')return showShipDemoPayment();
   if(!currentShipShopOffer)return;
   const action=decision==='accepted'?'kabul':'ret';
   const offerAtClick=currentShipShopOffer;
@@ -87,7 +88,7 @@ function pmPaintDetail(data,switching=false,conversation=null){
  pmDetail={data,lang:pmText('tr','en')};
  prPayment=null;closeShipDemoPayment();
  result.innerHTML=renderTracking(data);
- window.pvOps?.order(result,no,data.status);
+ window.pvOps?.order(result,no,data.status);window.pvPort?.customer(result,data);
  pvProgress(data,false);
  if(TRACK_STATUS[data.status]?.step===7){
   for(const [selector,title] of [['.pm-products',pmText('Sipariş içeriği','Order items')],['.pm-route',pmText('Teslimat bilgileri','Delivery details')],['#shipPaymentTracking',pmText('Ödeme durumu','Payment status')]]){

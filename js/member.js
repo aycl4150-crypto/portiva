@@ -44,7 +44,7 @@ function paintBadges(){
  for(const [k,v,txt] of [['inbox',s.inbox,t('Okunmamış bildirim','Unread notifications')],['coupons',s.coupons,t('Kullanılabilir kupon','Available coupons')],['support',s.support,t('Yeni yanıt','New replies')],['prefs',deviceState==='blocked',t('Bildirim izni engellendi','Notifications blocked')]])
   badge(document.querySelector('[data-hub-key="'+k+'"]'),v,txt+(typeof v==='number'?' · '+v:''));
  const pts=document.querySelector('.crewAccount');
- if(pts&&s.points!=null)pts.textContent=t('PORTIVA Puanlarım','My PORTIVA points')+' · '+s.points+' P →';
+ if(pts&&s.points!=null)pts.textContent=t('Coin cüzdanım','Coin wallet')+' · '+s.points+' P →';
  if($('mbPending'))$('mbPending').textContent=s.pendingInvites??'—';
  if($('mbTotal'))$('mbTotal').textContent=s.invites==null?'—':s.invites+(s.pendingInvites||0);
  if($('mbInvites')&&s.invites!=null)$('mbInvites').textContent=s.invites;
@@ -173,7 +173,7 @@ async function locate(no){
  if(window.pvPayLoading)await window.pvPayLoading;
  if(pending!==state||!matches(no)||currentShipShopOffer?.request_no!==no)return;
  pending=null;
- const sel={pay:'.prTicket, .prBill',extra:'.pvExtra',waiting:'.pvExtra',quote:'.track-decision',delivery:'.pm-route',review:'#pvReview',case:'#poRequests',support:'#shipConversation'}[state.mode];
+ const sel={pay:'#shipDemoPayAction',extra:'.pvExtra',waiting:'.pvExtra',quote:'.track-decision',delivery:'.pm-route',review:'#pvReview',case:'#poRequests',support:'#shipConversation'}[state.mode];
  if(sel)requestAnimationFrame(()=>{if(currentShipShopOffer?.request_no===no&&$('trackingResult').getClientRects().length)focusAt($('trackingResult').querySelector(sel))})
 }
 async function repeat(no){
@@ -195,7 +195,7 @@ function adminOrder(no){
 }
 
 function offers(data,apply){
- const list=Object.entries(data.orders).filter(([,r])=>r.next==='pay').sort((a,b)=>Date.parse(b[1].created)-Date.parse(a[1].created));
+ const list=Object.entries(data.orders).filter(([,r])=>['pay','quote'].includes(r.next)).sort((a,b)=>Date.parse(b[1].created)-Date.parse(a[1].created));
  if(!list.length){
   const d=dialog(t('Kuponun hesabında hazır','Your coupon is ready'));
   const p=document.createElement('p');p.textContent=t('Şu anda ödemeye hazır bir siparişin yok. Teklifini onayladıktan sonra ödeme adımında kuponunu seçebilirsin.','There are no orders ready for payment. Accept a quote to use your coupon during checkout.');

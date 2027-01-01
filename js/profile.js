@@ -43,6 +43,8 @@ const profileUI=(()=>{
   const user=shipAccountUser,id=user?.id||null;
   if(id!==pvProfileOwner){pvProfileOwner=id;pvProfileActive=false;reset()}
   const a=avatar(user?.user_metadata||{}),el=$('pmInitial');
+  el.classList.toggle('pvx-loading',!!a);
+  if(a){const im=new Image();im.onload=im.onerror=()=>{if(a===avatar(user?.user_metadata||{}))el.classList.remove('pvx-loading')};im.src=a}
   el.style.backgroundImage=a?'url("'+a+'")':'';el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.textContent=a?'':$('pfLetters').textContent;
   localize();
  }

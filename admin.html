@@ -454,7 +454,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
 .extraFlag{display:inline-block;margin-left:10px;background:#fff0b7;color:#785009;padding:4px 9px;border-radius:8px;font-weight:700}
 .extraInline .combined{font-size:14px;margin:10px 0}
 .extraInline .item-desc{overflow-wrap:anywhere}
-</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"></head>
+</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"><link rel="stylesheet" href="assets/portiva-plus.css?v=p1"></head>
 
 <body>
 
@@ -734,7 +734,7 @@ async function showAdmin(){
  setActiveTab("overview",false,false);
  await loadRequests();
  void window.pvCenter?.refresh(true);
- await initializeManagement();window.pvOps?.start();void refreshApproaching();
+ await initializeManagement();window.pvOps?.start();window.pvPort?.admin();void refreshApproaching();
 
 }
 
@@ -1899,6 +1899,6 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
 
 })();
 </script>
-<script src="./js/crew-admin.js?v=wear1"></script><link rel="stylesheet" href="./assets/member.css?v=mb2"><script src="./js/member.js?v=mb2"></script><script src="./js/hub.js?v=mb2"></script><script src="./js/admin-center.js?v=mb2"></script><script src="./js/pv-ops.js?v=case3"></script></body>
+<script src="./js/crew-admin.js?v=wear1"></script><link rel="stylesheet" href="./assets/member.css?v=mb2"><script src="./js/member.js?v=p1"></script><script src="./js/hub.js?v=p1"></script><script src="./js/admin-center.js?v=mb2"></script><script src="./js/pv-ops.js?v=case3"></script><script src="js/portiva-plus.js?v=p1"></script></body>
 
 </html>

@@ -973,5 +973,35 @@ window.pvWear=(()=>{
    },true);
   }
  }
- return {packOther,matchProduct,shade,infer,parseChoices,describe,markup,sync,validate,restore,pack,query,rows,data,normalize,parseNote,guide,clean,encode,decode,t,classify,categoryFor};
+ const searchPool=[...profiles,...[['iş ayakkabısı','Work shoes'],['iş pantolonu','Work trousers'],['spor ayakkabı','Trainers'],['deri ceket','Leather jacket'],['sweatshirt','Sweatshirt'],['tişört','T-shirt'],['gömlek','Shirt'],['iç çamaşırı','Underwear'],['mont','Jacket'],['pantolon','Trousers'],['çorap','Socks']].map(names=>({cat:1,names,en:names[1]}))];
+ function distance(a,b){
+  if(Math.abs(a.length-b.length)>2)return 9;
+  const rows=[Array.from({length:b.length+1},(_,i)=>i)];
+  for(let i=1;i<=a.length;i++){
+   const row=rows[i]=[i];
+   for(let j=1;j<=b.length;j++){
+    row[j]=Math.min(rows[i-1][j]+1,row[j-1]+1,rows[i-1][j-1]+Number(a[i-1]!==b[j-1]));
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])row[j]=Math.min(row[j],rows[i-2][j-2]+1)
+   }
+  }
+  return rows[a.length][b.length]
+ }
+ function suggestions(q,en){
+  const key=clean(q);if(key.length<3||key.length>42)return [];
+  const out=[];
+  for(const p of searchPool){
+   const title=en?p.en:p.names[0];if(!title)continue;
+   let score=9;
+   for(const s of [...p.names,p.en]){
+    const word=clean(s);if(!word)continue;
+    if(word===key)score=0;
+    else if(word.startsWith(key))score=Math.min(score,1);
+    else if(word.includes(key))score=Math.min(score,2);
+    else if(key.length>=4&&distance(word,key)<=(key.length>=8?2:1))score=Math.min(score,3)
+   }
+   if(score<9&&!out.some(x=>x.title===title))out.push({title,cat:p.cat,score})
+  }
+  return out.sort((a,b)=>a.score-b.score||a.title.length-b.title.length).slice(0,3)
+ }
+ return {suggestions,packOther,matchProduct,shade,infer,parseChoices,describe,markup,sync,validate,restore,pack,query,rows,data,normalize,parseNote,guide,clean,encode,decode,t,classify,categoryFor};
 })();

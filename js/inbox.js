@@ -210,6 +210,7 @@ const pvInbox=(()=>{
     if(loaded&&signature===next)return;
     if(!loaded)status.replaceChildren();
     list=items(rows);paint();loaded=true;signature=next;
+    const id=window.pvPort?.takeEvent(),item=id&&list.find(v=>v.ids.includes(id));if(item?.target)void visit(item,null);
    }catch{
     if(!valid()||loaded||seq!==revision)return;
     status.replaceChildren();feed.replaceChildren();

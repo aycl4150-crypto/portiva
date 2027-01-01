@@ -115,12 +115,13 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
       items:uploaded
     };
     if(contactUser?.id!==shipAccountUser?.id||items.length!==cart.length||items.some((it,i)=>it!==cart[i]))throw new Error(pmText('Sepetin veya oturumun değişti. Tekrar kontrol et.','Your cart or session has changed. Review your items.'));
-    const {data,error} = await supabaseClient.rpc("pv_voyage_order", {p_payload:payload});
+    const attempt=await pvPort.attempt(payload,items,contactUser?.id);
+    const {data,error} = await supabaseClient.rpc("pv_safe_order", {p_payload:payload,p_token:attempt.token});
     if(contactUser?.id!==shipAccountUser?.id)return;
     if (error) throw new Error(pmText('Talep kaydedilemedi: ','Could not save your request: ') + error.message);
     const requestNo = typeof data === "string" ? data : data?.request_no;
     if (!requestNo) throw new Error("Talep numarası alınamadı. Yöneticiyle iletişime geç.");
-    pvPictures.remember(requestNo,items);
+    attempt.finish();pvPictures.remember(requestNo,items);
     void pvSaveContact(contactUser,payload);
     const completedItemTypes = cart.length;
     const completedQuantity = cart.reduce((sum,item)=>sum+item.quantity,0);

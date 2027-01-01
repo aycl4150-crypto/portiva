@@ -1,112 +1,141 @@
 let prPayment=null;
-async function prLoadPayment(action,no,phone,snapshot=null){
- const owner=shipAccountUser?.id,offer=currentShipShopOffer,t=pmText;
- if(!owner){action.textContent=t('Ödeme için giriş yapıp siparişi hesabına bağla.','Sign in and link your order to pay.');return}
- const args={p_request_no:no,p_phone:phone};
- action.textContent=t('Kuponlar kontrol ediliyor…','Checking coupons…');
- const current=()=>action.isConnected&&offer===currentShipShopOffer&&owner===shipAccountUser?.id;
- try{
-  const {data,error}=snapshot?{data:snapshot}:await supabaseClient.rpc('pv_demo_options',args);
-  if(!current())return;
-  if(error)throw error;
-  if(!data){action.textContent=t('Ödeme için siparişi hesabına bağla.','Link this order to your account to pay.');return}
-  action.liveState=JSON.stringify(data);
-  const due=Number(data.due),discount=Number(data.discount),list=data.coupons;
-  if(data.done){
-   const r=data.receipt;
-   action.innerHTML=`<b style="color:#17643a">✓ ${t('Demo ödeme tamamlandı','Demo payment completed')}</b>`+
-    (r?`<div class="prBill"><div>${t('Kupon indirimi','Coupon discount')} <b>−${trackMoney(r.discount)}</b></div><div>${t('Demo ödeme tutarı','Demo payment amount')} <b>${trackMoney(r.net)}</b></div></div>`:'');
-   void pvCrew.receipt(action,args,current);
-   return;
+const pvPayFlow=(()=>{
+ const page=()=>pmBy('shipDemoPayOverlay'),t=(tr,en)=>pmText(tr,en);
+ const save=p=>{
+  try{sessionStorage.setItem(p.key,JSON.stringify({id:p.id,points:p.points,gifts:p.gifts,token:p.token}));return true}catch{return false}
+ };
+ async function rpc(p,op){
+  const a={no:p.args.p_request_no,phone:p.args.p_phone,rev:p.offer.revision,coupon:p.id,points:p.points,
+   gifts:p.gifts,token:p.token,expected:p.net,earned:p.earned,giftpts:p.giftpts};
+  const req=supabaseClient.rpc('pv_secure_pay',{op,a});
+  const {data,error}=await (req.abortSignal&&AbortSignal.timeout?req.abortSignal(AbortSignal.timeout(22000)):req);
+  if(error||!data)throw error||Error();return data
+ }
+ function close(silent=false){
+  const el=page();if(!el||el.style.display==='none')return;
+  const p=el.pay;if(p?.busy&&p.current())return;
+  if(p){p.version++;p.surface=null;p.ready=false}
+  for(const child of el.locked||[])child.inert=false;el.locked=[];
+  el.pay=null;el.style.display='none';el.replaceChildren();
+  document.body.classList.remove('pvx-checkout','pvx-sending');
+  if(!silent)window.pvRoute?.schedule();
+  p?.action.querySelector('.pvx-go')?.focus({preventScroll:true})
+ }
+ function message(p,text){
+  if(!p.current())return;
+  const note=p.action.querySelector('.pvx-note');if(note){note.textContent=text;note.hidden=false;note.scrollIntoView({block:'center'})}
+ }
+ async function settle(p,send=false){
+  if(p.busy||!p.current()||!p.token)return;
+  p.busy=true;document.body.classList.add('pvx-sending');p.action.inert=true;
+  const reject=p.action.closest('.track-decision')?.querySelector('.track-reject');if(reject)reject.disabled=true;
+  const el=p.surface;
+  if(el){el.querySelector('.pvx-content').inert=true;el.querySelector('.pvx-back').disabled=true;
+   const b=el.querySelector('[data-demo-submit]');b.disabled=true;b.textContent=t('Kontrol ediliyor…','Checking…')}
+  let result;
+  try{
+   if(send)result=await rpc(p,'finish');
+  }catch{}
+  if(!result?.done){try{result=await rpc(p,'status')}catch{}}
+  p.busy=false;p.action.inert=false;document.body.classList.remove('pvx-sending');
+  if(!p.current()||p!==prPayment)return;
+  if(typeof result?.done==='boolean'){p.token=null;save(p)}
+  if(result?.done){
+   try{sessionStorage.removeItem(p.key)}catch{}
+   if(el){el.innerHTML=`<div class="pvx-done" role="status"><span>✓</span><strong>${t('Demo ödeme tamamlandı','Demo payment complete')}</strong>${t('Sipariş takibine dönüyorsun.','Returning to your order.')}</div>`;await new Promise(r=>setTimeout(r,850))}
+   if(!p.current()||p!==prPayment)return;
+   close();p.action.inert=true;await window.pvLookup();window.pvMember?.sync(true);return
   }
-  if(!(due>0)){action.textContent=t('Ödenecek tutar kalmadı.','No remaining balance.');return}
-  let coupon=null;
-  const pay={saving:discount,args,offer,current,owner,net:due,id:null,action};
-  prPayment=pay;
-  action.innerHTML=(list.length?`<div class="prTicket">
-   <div class="prHead"><b>${t('İndirim kuponlarım','My coupons')} · ${list.length}</b><span>${t('%10 indirim','10% off')}</span></div>
-   <div class="prPick"><select aria-label="${t('Kupon seç','Select coupon')}"></select><button type="button"></button></div>
-   <small>${t('Ödeme başına bir kupon kullanabilirsin. Kuponun yalnızca demo ödeme tamamlandığında kullanılır.','One coupon per payment. It is used only when demo payment is complete.')}</small>
-  </div>`:'')+`<div class="prBill" aria-live="polite"></div><button type="button" class="track-accept">${t('Ödeme Yap (Demo)','Pay Now (Demo)')}</button>`;
-  const pick=action.querySelector('.prPick select'),toggle=action.querySelector('.prPick button');
-  const render=()=>{
-   pay.net=coupon?Math.round((due-discount)*100)/100:due;pay.id=coupon?.id||null;
-   if(pick){
-    pick.disabled=!!coupon;toggle.textContent=coupon?t('Kaldır','Remove'):t('Uygula','Apply');
-    toggle.setAttribute('aria-pressed',String(!!coupon));window.pvRoute?.rememberView();
+  close();const go=p.action.querySelector('.pvx-go');
+  go.textContent=p.token?t('Ödeme durumunu kontrol et','Check payment status'):p.label;
+  const group=p.action.closest('.track-decision');
+  if(group?.querySelector('.track-reject'))group.querySelector('.track-reject').disabled=!!p.token;
+  message(p,p.token?t('Ödeme sonucu henüz doğrulanamadı. Yeniden ödeme yapılmayacak.','Payment not confirmed. No automatic retry.'):t('Ödeme tamamlanmadı. Kuponun ve Coin’lerin kullanılmadı.','Payment incomplete. Your coupon and Coins were not spent.'));
+  if(!p.token&&!p.action.querySelector('.pvExtra'))void pvCrew.extraOrder(p)
+ }
+ async function load(action,no,phone,snapshot){
+  const owner=shipAccountUser?.id,offer=currentShipShopOffer,args={p_request_no:no,p_phone:phone};
+  const current=()=>action.isConnected&&offer===currentShipShopOffer&&owner===shipAccountUser?.id;
+  if(!owner){action.textContent=t('Ödeme için giriş yap ve siparişi hesabına bağla.','Sign in and link your order to pay.');return}
+  action.innerHTML='<div class="pvx-skel"></div>';
+  if(pmDetail.data.quote_decision==='accepted'){
+   const {data,error}=snapshot?{data:snapshot}:await supabaseClient.rpc('pv_demo_options',args);
+   if(!current())return;
+   if(error||!data){action.textContent=t('Durum alınamadı. Siparişi yenile.','Refresh to verify status.');return}
+   action.liveState=JSON.stringify(data);
+   if(data.done){
+    const r=data.receipt;
+    action.innerHTML=`<b style="color:#11674e">✓ ${t('Demo ödeme tamamlandı','Demo payment completed')}</b><div class="prBill">${r?.discount?`<div>${t('Kupon indirimi','Coupon')} <b>−${trackMoney(r.discount)}</b></div>`:''}<div>${trackMoney(r?.net||0)}</div></div>`;
+    void pvCrew.receipt(action,args,current);return
    }
-   action.querySelector('.prBill').innerHTML=(coupon?`<div>${t('Kalan tutar','Balance')} <b>${trackMoney(due)}</b></div><div class="prSaving">${t('Kupon indirimi (%10)','Coupon discount (10%)')} <b>−${trackMoney(discount)}</b></div>`:'')+`<div>${t('Ödenecek tutar','Amount due')} <b>${trackMoney(pay.net)}</b></div>`;
-   pay.preview=pvCrew.preview(pay);
+  }
+  const key=['pv:pay',owner,no,offer.revision].join(':');let draft={};
+  try{draft=JSON.parse(sessionStorage.getItem(key))||{}}catch{}
+  const label=pmDetail.data.quote_decision==='accepted'?t('Ödemeye geç','Continue to payment'):t('Teklifi onayla ve ödemeye geç','Accept and continue to payment');
+  const p=prPayment={action,args,offer,key,owner,current,label,version:0,id:window.pvMember?.useCoupon(no)||draft.id||null,points:draft.points||0,gifts:draft.gifts||[],token:draft.token||null};
+  action.innerHTML=`<p class="pvx-note" role="status" hidden></p><button type="button" class="track-accept pvx-go">${label}</button>`;
+  action.querySelector('.pvx-go').onclick=()=>show();
+  if(p.token)await settle(p);else await pvCrew.extraOrder(p)
+ }
+ function show(){
+  const p=prPayment;if(!p?.current()||p.busy||p.extraPending||p.surface)return;
+  if(!navigator.onLine&&!p.token){message(p,t('Ödemeye geçmek için bağlantını kontrol et.','Reconnect to continue.'));return}
+  if(p.token)return settle(p);
+  const el=page(),d=pmDetail.data,esc=v=>escapeHTML(String(v??''));
+  window.pvRoute?.remember();el.pay=p;p.surface=el;
+  el.innerHTML=`<div class="pvx-top"><div><button class="pvx-back" aria-label="${t('Siparişe dön','Back to order')}"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><img src="assets/ui/image-06.svg" alt="PORTIVA"><span>Demo</span></div></div>
+  <div class="pvx-content"><div class="pvx-title"><h1 id="pvPayTitle">${t('Ödeme','Payment')}</h1><span>#${esc(d.request_no)}</span></div>
+  <div class="pvx-grid"><div>
+   <details class="pvx-box"><summary>${esc([d.vessel_name,d.delivery_port].filter(Boolean).join('  ·  '))} <small>${d.items?.length||0} ${t('ürün','items')}</small></summary>
+   ${(d.items||[]).map(i=>`<div class="pvx-line">${esc(i.product_name||i.name)} <b>× ${esc(i.quantity)}</b></div>`).join('')}</details>
+   <div class="pvx-box pvx-ticket"><label for="pvxCoupon">${t('İndirim kuponu','Discount coupon')}</label><select id="pvxCoupon" disabled><option>…</option></select></div>
+   <section class="crewPay" aria-live="polite"></section>
+  </div><div>
+   <div class="pvx-box"><strong>${t('Ödeme yöntemi','Payment method')}</strong><div class="pvx-card"><i></i><div>PORTIVA ${t('test kartı','test card')}<small>••••   ••••   ••••   4242</small></div><b>✓</b></div>
+   <small>${t('Bu bir demo işlemidir. Gerçek ödeme alınmaz.','Simulation only. No real payment is taken.')}</small></div>
+   <div class="pvx-box"><strong>${t('Ödeme özeti','Payment summary')}</strong><div class="prBill"><div class="pvx-skel"></div></div></div>
+  </div></div></div>
+  <div class="pvx-foot"><div><button class="pvx-price"><small>${t('Ödenecek tutar','Total due')} ↗</small><strong>…</strong></button><button type="button" class="track-accept" data-demo-submit disabled>${t('Demoyu tamamla','Complete demo')} →</button></div></div>`;
+  el.locked=[...document.body.children].filter(x=>!x.inert&&x!==el&&!x.contains(el)&&x.matches('header,main,footer'));
+  for(const child of el.locked)child.inert=true;
+  document.body.classList.add('pvx-checkout');el.style.display='flex';window.pvRoute?.schedule();
+  const q=s=>el.querySelector(s),pick=q('#pvxCoupon'),bill=q('.prBill');
+  q('.pvx-back').onclick=()=>close();q('.pvx-back').focus();q('.pvx-content').scrollTop=0;
+  q('.pvx-price').onclick=()=>bill.scrollIntoView({block:'center'});
+  el.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){
+   const all=[...el.querySelectorAll('button,select,input,summary')].filter(x=>!x.disabled&&x.offsetWidth);
+   if(e.target===(e.shiftKey?all[0]:all.at(-1))){e.preventDefault();(e.shiftKey?all.at(-1):all[0])?.focus()}
+  }};
+  p.calculate=async()=>{pick.disabled=true;save(p);q('.pvx-price strong').textContent='…';bill.innerHTML='<div class="pvx-skel"></div>';const data=await rpc(p,'preview');if(data.done&&p.surface&&p.current()){close();void window.pvLookup()}return data};
+  p.problem=()=>{
+   if(!p.surface)return;
+   if(!navigator.onLine){close();message(p,t('Bağlantın kesildi. Seçimlerin korundu.','Offline. Choices saved.'));return}
+   bill.textContent=t('Tutar doğrulanamadı.','Total unavailable.');const panel=q('.crewPay');panel.textContent=t('Kontrol edilemedi. Bağlantını ve teklifin geçerliliğini kontrol et. ','Check your connection and quote validity. ');
+   const retry=document.createElement('button');retry.textContent=t('Tekrar dene','Retry');retry.onclick=()=>pvCrew.preview(p);panel.append(retry);
+   if(p.id||p.points){const clear=document.createElement('button');clear.textContent=t('İndirimleri sıfırla','Reset discounts');clear.onclick=()=>{p.id=null;p.points=0;pvCrew.preview(p)};panel.append(clear)}
   };
-  if(pick){
-   list.forEach((c,i)=>pick.add(new Option((c.kind==='campaign'?t('Kampanya','Campaign'):c.kind==='welcome'?t('Hoş geldin','Welcome'):t('Referans','Referral'))+' · '+(i+1),c.id)));
-   toggle.onclick=()=>{action.querySelector('[role=alert]')?.remove();pay.points=0;coupon=coupon?null:list[pick.selectedIndex];render()};
-  }
-  const selected=window.pvMember?.useCoupon(no);
-  if(selected){
-   coupon=list.find(x=>x.id===selected)||null;
-   if(coupon&&pick)pick.value=selected;
-   else{const note=document.createElement('p');note.role='alert';note.textContent=t('Seçtiğin kupon artık kullanılamıyor. Tutarı kontrol et.','Coupon no longer available. Review your total.');action.prepend(note)}
-  }
-  render();await pay.preview;
-  if(current()&&pay===prPayment)await pvCrew.extraOrder(pay);
-  action.querySelector('.track-accept').onclick=()=>{if(current()&&pay===prPayment)showShipDemoPayment()};
- }catch{
-  if(!current())return;
-  action.textContent=t('Ödeme bilgileri yüklenemedi. ','Payment details unavailable. ');
-  const b=document.createElement('button');b.type='button';b.textContent=t('Tekrar dene','Retry');
-  b.onclick=()=>prLoadPayment(action,no,phone);action.append(b);
+  p.repaint=r=>{
+   save(p);pick.replaceChildren(new Option(r.coupons.length?t('Kupon seç','Select coupon'):t('Kullanılabilir kupon yok','No coupons available'),''));
+   r.coupons.forEach((c,i)=>pick.add(new Option((c.kind==='campaign'?t('Kampanya','Campaign'):c.kind==='welcome'?t('Hoş geldin','Welcome'):t('Referans','Referral'))+' '+(i+1)+' · %10',c.id)));
+   pick.value=p.id||'';pick.disabled=!r.coupons.length;
+   pick.onchange=()=>{p.id=pick.value||null;p.points=0;pvCrew.preview(p)};
+   const line=(k,v,save=false)=>`<div class="pvx-line${save?' pvx-minus':''}">${k}<b>${save?'−':''}${trackMoney(v)}</b></div>`;
+   bill.innerHTML=line(t('Ara toplam','Subtotal'),r.due)+(p.id?line(t('Kupon indirimi','Coupon'),r.discount,true):'')+(p.points?line('PORTIVA Coin',p.points,true):'')+(p.gifts.length?line(t('Hediye','Gifts')+' × '+p.gifts.length+' · '+p.giftpts+' P',0):'')+line(t('Toplam','Total'),p.net);
+   q('.pvx-price strong').innerHTML=trackMoney(p.net)
+  };
+  q('[data-demo-submit]').onclick=()=>{
+   if(!p.ready||p.busy||p.token||!p.current())return;
+   if(!navigator.onLine){close();message(p,t('Çevrimdışısın. Seçimlerin korundu.','Offline. Choices saved.'));return}
+   p.token=crypto.randomUUID();
+   if(!save(p)){p.token=null;close();message(p,t('Devam etmek için tarayıcı depolamasına izin ver.','Allow browser storage to continue.'));return}
+   void settle(p,true)
+  };
+  p.preview=pvCrew.preview(p)
  }
-}
-
-function showShipDemoPayment(){
- if(!prPayment?.current()||prPayment.extraPending||!prPayment.ready)return;
- pmBy('prAmount').innerHTML=pmText('Ödenecek tutar','Amount due')+'<b>'+trackMoney(prPayment.net)+'</b>';
- pvCrew.summary(pmBy('prAmount'),prPayment);
- const english=shipLang==='en';
- const overlay=document.getElementById('shipDemoPayOverlay');
- if(!overlay)return;
- overlay.querySelector('[data-demo-title]').textContent=english?'Demo Card Payment':'Demo Kart Ödemesi';
- overlay.querySelector('[data-demo-notice]').textContent=english?'TEST SCREEN ONLY — No real payments. Do not enter real card information. The values below are fixed examples.':'YALNIZCA TEST EKRANI — Gerçek ödeme alınmaz. Gerçek kart bilgilerinizi girmeyin. Aşağıdaki değerler sabit örnektir.';
- overlay.querySelector('[data-demo-submit]').textContent=english?'Simulate Payment':'Ödemeyi Simüle Et';
- overlay.querySelector('[data-demo-number]').textContent=english?'Card Number':'Kart Numarası';
- overlay.querySelector('[data-demo-name]').textContent=english?'Name on Card':'Kart Üzerindeki İsim';
- overlay.querySelector('[data-demo-expiry]').textContent=english?'Expiry Date':'Son Kullanma Tarihi';
- overlay.querySelector('[data-demo-cvv]').textContent=english?'Security Code (CVV)':'Güvenlik Kodu (CVV)';
- overlay.querySelector('[data-demo-result]').textContent='';
- window.pvRoute?.remember();overlay.style.display='flex';window.pvRoute?.schedule();
-}
-function closeShipDemoPayment(){window.pvRoute?.schedule();document.getElementById('shipDemoPayOverlay').style.display='none';}
-async function simulateShipDemoPayment(){
- const english=shipLang==='en';
- const output=document.querySelector('#shipDemoPayOverlay [data-demo-result]');
- const btn=document.querySelector('#shipDemoPayOverlay [data-demo-submit]');
- const pay=prPayment;
- if(!pay?.current()||!pay.ready||btn.disabled)return;
- btn.disabled=true;
- try{
-  const {data,error}=await pvCrew.finish(pay);
-  if(!pay.current()||prPayment!==pay)return;
-  if(error||!data?.ok)throw error;
-  const prep=await supabaseClient.rpc('pv_auto_prepare',{p_no:pay.args.p_request_no});
-  if(prep.error)console.warn('Hazırlık senkronizasyonu:',prep.error.message);
-  prPayment=null;
-  output.textContent=pmText('Demo ödeme tamamlandı. Gerçek para tahsil edilmedi.','Demo payment completed. No real money was charged.');
-  pay.action.textContent=output.textContent;
-  closeShipDemoPayment();
-  void prLoadPayment(pay.action,pay.args.p_request_no,pay.args.p_phone);
-  void loadShipPaymentTracking(pay.args.p_request_no,pay.args.p_phone);
- }catch(err){
-  if(pay.current()&&prPayment===pay){
-   prPayment=null;closeShipDemoPayment();
-   await prLoadPayment(pay.action,pay.args.p_request_no,pay.args.p_phone);
-   if(pay.current()&&prPayment?.action===pay.action){
-    const note=document.createElement('small');note.role='alert';note.style.color='#a23314';
-    note.textContent=pmText('Ödeme tamamlanamadı. Stok, puan ve kupon bilgilerini kontrol edip tekrar seç.','Payment failed. Check the refreshed amount and coupon selection.');
-    pay.action.prepend(note);
-   }
-  }
- }
- finally{btn.disabled=false;}
-}
+ addEventListener('online',()=>{if(prPayment?.current()&&prPayment.token)void settle(prPayment)});
+ return {show,close,load}
+})();
+function prLoadPayment(...a){return pvPayFlow.load(...a)}
+function showShipDemoPayment(){return pvPayFlow.show()}
+function closeShipDemoPayment(silent=false){pvPayFlow.close(silent)}
 

@@ -6,7 +6,8 @@
  const ms=inboxStyle.cloneNode();ms.href='assets/member.css?v=mb2';document.head.append(ms);
  const shop=ms.cloneNode();shop.href='assets/shopping.css?v=shop2';document.head.append(shop);
  const clothing=shop.cloneNode();clothing.href='assets/wear.css?v=voyage3';document.head.append(clothing);
- const pages=['cerceve',...["giris", "profil", "siparislerim", "siparis-bagla", "odeme", "ana", "siparis-olustur", "urun", "sepetim", "teslimat", "basarili", "siparis-takip", "hesabim"]], scripts=["portiva-config.js", "vendor/supabase.js", "js/phone-setup.js", "js/payment-status.js", "js/backend.js", "js/wear.js?v=voyage3", "js/product-images.js?v=voyage3", "js/catalog.js?v=voyage3", "js/cart.js?v=voyage3", "js/offers.js?v=wear1", "js/payment.js?v=mb2", "js/tracking.js?v=voyage3", "js/account.js?v=mb2", "js/profile.js?v=mb2", "js/referral.js?v=ref24", "js/auth.js?v=wear1", "js/languages.js", "js/orders.js?v=mb2", "js/storefront.js?v=voyage3", "js/names.js", "js/password.js", "js/confirmation.js", "js/sync.js?v=mb2", "js/drafts.js?v=shop2", "js/inbox.js?v=ref24","js/member.js?v=ref24","js/hub.js?v=mb2","js/crew.js?v=wear1","js/pv-ops.js?v=case3","js/shopping.js?v=voyage3","js/router.js?v=mb2"];
+ const plus=shop.cloneNode();plus.href='assets/portiva-plus.css?v=p1';document.head.append(plus);
+ const pages=['cerceve',...["giris", "profil", "siparislerim", "siparis-bagla", "odeme", "ana", "siparis-olustur", "urun", "sepetim", "teslimat", "basarili", "siparis-takip", "hesabim"]], scripts=["portiva-config.js", "vendor/supabase.js", "js/phone-setup.js", "js/payment-status.js", "js/backend.js", "js/wear.js?v=p1", "js/product-images.js?v=voyage3", "js/catalog.js?v=p1", "js/cart.js?v=p1", "js/offers.js?v=p1", "js/payment.js?v=p1", "js/tracking.js?v=p1", "js/account.js?v=p1", "js/profile.js?v=p1", "js/referral.js?v=p1", "js/auth.js?v=p1", "js/languages.js", "js/orders.js?v=p1", "js/storefront.js?v=p1", "js/names.js", "js/password.js", "js/confirmation.js", "js/sync.js?v=p1", "js/drafts.js?v=p1", "js/inbox.js?v=p1","js/member.js?v=p1","js/hub.js?v=p1","js/crew.js?v=p1","js/pv-ops.js?v=case3","js/shopping.js?v=p1","js/portiva-plus.js?v=p1","js/router.js?v=p1"];
  window.pvEnglishLink=document.documentElement.lang==='en';
  const saved=localStorage.getItem('shipshop_language');
  window.pvInitialLang=window.pvEnglishLink?'en':['tr','en'].includes(saved)?saved:/^tr(-|$)/i.test(navigator.language||'tr')?'tr':'en';
@@ -26,7 +27,7 @@
    return res.json();
   }));
   const [strings,templates]=await Promise.all([locales,Promise.all(pages.map(async key=>{
-   const res=await fetch('pages/'+key+'.html?v=shop2',{signal:AbortSignal.timeout?.(20000)});
+   const res=await fetch('pages/'+key+'.html?v=p1',{signal:AbortSignal.timeout?.(20000)});
    if(!res.ok)throw Error(key);
    return [key,await res.text()];
   }))]);

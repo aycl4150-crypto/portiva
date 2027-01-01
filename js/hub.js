@@ -43,7 +43,7 @@ async function enablePush(){
    worker?.addEventListener('statechange',check);check()
   })
  }catch{problem('Bildirim bileşeni başlatılamadı. Sayfayı yenileyip tekrar dene.','Could not start notifications. Reload and try again.')}
- let sub;
+ reg.active?.postMessage({pvLang:txt('tr','en')});let sub;
  try{
   sub=await reg.pushManager.getSubscription();
   const existing=sub?.options?.applicationServerKey;
@@ -122,6 +122,7 @@ async function enablePush(){
     if(!supported())return;
     if(Notification.permission==='granted'){
      const reg=await navigator.serviceWorker.getRegistration(new URL('pv-notify/'+role+'/',appRoot).href);
+     if(reg){reg.active?.postMessage({pvLang:txt('tr','en')});void reg.update().catch(()=>{})}
      const sub=await reg?.pushManager?.getSubscription();
      if(sub){
       const {data,error}=await api.rpc('pv_device_enabled',{p_role:role,p_endpoint:sub.endpoint});
@@ -430,7 +431,7 @@ async function sync(){
   if(rev===null||!dirty){
    if(rev!==null){const remote=await rpc('revision');if(seq!==epoch||remote===rev)return}
    const r=await rpc('cart');if(seq!==epoch)return;
-   if(r.rev===rev)return;
+   if(r.rev===rev&&!dirty)return;
    if(dirty&&r.rev>0&&sessionStorage.getItem('pvRev:'+owner)!==String(r.rev)){conflict(r);return}
    if(!dirty){if(!cart.length&&!r.items.length){rev=r.rev;return}await apply(r);return}
    rev=r.rev;

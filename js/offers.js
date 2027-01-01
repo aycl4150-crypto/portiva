@@ -73,7 +73,7 @@ function trackDecisionPanel(request){
     return `<div class="track-decision"><b>Teklifi reddettin.</b><small><span>Yeni teklif için son süre:</span> ${end&&!isNaN(end.getTime())?escapeHTML(end.toLocaleString(shipLang === "en" ? "en-GB" : "tr-TR")):"24 saat"}. <span>Yeni teklif gelmezse talep otomatik silinir.</span></small></div>`;
   }
   if(request.status!=="Fiyatlandırıldı" || !Number.isInteger(Number(request.quote_revision)))return "";
-  return `<div class="track-decision"><b>Bu fiyat teklifini onaylıyor musun?</b><small>Karar vermeden önce ürünlerin satış fiyatlarını ve toplam tutarı kontrol et.</small><div class="track-decision-actions"><button type="button" class="track-accept" onclick="decideShipShopQuote('accepted')">Teklifi Kabul Et</button><button type="button" class="track-reject" onclick="decideShipShopQuote('rejected')">Teklifi Reddet</button></div><div class="track-decision-result" id="trackDecisionMessage" role="status"></div></div>`;
+  return `<div class="track-decision"><b>${shipLang==='en'?'Review your quote':'Teklifini incele'}</b><small>${shipLang==='en'?'The quote is accepted when demo payment is complete.':'Teklifin demo ödeme tamamlandığında kesinleşir.'}</small><div id="shipDemoPayAction" data-no-translate></div><div class="track-decision-actions"><button type="button" class="track-reject" onclick="decideShipShopQuote('rejected')">${shipLang==='en'?'Decline quote':'Teklifi reddet'}</button></div><div class="track-decision-result" id="trackDecisionMessage" role="status"></div></div>`;
 }
 
 // Demo only: never request, transmit or store actual payment card credentials.

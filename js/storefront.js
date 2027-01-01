@@ -148,7 +148,11 @@ function suggest(){
   cats.forEach((cat,i)=>{
    if(n && match(cat,englishCats[i])) addOption(categoryText(i),()=>draft(i),pic(i),label('Kategori','Category'));
   });
+  for(const hit of pvWear.suggestions(q,shipLang==='en')){
+   if(rows.length<6)addOption(hit.title,()=>draft(hit.cat,hit.title),pic(hit.cat),hit.score===3?label('Bunu mu aradın?','Did you mean?'):categoryText(hit.cat))
+  }
   for(const [i,item] of items.entries()){
+   if(rows.some(r=>r.el.querySelector('span')?.textContent===itemText(i)))continue;
    if(rows.length>=6)break;
    if(!n || match(item[0],item[1],item[3]))addOption(itemText(i),()=>requestItem(i),pic(i,'prod'),categoryText(item[2]));
   }

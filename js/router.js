@@ -148,16 +148,10 @@ window.pvRoute=(()=>{
      $('trackingNumber').value=data.request_no;$('trackingPhone').value=data.phone;
      await window.pvLookup();
      if(turn!==seq)return;
-     if((page==='odeme'||data.choice)&&currentShipShopOffer){
+     if(page==='odeme'&&currentShipShopOffer){
       await window.pvPayLoading;
       if(turn!==seq)return;
-      const sel=document.querySelector('.prPick select');
-      if(data.choice&&sel&&[...sel.options].some(o=>o.value===data.choice)){
-       sel.value=data.choice;document.querySelector('.prPick button').click();
-      }
-      if(prPayment?.preview)await prPayment.preview;
-     if(turn!==seq)return;
-     if(page==='odeme'&&prPayment&&(!data.choice||prPayment.id===data.choice))showShipDemoPayment();
+      if(prPayment)showShipDemoPayment();
      }
      break;
     }
@@ -207,13 +201,13 @@ window.pvRoute=(()=>{
  addEventListener('pagehide',()=>{remember();rememberView()});
  addEventListener('popstate',e=>{
   if(!ready||location.hash)return;
-  if(document.body.classList.contains('pv-sending')){
+  if(document.body.matches('.pv-sending,.pvx-sending')){
    history.pushState(current,'',current.path);return;
   }
   anim?.skipTransition?.();
   const back=(e.state?.index||0)<(current?.index||0);
   if(current?.page==='odeme'&&e.state?.page==='siparis-detayi'&&pmDetail&&currentShipShopOffer){
-   current=e.state;$('shipDemoPayOverlay').style.display='none';rememberView();title();return;
+   current=e.state;closeShipDemoPayment(true);rememberView();title();return;
   }
   restore(identify(),e.state,back);
  });

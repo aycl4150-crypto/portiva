@@ -38,11 +38,19 @@ async function store(){
   d={...d,products:[...d.products,{sku:'neck',price:350,pts:175,available:false,pendingSetup:true}]};
  }
  if(user){
-  add(wallet,'small',t('Kullanılabilir puan','Available points'));add(wallet,'strong',d.balance+' P');add(wallet,'span',d.pending+' P '+t('teslimat bekliyor','pending delivery'));
+  wallet.classList.add('pvx-wallet');
+  add(wallet,'small',t('PORTIVA Coin · Kullanılabilir','PORTIVA Coin · Available'));
+  btn(wallet,t('Hediyelerime göz at →','See available gifts →'),()=>{filter.value='mine';paint();tools.scrollIntoView({block:'center'})});
+  add(wallet,'strong',d.balance+' P');add(wallet,'span',d.pending+' P '+t('teslimat bekliyor','pending delivery'));
   const log=add(root,'details','','crewLog');add(log,'summary',t('Puan hareketlerim','My points history'));
   if(!d.history?.length)add(log,'p',t('Henüz puan hareketin yok.','No points activity yet.'));
+  const tabs=add(log,'nav','','pvx-tabs'),empty=add(log,'p',t('Bu grupta hareket yok.','No matching activity.'));empty.hidden=true;
+  if(d.history?.length)for(const [label,state] of [[t('Tümü','All'),'all'],[t('Teslim edildi','Delivered'),'paid'],[t('Bekleyen','Pending'),'pending'],[t('İptal','Cancelled'),'cancel']]){
+   const b=btn(tabs,label,()=>{let seen=0;for(const el of log.querySelectorAll('[data-coin]')){el.hidden=state!=='all'&&el.dataset.coin!==state;if(!el.hidden)seen++}empty.hidden=!!seen;for(const x of tabs.children)x.setAttribute('aria-pressed',String(x===b))});
+   b.setAttribute('aria-pressed',String(state==='all'))
+  }
   for(const h of d.history||[]){
-   const row=add(log,'div');add(row,'strong',h.num+' · '+(h.voided?t('İptal','Cancelled'):h.delivered?t('Teslim edildi','Delivered'):t('Bekliyor','Pending')));
+   const row=add(log,'div');row.dataset.coin=h.voided?'cancel':h.delivered?'paid':'pending';add(row,'strong',h.num+' · '+(h.voided?t('İptal','Cancelled'):h.delivered?t('Teslim edildi','Delivered'):t('Bekliyor','Pending')));
    add(row,'span','+'+h.earned+' P   /   −'+(h.spent+h.giftpts)+' P');
    if(h.gifts.length)add(row,'small',h.gifts.map(name).join(', '));
    if(!h.voided&&h.expires&&h.leftpts>0)add(row,'small',t('Son kullanım ','Expires ')+new Date(h.expires).toLocaleDateString(t('tr-TR','en-GB')));
@@ -74,6 +82,7 @@ async function store(){
    }refresh()
   });
   if(!grid.children.length)add(grid,'p',t('Bu filtreye uygun ürün yok.','No matching products.'));
+
  }filter.onchange=paint;paint();
  add(root,'p',t('Görseller temsilidir. TL ile eklediğin ürünler için son fiyat teklifinde belirtilir. Ücretsiz ürünleri teklifini onayladıktan sonra ödeme bölümünde seçebilirsin.','Illustrative images. Cash prices are confirmed in your quote. Choose free gifts after accepting your quote.'),'crewNote');
  if(user)btn(root,t('Siparişlerime git','My orders'),()=>showShipAccount(),'crewOrders')
@@ -83,7 +92,7 @@ let prior='';
 function refreshUser(){
  const key=shipLang+shipAccountUser?.id;if(prior===key)return;prior=key;
  nav.querySelector('span').textContent=t('PORTIVA Mağazası','PORTIVA Store');
- entry.textContent=t('PORTIVA Puanlarım →','My PORTIVA points →');
+ entry.textContent=t('Coin cüzdanım →','Coin wallet →');
  if(root.style.display==='block')store();else root.replaceChildren()
 }
 new MutationObserver(refreshUser).observe(pmBy('shipMemberEmail'),{childList:true});refreshUser();
@@ -123,21 +132,21 @@ function giftGoals(panel,d,pay,left){
  return true
 }
 async function preview(pay){
- const a=pay.action,n=pay.version=(pay.version||0)+1;
+ const a=pay.surface||pay.action,n=pay.version=(pay.version||0)+1;
  pay.ready=false;const go=a.querySelector('.track-accept');go.disabled=true;
  let panel=a.querySelector('.crewPay');if(!panel){panel=document.createElement('div');panel.className='crewPay';a.querySelector('.prBill').before(panel)}
  panel.textContent=t('Puanlar hesaplanıyor…','Checking points…');
  pay.points=pay.points||0;pay.gifts=pay.gifts||[];
  const valid=()=>pay.current()&&pay===prPayment&&n===pay.version;
  let d;
- try{d=await read('preview',args(pay));if(d.net==null)throw Error()}
- catch{if(!valid())return;panel.textContent=t('Puan bilgisi doğrulanamadı. ','Could not verify points. ');btn(panel,t('Yenile','Retry'),()=>prLoadPayment(a,pay.args.p_request_no,pay.args.p_phone));return}
+ try{d=await pay.calculate();if(d.net==null)throw Error()}
+ catch{if(!valid())return;if(pay.problem)return pay.problem();panel.textContent=t('Puan bilgisi doğrulanamadı. ','Could not verify points. ');btn(panel,t('Yenile','Retry'),()=>prLoadPayment(a,pay.args.p_request_no,pay.args.p_phone));return}
  if(!valid())return;
  pay.net=Number(d.net);pay.earned=d.earned;pay.ready=true;go.disabled=false;
  const pool=d.balance-pay.points+d.earned;
  function paint(){
   panel.replaceChildren();
-  const head=add(panel,'div','','crewLine');add(head,'strong','PORTIVA Puan');add(head,'b',d.balance+' P');
+  const head=add(panel,'div','','crewLine');add(head,'strong','PORTIVA Coin');add(head,'b',d.balance+' P');
   if(d.limit){
    const controls=add(panel,'div','','crewInput');const field=add(controls,'input');field.type='number';field.min=10;field.max=d.limit;field.step=1;field.inputMode='numeric';field.ariaLabel=t('Kullanılacak puan','Points to apply');field.value=pay.points||d.limit;field.disabled=!!pay.points;field.required=true;
    btn(controls,pay.points?t('Kaldır','Remove'):t('Puan kullan','Apply points'),()=>{if(!pay.points&&!field.reportValidity())return;pay.points=pay.points?0:Number(field.value);preview(pay)});
@@ -159,6 +168,7 @@ async function preview(pay){
    if(count===4){more=add(panel,'details','','crewAll');more.open=!!pay.moreGifts;moreLabel=add(more,'summary');more.ontoggle=()=>{if(more.isConnected)pay.moreGifts=more.open}}
    const row=add(more||panel,'div','','crewGift');img(row,i);const text=add(row,'div');add(text,'strong',name(id));const cost=add(text,'small',r.pts+' P · 0 TL');
    if(!chosen&&id==='shirt')size(text,rows,v=>{r=v;cost.textContent=v.pts+' P · 0 TL'});else if(id==='shirt')add(text,'small',chosen.slice(6));
+   if(!chosen&&pay.gifts.length>=7){add(text,'small',t('En fazla 7 farklı hediye','Up to 7 different gifts'));return}
    btn(row,chosen?t('Çıkar','Remove'):t('Ekle','Add'),()=>{pay.gifts=chosen?pay.gifts.filter(s=>s!==chosen):[...pay.gifts,r.sku];paint()},chosen?'selected':'')
   });
   if(moreLabel)moreLabel.textContent=t('Tümünü gör','View all')+' ('+count+')';
@@ -167,16 +177,10 @@ async function preview(pay){
    gift.remove();giftNote.remove();
    if(!suggested&&d.earned>0)add(panel,'small',t('Puanlarını biriktirebilir, sonraki alışverişlerinde indirim veya hediye için kullanabilirsin.','Save your points for discounts or gifts on future orders.'));
   }
-  const bill=a.querySelector('.prBill');bill.replaceChildren();
-  for(const [key,v] of [[t('Kupon indirimi','Coupon discount'),pay.id?pay.saving:0],[t('Puan indirimi','Points discount'),pay.points],[t('Ödenecek tutar','Amount due'),pay.net]]){
-   if(!v&&key!==t('Ödenecek tutar','Amount due'))continue;
-   const line=add(bill,'div',key);add(line,'b').innerHTML=trackMoney(v)
-  }
-  if(total)add(bill,'div',t('Hediye bedeli','Gift redemption')+' · '+total+' P  /  0 TL')
+  pay.repaint(d);
  }paint();
 }
 function summary(p,pay){if(pay.gifts?.length)add(p,'small',t('Hediye','Gift')+' · '+pay.gifts.map(name).join(', ')+' · '+pay.giftpts+' P')}
-function finish(pay){return supabaseClient.rpc('pv_crew',{op:'finish',a:{...args(pay),expected:pay.net,earned:pay.earned,giftpts:pay.giftpts,gifts:pay.gifts}})}
 async function receipt(a,params,current){
  try{
   const {receipt:r}=await read('preview',{no:params.p_request_no,phone:params.p_phone});if(!current()||!r)return;
@@ -315,6 +319,7 @@ async function extraOrder(pay){
   const go=host.querySelector('.track-accept');
   go.hidden=!!state.token;go.style.display=state.token?'none':'';
   pay.extraPending=!!state.token;
+  const reject=host.closest('.track-decision')?.querySelector('.track-reject');if(reject)reject.disabled=pay.extraPending||!!pay.token;
   if(state.added>0){
    add(box,'small',t('İlk sipariş','Original order')+' · '+tl(state.base-state.added));
    add(box,'small',t('Eklenen ürünler','Added items')+' · '+tl(state.added));
@@ -358,5 +363,5 @@ async function extraOrder(pay){
  }
  await run()
 }
-return {show,preview,summary,finish,receipt,extraOrder,leaveExtra,setupExtra,submitExtra,get choosing(){return !!selection}}
+return {show,preview,summary,receipt,extraOrder,leaveExtra,setupExtra,submitExtra,get choosing(){return !!selection}}
 })();

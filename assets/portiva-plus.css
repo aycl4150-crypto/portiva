@@ -1,0 +1,84 @@
+html.pvx-app,.pvx-app body{overscroll-behavior:none;touch-action:pan-x pan-y}
+html.pvx-app{background:#081d32}
+.pvx-app body{min-height:100dvh}
+.pvx-app :is(input,select,textarea){font-size:16px!important}
+.pvx-app :is(.pw-stage,#pfCrop){touch-action:none}
+.pvx-network{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;z-index:2147483640;background:#84340f;color:white;border-radius:10px;padding:9px 16px;box-shadow:0 4px 20px #081d3230;font:600 13px/1.4 system-ui;text-align:center;pointer-events:none}
+.pvx-network.pvx-online{background:#11654b}
+.pvx-checkout,html:has(.pvx-checkout){overflow:hidden!important;overscroll-behavior:none}
+.pvx-page,.pvx-modal{color:#081d32;line-height:1.45;text-align:left;font-size:15px;font-family:inherit;font-weight:400;letter-spacing:normal;overflow-wrap:anywhere}
+#shipDemoPayOverlay.pvx-page{position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;margin:0;padding:0;background:#f4f6f9;z-index:100100;flex-direction:column;isolation:isolate}
+.pvx-page *,.pvx-modal *{box-sizing:border-box}
+.pvx-page button,.pvx-modal button,.pvx-soft,.pvx-tabs button{cursor:pointer;font:inherit;font-weight:650}
+.pvx-page button:disabled{cursor:wait;opacity:.6}
+.pvx-page :focus-visible,.pvx-modal :focus-visible{outline:3px solid #f76729;outline-offset:2px}
+.pvx-top{background:#081d32;padding-top:env(safe-area-inset-top)}
+.pvx-top>div,.pvx-foot>div,.pvx-title,.pvx-line,.pvx-ticket,.pvx-card,.pvx-tabs{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pvx-top>div,.pvx-foot>div,.pvx-content>.pvx-title,.pvx-grid{width:min(100% - 32px,960px);margin-inline:auto}
+.pvx-top>div{min-height:62px;color:#fff}
+.pvx-top img{width:128px;height:auto;display:block}
+.pvx-top span{margin-left:auto;font-size:12px;letter-spacing:.4px;border:1px solid #ffffff57;background:#ffffff0c;color:#fff;padding:4px 12px;border-radius:20px}
+.pvx-page .pvx-back{border:0;background:none;color:inherit;margin:0 0 0 -8px;padding:0;width:40px;height:44px;display:grid;place-items:center}
+.pvx-content{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding-bottom:22px;scrollbar-gutter:stable}
+.pvx-content>.pvx-title{padding:23px 0 15px}
+.pvx-title h1,.pvx-title h2{color:#081d32;font-size:clamp(24px,4vw,32px);letter-spacing:-.8px;font-weight:780;margin:0;padding:0;text-align:left}
+.pvx-title>span{color:#526577;font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}
+.pvx-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+.pvx-box,.pvx-grid .crewPay{border:1px solid #dfe6ed;background:white;padding:19px;border-radius:16px;margin:0 0 13px;box-shadow:0 2px 5px #0c254004}
+.pvx-grid small{display:block;color:#506479;font-size:13px;line-height:1.5;margin-top:4px;font-weight:450}
+.pvx-box summary,.pvx-ticket label,.pvx-box>strong,.pvx-grid .crewLine strong{font-weight:730;color:#081d32;cursor:pointer;font-size:16px}
+.pvx-box summary small{display:inline-block;margin:0 0 0 6px}
+.pvx-ticket{flex-wrap:wrap}
+.pvx-ticket select,.pvx-modal input{appearance:auto;display:block;max-width:100%;background:#f8fafc;color:#16324e;font:inherit;font-size:16px;min-height:44px;padding:9px;border-radius:10px;border:1px solid #ccd7e1}
+.pvx-ticket select{flex:1 1 170px;min-width:0}
+.pvx-grid .crewPay .crewGift{gap:10px;padding:14px 0 0;margin-top:12px}
+.pvx-grid .crewGift button{flex:none;padding:8px 14px;color:#103354;background:#edf3fa}
+.pvx-grid .crewGift button.selected{background:#fff1eb;color:#a73108}
+.pvx-grid .crewPay p{font-size:14px;margin-block:13px}
+.pvx-grid .crewGift select{margin-top:5px}
+.pvx-grid .crewPay input,.pvx-grid .crewGift select{font-size:16px}
+.pvx-grid .crewAll summary{cursor:pointer;padding:12px 0 0;color:#1f4d73;font-weight:bold}
+.pvx-card{justify-content:flex-start;margin:14px 0 10px;background:#eef4f9;border-radius:12px;padding:14px;color:#0b2742;font-size:14px;font-weight:680}
+.pvx-card i{width:46px;height:31px;border-radius:6px;background:linear-gradient(149deg,transparent 59%,#ff531b 60% 72%,transparent 73%),linear-gradient(120deg,#214d70,#071b30);position:relative}
+.pvx-card i:before{content:"";position:absolute;width:10px;height:7px;background:#f7cb87;top:8px;left:6px;border-radius:2px}
+.pvx-card small{margin:0;letter-spacing:.4px;font-variant-numeric:tabular-nums}
+.pvx-card b{margin-left:auto;color:#057352}
+.pvx-page .prBill{padding:0;margin-top:10px;line-height:1.5;background:none}
+.pvx-page .pvx-line{padding:7px 0;color:#475c70;font-size:14px;align-items:baseline}
+.pvx-page .pvx-minus{color:#08714f}
+.pvx-line b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pvx-page .prBill .pvx-line:last-child{color:#081d32;font-size:17px;font-weight:700;border-top:1px solid #e0e6ec;margin-top:8px;padding:14px 0 0}
+.pvx-foot{background:white;border-top:1px solid #dee5eb;padding:12px 0 calc(env(safe-area-inset-bottom) + 12px);box-shadow:0 -5px 25px #0b294309}
+.pvx-page .pvx-price{display:grid;text-align:left;color:#081d32;border:0;background:transparent;padding:0;gap:2px;white-space:nowrap}
+.pvx-price strong{font-size:clamp(16px,4.5vw,21px);font-variant-numeric:tabular-nums}
+.pvx-price small{color:#526579;font-weight:500;font-size:12px}
+.pvx-foot button[data-demo-submit],.pvx-modal .pvx-btn{min-height:50px;flex:1;max-width:365px;background:#081d32;border:0;padding:12px;color:white;border-radius:12px;font-size:15px}
+.pvx-foot button[data-demo-submit]:hover,.pvx-modal .pvx-btn:hover{background:#173f62}
+.pvx-done{display:grid;place-items:center;text-align:center;gap:10px;margin:auto;color:#435568}
+.pvx-done span{display:grid;place-items:center;background:#0c7959;color:white;line-height:1;border-radius:50%;width:62px;height:62px;font-size:32px}
+.pvx-done strong{font-size:22px;color:#081d32}
+.pvx-note,.pvx-error:not(:empty){background:#fff4e8;color:#85320e;border-radius:10px;padding:12px;font-size:14px}
+.pvx-modal{width:min(94vw,470px);margin:auto;max-height:88dvh;border:0;border-radius:20px;background:#fff;box-shadow:0 20px 80px #081d3240;padding:22px;overscroll-behavior:contain}
+.pvx-modal::backdrop{background:#05172cc2}
+.pvx-modal .pvx-title h2{font-size:21px}
+.pvx-modal .pvx-x{border:0;color:#132d45;font-size:24px;background:#eef3f8;border-radius:12px;width:42px;height:42px}
+.pvx-modal p,.pvx-route small{color:#415a70;font-size:14px;margin:12px 0;display:block}
+.pvx-modal label{display:block;font-weight:600;margin:14px 0;font-size:14px}
+.pvx-modal input{width:100%;margin-top:6px;font-weight:400;box-sizing:border-box;min-width:0}
+.pvx-modal .pvx-btn,.pvx-soft{width:100%;max-width:none}
+.pvx-modal article{padding:20px 0;border-top:1px solid #dfe7ef;margin-top:16px}
+.pvx-plan{display:grid;gap:4px;padding:14px;border-radius:12px;background:#eff4f9;margin:10px 0;color:#18334f;font-size:14px}
+.pvx-plan+.pvx-plan{background:#e7f7f0;color:#095a43}
+.pvx-soft,.pvx-modal .pvx-soft{border:1px solid #ccd9e5;background:#fff;border-radius:11px;min-height:44px;color:#123555;padding:10px;margin-top:10px;font-size:14px}
+.pvx-tabs{justify-content:flex-start;flex-wrap:wrap;gap:6px;margin:16px 0}
+#crewStore .pvx-tabs button,#crewStore .pvx-wallet button{font-size:13px;border:0;border-radius:10px;background:#edf3f8;color:#183452;padding:10px;cursor:pointer}
+#crewStore .pvx-tabs button[aria-pressed=true]{background:#081d32;color:white}
+#crewStore .pvx-wallet button{grid-row:4;grid-column:1/-1;font-weight:bold;color:#922f08;background:#fff1e8}
+#crewStore [data-coin][hidden],.sidebar .nav-tab[hidden],.pvx-network[hidden],.pvx-note[hidden]{display:none!important}
+.pvx-skel{height:76px;border-radius:12px}
+.pvx-skel,.pvx-loading,.pvx-cat .cat-photo,.pvx-prod .prod-photo,.pv-skeleton,.pvn-skeleton,.pvx-page .crewPay:not(:has(*)){background-color:#ecf1f5;animation:pvxPulse 1.3s ease-in-out infinite alternate}
+@keyframes pvxPulse{to{opacity:.52}}
+@media(prefers-reduced-motion:reduce){.pvx-skel,.pvx-loading,.pvx-cat .cat-photo,.pvx-prod .prod-photo,.pv-skeleton,.pvn-skeleton,.pvx-page .crewPay:not(:has(*)){animation:none}}
+@media(max-width:720px){.pvx-grid{display:block}.pvx-box,.pvx-grid .crewPay{padding:15px}.pvx-content>.pvx-title{padding:16px 0 12px}.pvx-top>div{min-height:55px}.pvx-foot button[data-demo-submit]{font-size:14px;padding-inline:8px}.pvx-ticket select{flex-basis:100%}.pvx-content{scrollbar-gutter:auto}}
+@media(max-width:360px){.pvx-foot>div{gap:8px}.pvx-grid .crewGift img{width:44px;height:44px}.pvx-grid .crewGift button{padding:8px}.pvx-modal{padding:16px}}
+
