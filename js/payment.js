@@ -85,9 +85,31 @@ const pvPayFlow=(()=>{
   window.pvRoute?.remember();el.pay=p;p.surface=el;
   el.innerHTML=`<div class="pvx-top"><div><button class="pvx-back" aria-label="${t('Siparişe dön','Back to order')}"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><img src="assets/ui/image-06.svg" alt="PORTIVA"><span>Demo</span></div></div>
   <div class="pvx-content"><div class="pvx-title"><h1 id="pvPayTitle">${t('Ödeme','Payment')}</h1><span>#${esc(d.request_no)}</span></div>
-  <div class="pvx-grid"><div>
-   <details class="pvx-box"><summary>${esc([d.vessel_name,d.delivery_port].filter(Boolean).join('  ·  '))} <small>${d.items?.length||0} ${t('ürün','items')}</small></summary>
-   ${(d.items||[]).map(i=>`<div class="pvx-line">${esc(i.product_name||i.name)} <b>× ${esc(i.quantity)}</b></div>`).join('')}</details>
+  <div class="pvx-grid"><div class="pay43">
+   <style>
+   .pvx-grid .pay43{min-width:0;overflow-wrap:anywhere}
+   .pay43 .px-card{border:0;border-radius:0;box-shadow:none;margin:0;padding:0}
+   .pay43 .px-card+.px-card{border-top:1px solid #e4ebf1}
+   .pay43 .px-card button.px-open{padding:14px 0 4px}
+   .pay43 .px-copy strong{font-size:17px;line-height:1.35}
+   .pay43 .payHd{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:17px;color:#081d32}
+   .pay43 .payHd span{background:#edf3f8;color:#39546a;font-size:13px;padding:5px 10px;border-radius:20px}
+   .pay43 .voy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;font-size:15px;color:#112c45}
+   .pay43 .voy small{margin:0 0 4px}
+   .pay43 .voy b{display:block;font-weight:650}
+   .pay43 .pvx-ticket{flex-wrap:wrap}
+   .pay43 .pvx-ticket select{min-width:0;max-width:100%;flex:1 1 185px}
+   .pay43 .pvx-box,.pay43 .crewPay{box-shadow:0 3px 10px #102e4805}
+   .pay43 .ship43 section{margin-bottom:0!important}
+   </style>
+   <section class="pvx-box"><strong class="payHd">${t('Teklifindeki ürünler','Your items')}<span>${(d.items||[]).reduce((sum,i)=>sum+(+i.quantity||1),0)} ${t('adet','pcs')}</span></strong>
+    ${(d.items||[]).map((i,j)=>renderTrackItem(i,j,d.request_no,d.delivery_port)).join('')}</section>
+   <section class="pvx-box"><strong class="payHd">${t('Liman teslimatı','Port delivery')}<span>UTC+3</span></strong>
+    <div class="voy">${[
+     [t('Gemi','Vessel'),d.vessel_name],[t('Liman','Port'),d.delivery_port],
+     [t('Varış','Arrival'),d.eta_date?pmDate(d.eta_date)+' '+(/^ETA (\d\d:\d\d)/.exec(d.delivery_note||'')?.[1]||''):''],
+     [t('Ayrılış','Departure'),d.pv_departure&&Number.isFinite(Date.parse(d.pv_departure))?new Date(d.pv_departure).toLocaleString(shipLang==='en'?'en-GB':'tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}):'']
+    ].filter(x=>x[1]).map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div><div class="ship43"></div></section>
    <div class="pvx-box pvx-ticket"><label for="pvxCoupon">${t('İndirim kuponu','Discount coupon')}</label><select id="pvxCoupon" disabled><option>…</option></select></div>
    <section class="crewPay" aria-live="polite"></section>
   </div><div>
@@ -120,7 +142,9 @@ const pvPayFlow=(()=>{
    pick.value=p.id||'';pick.disabled=!r.coupons.length;
    pick.onchange=()=>{p.id=pick.value||null;p.points=0;pvCrew.preview(p)};
    const line=(k,v,save=false)=>`<div class="pvx-line${save?' pvx-minus':''}">${k}<b>${save?'−':''}${trackMoney(v)}</b></div>`;
-   bill.innerHTML=(+d.quote_total===+r.due?PVValue.breakdown(d.quote_note,r.due,shipLang==='en'):'')+line(t('Ara toplam','Subtotal'),r.due)+(p.id?line(t('Kupon indirimi','Coupon'),r.discount,true):'')+(p.points?line('PORTIVA Coin',p.points,true):'')+(p.gifts.length?line(t('Hediye','Gifts')+' × '+p.gifts.length+' · '+p.giftpts+' P',0):'')+line(t('Toplam','Total'),p.net);
+   bill.innerHTML=(+d.quote_total===+r.due?PVValue.breakdown(d.quote_note,r.due,shipLang==='en'):'')+(r.discount||p.points||p.gifts.length?line(t('Ara toplam','Subtotal'),r.due):'')+(p.id?line(t('Kupon indirimi','Coupon'),r.discount,true):'')+(p.points?line('PORTIVA Coin',p.points,true):'')+(p.gifts.length?line(t('Hediye','Gifts')+' × '+p.gifts.length+' · '+p.giftpts+' P',0):'')+line(t('Toplam','Total'),p.net);
+   const delivery=bill.querySelector('section');
+   if(delivery)q('.ship43').replaceChildren(delivery);
    q('.pvx-price strong').innerHTML=trackMoney(p.net)
   };
   q('[data-demo-submit]').onclick=()=>{
