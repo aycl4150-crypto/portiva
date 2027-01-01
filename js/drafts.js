@@ -91,6 +91,14 @@ window.pvDraft=(()=>{
     updateCartCount();
     if(cart.length){
      pvFillContact();
+     if(saved.contact.eta_date?.length===10){
+      if(saved.contact.eta_time)saved.contact.eta_date+='T'+saved.contact.eta_time;
+      else{
+       const f=pvDeliveryForm.elements.eta_date,h=document.createElement('small');
+       h.textContent=pmText('Taslakta yalnızca tarih vardı. Saati de seç. ','Your draft had a date only. Please select a time too. ')+saved.contact.eta_date.split('-').reverse().join('.');
+       f.closest('.ps-field').append(h);f.addEventListener('input',()=>h.remove(),{once:true});
+      }
+     }
      for(const [k,v] of Object.entries(saved.contact))if(pvDeliveryForm.elements[k])pvDeliveryForm.elements[k].value=v;
      for(const f of saved.edits)pvVesselEdits.add(f);
     }

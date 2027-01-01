@@ -6,8 +6,9 @@
  const ms=inboxStyle.cloneNode();ms.href='assets/member.css?v=mb2';document.head.append(ms);
  const shop=ms.cloneNode();shop.href='assets/shopping.css?v=shop2';document.head.append(shop);
  const clothing=shop.cloneNode();clothing.href='assets/wear.css?v=voyage3';document.head.append(clothing);
- const plus=shop.cloneNode();plus.href='assets/portiva-plus.css?v=p1';document.head.append(plus);
- const pages=['cerceve',...["giris", "profil", "siparislerim", "siparis-bagla", "odeme", "ana", "siparis-olustur", "urun", "sepetim", "teslimat", "basarili", "siparis-takip", "hesabim"]], scripts=["portiva-config.js", "vendor/supabase.js", "js/phone-setup.js", "js/payment-status.js", "js/backend.js", "js/wear.js?v=p1", "js/product-images.js?v=voyage3", "js/catalog.js?v=p1", "js/cart.js?v=p1", "js/offers.js?v=p1", "js/payment.js?v=p1", "js/tracking.js?v=p1", "js/account.js?v=p1", "js/profile.js?v=p1", "js/referral.js?v=p1", "js/auth.js?v=p1", "js/languages.js", "js/orders.js?v=p1", "js/storefront.js?v=p1", "js/names.js", "js/password.js", "js/confirmation.js", "js/sync.js?v=p1", "js/drafts.js?v=p1", "js/inbox.js?v=p1","js/member.js?v=p1","js/hub.js?v=p1","js/crew.js?v=p1","js/pv-ops.js?v=case3","js/shopping.js?v=p1","js/portiva-plus.js?v=p1","js/router.js?v=p1"];
+ const plus=shop.cloneNode();plus.href='assets/portiva-plus.css?v=fix3';document.head.append(plus);
+ const vf=shop.cloneNode();vf.href='assets/voyage-fix.css?v=3';document.head.append(vf);
+ const pages=['cerceve',...["giris", "profil", "siparislerim", "siparis-bagla", "odeme", "ana", "siparis-olustur", "urun", "sepetim", "teslimat", "basarili", "siparis-takip", "hesabim"]], scripts=["portiva-config.js", "vendor/supabase.js", "js/phone-setup.js", "js/payment-status.js", "js/backend.js", "js/wear.js?v=fix3", "js/product-images.js?v=voyage3", "js/catalog.js?v=fix3", "js/cart.js?v=fix3", "js/quote-diff.js?v=3","js/offers.js?v=fix3", "js/payment.js?v=fix3", "js/tracking.js?v=fix3", "js/account.js?v=fix3", "js/profile.js?v=fix3", "js/referral.js?v=fix3", "js/auth.js?v=fix3", "js/languages.js", "js/orders.js?v=fix3", "js/storefront.js?v=fix3", "js/names.js", "js/password.js", "js/confirmation.js", "js/sync.js?v=fix3", "js/drafts.js?v=fix3", "js/inbox.js?v=fix3","js/member.js?v=fix3","js/hub.js?v=fix3","js/crew.js?v=fix3","js/pv-ops.js?v=case3","js/shopping.js?v=fix3","js/portiva-plus.js?v=fix3","js/router.js?v=fix3"];
  window.pvEnglishLink=document.documentElement.lang==='en';
  const saved=localStorage.getItem('shipshop_language');
  window.pvInitialLang=window.pvEnglishLink?'en':['tr','en'].includes(saved)?saved:/^tr(-|$)/i.test(navigator.language||'tr')?'tr':'en';
@@ -27,7 +28,7 @@
    return res.json();
   }));
   const [strings,templates]=await Promise.all([locales,Promise.all(pages.map(async key=>{
-   const res=await fetch('pages/'+key+'.html?v=p1',{signal:AbortSignal.timeout?.(20000)});
+   const res=await fetch('pages/'+key+'.html?v=fix3',{signal:AbortSignal.timeout?.(20000)});
    if(!res.ok)throw Error(key);
    return [key,await res.text()];
   }))]);

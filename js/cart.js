@@ -18,7 +18,7 @@ function showCheckout() {
   if (!cart.length) return showCart();
   hideAll();
   document.getElementById("checkoutSection").style.display = "block";
-  pvFillContact();window.pvOps?.paintChooser();
+  pvFillContact();window.pvOps?.paintChooser?.();
   pvShop.checkout();
   window.scrollTo(0,0);
 }
@@ -87,7 +87,8 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
   document.body.classList.add('pv-sending');
   document.querySelectorAll('body>header,body>footer,#checkoutSection').forEach(el=>el.inert=true);
   try {
-    const departure=window.pvOps.departureValue(this);
+    const dep=valueFrom(this,'pv_departure');
+    const departure=window.pvOps?.departureValue ? window.pvOps.departureValue(this) : dep ? dep.slice(0,16)+':00+03:00' : null;
     const uploaded = [];
     for (const item of items) {
       if(contactUser?.id!==shipAccountUser?.id)throw new Error(pmText('Oturum değişti.','Your session has changed.'));
@@ -110,7 +111,7 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
       vessel_name:valueFrom(this,"vessel_name"),
       imo_number:valueFrom(this,"imo_number"),
       delivery_port:valueFrom(this,"delivery_port"),
-      eta_date:valueFrom(this,"eta_date"),pv_departure:departure,
+      eta_date:(valueFrom(this,"eta_date")||"").slice(0,10)||null,pv_departure:departure,
       delivery_note:pvShop.note(),
       items:uploaded
     };

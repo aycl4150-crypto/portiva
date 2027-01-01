@@ -49,7 +49,7 @@ function renderTracking(request) {
  const delivered=status.step===7;
  const fold=(title,body)=>`<details class="pv-fold"><summary>${title}</summary>${body}</details>`;
  const note=ended?t('Bu sipariş kapatıldı.','This order has been closed.'):request.status==='Fiyatlandırıldı'?t('Ürünleri ve toplam tutarı inceleyip teklifini yanıtlayabilirsin.','Review the items and total before responding to the quote.'):shipUi(status.note);
- const details=[['ship',t('Gemi adı','Vessel'),request.vessel_name],['pin',t('Teslimat limanı','Delivery port'),request.delivery_port],['date',t('Talep tarihi','Request date'),pmDate(request.created_at)],['clock',t('Tahmini varış','Estimated arrival'),pmDate(request.eta_date)]];
+ const details=[['ship',t('Gemi adı','Vessel'),request.vessel_name],['pin',t('Teslimat limanı','Delivery port'),request.delivery_port],['date',t('Talep tarihi','Request date'),pmDate(request.created_at)],['clock',t('Tahmini varış','Estimated arrival'),pmDate(request.eta_date)+((request.delivery_note||'').match(/^ETA ([0-9:]{5}) \(UTC\+3\)/)?.[1]?' · '+request.delivery_note.slice(4,9)+' TRT':'')]];
  const fromList=pmFromList&&shipAccountUser;
  return `<div class="pm-crumb"><button onclick="showHome()">Ana Sayfa</button>${pmIcon('chev')}<button onclick="${fromList?'showShipAccount(true)':'showTracking()'}">${fromList?t('Siparişlerim','My orders'):t('Sipariş Takibi','Order tracking')}</button>${pmIcon('chev')}<strong>${t('Sipariş detayı','Order details')}</strong></div>
  <div class="pm-title pm-detailTitle"><h1>${t('Sipariş detayı','Order details')}</h1>

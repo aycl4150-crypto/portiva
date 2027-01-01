@@ -143,7 +143,7 @@ window.pvExtraAdmin=(()=>{
     <div class="offer-editor"><label>Teklif edilen ürün görseli URL'si<input class="offer-image" type="url" placeholder="https://..." value="${escapeHTML(item.offer_image_url||'')}"></label><label>Veya bilgisayardan fotoğraf yükle<input class="offer-file" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Ürün satın alma / inceleme bağlantısı<input class="offer-link" type="url" placeholder="https://..." value="${escapeHTML(item.offer_product_url||'')}"></label><label>Müşteriye ürün açıklaması<textarea class="offer-description" maxlength="1500" placeholder="Marka, model, garanti, renk, ürün durumu...">${escapeHTML(item.offer_description||'')}</textarea></label><div class="offer-preview"></div></div>
    <div class="price-grid"><label>Alış birim fiyatı (₺)<input class="buy-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${item.cost_price??""}"></label><label>Satış birim fiyatı (₺)<input class="sale-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${item.sale_price??""}"></label><label>Ürün toplamı<div class="price-output line-total">—</div></label></div><div class="price-suggestion"><div class="suggestion-info">Alış fiyatını girince önerilen satış fiyatı burada görünecek.</div><button type="button" class="apply-suggestion" disabled>Öneriyi Uygula</button></div>`;
 
-   row.querySelector('.item-title').prepend('Ek ürün · ');
+   pvDiff.mount(row,item);row.querySelector('.item-title').prepend('Ek ürün · ');
    const btn=document.createElement('button');btn.type='button';btn.className='pv-research';btn.textContent='Araştır';
    btn.onclick=()=>openItemResearch(r,item,btn);row.querySelector('.item-title').append(btn);
    if(/^[a-f0-9-]{36}[.](jpg|png|webp|jpeg)$/.test(item.photo_path||'')){
@@ -167,7 +167,7 @@ window.pvExtraAdmin=(()=>{
      const cost=row.querySelector('.buy-price'),price=row.querySelector('.sale-price');
      if(!cost.checkValidity()||!price.checkValidity()||!(+cost.value>0&&+price.value>0))throw Error('Her ürün için geçerli alış ve satış fiyatı girin.');
      costs.push(+cost.value);prices.push(+price.value);
-     const link=row.querySelector('.offer-link').value.trim(),description=row.querySelector('.offer-description').value.trim();
+     const link=row.querySelector('.offer-link').value.trim(),description=row.vfRead();
      let image=row.querySelector('.offer-image').value.trim();
      const file=row.querySelector('.offer-file').files[0];
      if(file){

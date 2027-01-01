@@ -454,7 +454,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
 .extraFlag{display:inline-block;margin-left:10px;background:#fff0b7;color:#785009;padding:4px 9px;border-radius:8px;font-weight:700}
 .extraInline .combined{font-size:14px;margin:10px 0}
 .extraInline .item-desc{overflow-wrap:anywhere}
-</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"><link rel="stylesheet" href="assets/portiva-plus.css?v=p1"></head>
+</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"><link rel="stylesheet" href="assets/portiva-plus.css?v=p1"><link rel="stylesheet" href="assets/voyage-fix.css?v=3"><script src="js/quote-diff.js?v=3"></script></head>
 
 <body>
 
@@ -528,17 +528,17 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
     <div class="settings-card"><h4>🔎 Ürün Araştırma ve Tedarik Merkezi</h4><p>Gelen talep ve ürünü seç, mağazalarda ara, tedarikçi tekliflerini kaydet ve en uygun seçeneği işaretle. Mağaza fiyatları otomatik çekilmez; fiyat ve stok bilgilerini sen doğrularsın.</p>
      <div class="settings-grid"><label>Talep / Sipariş<select id="sourceRequest"><option value="">Talep seç</option></select></label><label>Talep edilen ürün<select id="sourceItem"><option value="">Önce talep seç</option></select></label></div>
      <div class="source-research-workspace" id="sourceResearchWorkspace">
-       <div class="source-research-title"><div><strong>🔍 Akıllı Ürün Araştırması</strong><p>Ürün adını düzenle, farklı mağazalarda tek tıkla araştır, bulduğun fiyatları karşılaştır.</p></div><span class="source-mode-label">Yarı otomatik · Canlı fiyat çekmez</span></div>
+       <div class="source-research-title"><div><strong>Ürün araştırması</strong><p>Fiyatları araştır düğmesi arama terimini SerpApi’ye gönderir. Kişisel bilgi ekleme.</p></div><span class="source-mode-label">Tedarik merkezi</span></div>
        <div class="source-research-controls">
          <label>Arama terimi<input id="sourceResearchQuery" placeholder="Ürün veya model seçildiğinde doldurulur" maxlength="250"></label>
-         <label>Ürün filtresi<select id="sourceResearchFilter"><option value="all">Tüm sonuçlar</option><option value="original">Orijinal / resmi satıcı</option><option value="wholesale">Toptan / distribütör</option></select></label>
+         <label>Kaynakları vurgula<select id="sourceResearchFilter"><option value="all">Tüm kaynaklar</option><option value="original">Orijinal / resmi satıcı</option><option value="wholesale">Toptan / distribütör</option></select></label>
          <button type="button" id="sourceResearchCopy">Aramayı Kopyala</button>
        </div>
        <div id="pwSourceItem" hidden></div>
        <div id="sourceSearch" class="source-links"></div>
-       <div class="source-research-note">Fiyat ve stok bilgilerini satıcının sayfasından doğrula. Sitelerden otomatik fiyat veya stok verisi çekilmiyor.</div>
+       <div class="source-research-note">Kargo hariç birim fiyatları karşılaştır. Fiyatı, stok ve teslimat süresini satıcıdan doğrula.</div><section id="vfResearch" hidden></section>
        <div class="source-research-results">
-         <div><strong>📊 Kayıtlı Teklif Karşılaştırması</strong><p id="sourceResearchSummary">Karşılaştırma için bir ürün seç.</p></div>
+         <div><strong>Kayıtlı teklif karşılaştırması</strong><p id="sourceResearchSummary">Karşılaştırma için bir ürün seç.</p></div>
          <div id="sourceResearchCompare" class="source-research-compare"></div>
        </div>
      </div><p class="muted" id="sourceFeedback" role="status">Tedarik SQL dosyasını çalıştırdıktan sonra talepleri seçebilirsin.</p>
@@ -1086,8 +1086,8 @@ async function renderRequests(live=false){
   card.addEventListener('change',()=>card.liveDirty=true);
   const date=r.created_at?new Date(r.created_at).toLocaleString("tr-TR"):"-";
   card.innerHTML=`<div class="request-head"><div><div class="request-tag">TALEP · ${escapeHTML(r.request_no||r.id)}</div><h3>${items.length} ürünlü talep</h3><span class="muted">${escapeHTML(date)}</span></div><span class="pill">${escapeHTML(r.status||"Yeni")}</span></div>
-   <div class="request-meta"><p><b>Müşteri:</b> ${escapeHTML(r.customer_name||"-")}</p><p><b>Telefon:</b> ${escapeHTML(r.phone||"-")}</p><p><b>Gemi:</b> ${escapeHTML(r.vessel_name||r.ship_info||"-")}</p><p><b>IMO:</b> ${escapeHTML(r.imo_number||"-")}</p><p><b>Liman:</b> ${escapeHTML(r.delivery_port||"-")}</p><p><b>ETA:</b> ${escapeHTML(r.eta_date||"-")}</p></div>
-   ${r.delivery_note?`<p><b>Teslimat notu:</b> ${escapeHTML(r.delivery_note)}</p>`:""}
+   <div class="request-meta"><p><b>Müşteri:</b> ${escapeHTML(r.customer_name||"-")}</p><p><b>Telefon:</b> ${escapeHTML(r.phone||"-")}</p><p><b>Gemi:</b> ${escapeHTML(r.vessel_name||r.ship_info||"-")}</p><p><b>IMO:</b> ${escapeHTML(r.imo_number||"-")}</p><p><b>Liman:</b> ${escapeHTML(r.delivery_port||"-")}</p><p><b>ETA:</b> ${escapeHTML(r.eta_date||"-")}${/^ETA [0-9:]{5} \(UTC\+3\)/.test(r.delivery_note||'')?' · '+escapeHTML(r.delivery_note.slice(4,9))+' TRT':''}</p></div>
+   ${(r.delivery_note||'').replace(/^ETA [0-9:]{5} \(UTC\+3\)\n?/,'')?`<p><b>Teslimat notu:</b> ${escapeHTML(r.delivery_note.replace(/^ETA [0-9:]{5} \(UTC\+3\)\n?/,''))}</p>`:""}
    <h4>Talep edilen ürünler ve fiyatlandırma</h4><div class="item-grid"></div>
    <div class="quote-panel mainQuote"><b>Fiyat teklifi özeti</b><div class="quote-total">—</div><div class="quote-profit muted"></div><label class="quote-note-label" style="margin-top:14px">Müşteriye gösterilecek teklif notu<textarea class="quote-note" maxlength="1000" placeholder="Örn: Fiyatlar TL cinsindendir; teslimat koşulları ayrıca teyit edilecektir.">${escapeHTML(r.quote_note||"")}</textarea></label>
    <div class="action-row"><button type="button" class="quote-save">Fiyat Teklifini Kaydet</button></div><div class="inline-feedback" aria-live="polite"></div></div>
@@ -1309,7 +1309,7 @@ async function renderRequests(live=false){
     btn.onclick=()=>openItemResearch(r,item,btn);
     row.querySelector('.item-title').append(btn);
    }
-   grid.appendChild(row);
+   pvDiff.mount(row,item);grid.appendChild(row);
    if(item.photo_path){const {data:photo,error}=await db.storage.from("product-photos").createSignedUrl(item.photo_path,3600);if(!error&&photo?.signedUrl){const img=document.createElement("img");img.src=photo.signedUrl;img.className="photo";img.alt="Ürün fotoğrafı";row.querySelector(".item-photo").appendChild(img);}}
    row.querySelector('.buy-price').addEventListener('input',()=>{updatePriceSuggestion(row);recalcQuote(card);});
    row.querySelector('.sale-price').addEventListener('input',()=>recalcQuote(card));
@@ -1330,7 +1330,7 @@ async function renderRequests(live=false){
    for(const row of grid.querySelectorAll('.item-card')){
      let imageUrl=row.querySelector('.offer-image').value.trim();
      const link=row.querySelector('.offer-link').value.trim();
-     const description=row.querySelector('.offer-description').value.trim();
+     let description;try{description=row.vfRead()}catch(e){feedback.textContent=e.message;feedback.className='inline-feedback error';row.querySelector('.vf-editor').scrollIntoView({block:'center'});return}
      const file=row.querySelector('.offer-file').files[0];
      if(file){
        if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){feedback.textContent='Fotoğraf JPG, PNG veya WEBP ve en fazla 5 MB olmalı.';return;}
@@ -1621,13 +1621,15 @@ function sourceRenderSearch(){
    }).catch(()=>{});
   }
  }
- if(!item){qInput.value='';sourceRenderCompare();return;}
+ if(!item){qInput.value='';delete qInput.dataset.vfItem;sourceRenderCompare();return;}
  const q=sourceDefaultQuery();
- qInput.value=q;
+ if(qInput.dataset.vfItem!==String(item.id)||!qInput.value.trim())qInput.value=q;
+ qInput.dataset.vfItem=String(item.id);
  sourceRenderResearchLinks();
  sourceRenderCompare();
 }
 function sourceRenderResearchLinks(){
+ window.pvResearch?.draw();
  const root=sourceEl('sourceSearch');root.replaceChildren();
  if(!sourceCurrentItem())return;
  const q=sourceEl('sourceResearchQuery').value.trim();
@@ -1647,11 +1649,12 @@ function sourceRenderResearchLinks(){
  ['Toptan Tedarik','https://www.google.com/search?q=',q+' toptan tedarikçi Türkiye','wholesale']
  ];
  for(const [label,base,term,kind] of searches){
-  if(mode!=='all'&&kind!==mode)continue;
-  const a=document.createElement('a');a.className='source-link';a.href=base+encodeURIComponent(term);a.target='_blank';a.rel='noopener noreferrer';a.textContent='↗ '+label;root.appendChild(a);
+  
+  const a=document.createElement('a');a.className='source-link';a.href=base+encodeURIComponent(term);a.target='_blank';a.rel='noopener noreferrer';a.textContent=({'Google Görseller':'Görseller','Google Alışveriş':'Alışveriş','Google Web':'Google','Amazon TR':'Amazon','Resmi Mağaza':'Resmî','Toptan Tedarik':'Toptan'})[label]||label;a.title=label;a.ariaLabel=label;a.classList.toggle('vf-focus',mode!=='all'&&kind===mode);root.appendChild(a);
  }
 }
 function sourceRenderCompare(){
+ window.pvResearch?.draw();
  const root=sourceEl('sourceResearchCompare'),summary=sourceEl('sourceResearchSummary');
  if(!root||!summary)return;
  root.replaceChildren();
@@ -1899,6 +1902,6 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
 
 })();
 </script>
-<script src="./js/crew-admin.js?v=wear1"></script><link rel="stylesheet" href="./assets/member.css?v=mb2"><script src="./js/member.js?v=p1"></script><script src="./js/hub.js?v=p1"></script><script src="./js/admin-center.js?v=mb2"></script><script src="./js/pv-ops.js?v=case3"></script><script src="js/portiva-plus.js?v=p1"></script></body>
+<script src="js/research.js?v=3"></script><script src="./js/crew-admin.js?v=fix3"></script><link rel="stylesheet" href="./assets/member.css?v=mb2"><script src="./js/member.js?v=p1"></script><script src="./js/hub.js?v=p1"></script><script src="./js/admin-center.js?v=mb2"></script><script src="./js/pv-ops.js?v=case3"></script><script src="js/portiva-plus.js?v=fix3"></script></body>
 
 </html>

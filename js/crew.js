@@ -344,7 +344,7 @@ async function extraOrder(pay){
     if(!/^https:\/\//i.test(x.offer?.image||''))line.insertAdjacentHTML('afterbegin',pvPictures.detail(product));
    }
    if(!priced||!x.offer)return;
-   if(x.offer.description)add(line,'small',x.offer.description);
+   if(x.offer.description)line.insertAdjacentHTML('beforeend',pvDiff.render(x.offer.description,shipLang==='en'));
    if(/^https:\/\//.test(x.offer.image)){
     const img=add(line,'img');img.src=x.offer.image;img.alt=x.name;img.className='offer-customer-img';img.referrerPolicy='no-referrer'
    }

@@ -60,7 +60,7 @@ function renderTrackItem(item, index, code) {
     <div class="track-item-meta" data-no-translate>${escapeHTML(shipKnownCategory(item.category))} · ${escapeHTML(item.quantity ?? "-")} <span>${pmText("adet",qty===1?"item":"items")}</span></div>
     ${parts.map(([k,v])=>`<div class="track-item-meta"><b>${escapeHTML(shipUi(k))}:</b> <span data-no-translate>${escapeHTML(v)}</span></div>`).join("")}
     ${item.offer_image_url&&/^https:\/\//i.test(item.offer_image_url)?`<img class="offer-customer-img" src="${escapeHTML(item.offer_image_url)}" alt="Teklif edilen ürün görseli" loading="lazy" referrerpolicy="no-referrer">`:''}
-    ${item.offer_description?`<div class="track-item-meta"><b>Teklif edilen ürün:</b> <span data-no-translate>${escapeHTML(item.offer_description)}</span></div>`:''}
+    ${pvDiff.render(item.offer_description,shipLang==='en')}
     ${item.offer_product_url&&/^https:\/\//i.test(item.offer_product_url)?`<div class="track-item-meta"><a href="${escapeHTML(item.offer_product_url)}" target="_blank" rel="noopener noreferrer">Ürünü bağlantıda incele ↗</a></div>`:''}
     ${pricing}
   </div>`;

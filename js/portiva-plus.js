@@ -55,7 +55,7 @@ window.pvPort=(()=>{
  const local=d=>d?new Date(Date.parse(d)+10800000).toISOString().slice(0,16):'';
  function describe(root,c,old=false){
   const line=create(root,'div','','pvx-plan');create(line,'small',old?t('Mevcut plan','Current plan'):t('Talep edilen','Requested'));
-  create(line,'strong',old?c.old_port:c.port);create(line,'span',t('Varış · ','Arrival · ')+date(old?c.old_date:c.eta));
+  create(line,'strong',old?c.old_port:c.port);create(line,'span',t('Varış · ','Arrival · ')+date(old?c.old_date:c.eta)+((old?c.old_at:c.at_local)?' · '+local(old?c.old_at:c.at_local).slice(11):''));
   const dep=old?c.old_dep:c.dep;if(dep)create(line,'span',t('Kalkış · ','Departure · ')+local(dep).replace('T',' ')+' TRT')
  }
  async function act(parent,fn){
@@ -85,12 +85,19 @@ window.pvPort=(()=>{
     const row=create(f,'label',label),el=create(row,'input');el.type=type;el.value=value||'';el.required=required;return el
    }
    const port=input(t('Teslimat limanı','Port'),'text',order.delivery_port,true);port.maxLength=150;
-   const eta=input(t('Tahmini varış','Arrival'),'date',order.eta_date,true);eta.min=local(new Date().toISOString()).slice(0,10);
+   const eta=input(t('Varış tarihi ve saati (ETA) · Türkiye','Arrival (ETA) · Türkiye'),'datetime-local',local(s.arrival),true);eta.min=local(new Date().toISOString());
+   if(order.eta_date&&!s.arrival)eta.parentElement.append(create(document.createDocumentFragment(),'small',t('Mevcut tarih · ','Current date · ')+date(order.eta_date)));
    const dep=input(t('Kalkış · Türkiye saati (isteğe bağlı)','Departure · Türkiye time (optional)'),'datetime-local',local(s.dep));
+   const stay=create(f,'p');stay.role='status';
+   eta.oninput=dep.oninput=()=>{
+    const delta=(Date.parse(dep.value+'+03:00')-Date.parse(eta.value+'+03:00'))/60000;
+    dep.setCustomValidity(delta<=0?t('Ayrılış varıştan sonra olmalı.','Departure must follow arrival.'):'');
+    stay.textContent=delta>0?t('Limanda kalış · ','Port stay · ')+Math.floor(delta/60)+t(' sa ',' h ')+delta%60+t(' dk',' min'):dep.validationMessage
+   };eta.oninput();
    const note=input(t('Not (isteğe bağlı)','Note (optional)'),'text');note.maxLength=300;
    create(f,'button',t('Değişiklik talebi gönder','Request change'),'pvx-btn').type='submit';
    f.onsubmit=e=>{e.preventDefault();act(f,async()=>{
-    await plan('ask',{no,port:port.value.trim(),eta:eta.value,dep:dep.value?dep.value.slice(0,16)+':00+03:00':null,note:note.value.trim()});
+    await plan('ask',{no,port:port.value.trim(),eta:eta.value.slice(0,10),arrival:eta.value.slice(0,16)+':00+03:00',dep:dep.value?dep.value.slice(0,16)+':00+03:00':null,note:note.value.trim()});
     dlg.close();if(area.isConnected){area.remove();customer(root,order)}
    })}
   },'pvx-soft')

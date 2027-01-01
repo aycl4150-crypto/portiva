@@ -340,8 +340,8 @@ window.pvShop=(()=>{
   const option=by('psOpt'+current);port.setAttribute('aria-activedescendant',option.id);
   option.scrollIntoView({block:'nearest'});
  });
- const routeData=()=>['eta_date','eta_time','pv_departure'].map(n=>val(delivery,n));
- const note=()=>psModel.delivery(val(delivery,'eta_time'),val(delivery,'delivery_note'));
+ const routeData=()=>{const [day,time='']=val(delivery,'eta_date').split('T');return [day,time,val(delivery,'pv_departure')]};
+ const note=()=>psModel.delivery(routeData()[1],val(delivery,'delivery_note'));
  function itinerary(){
   const [day,time,dep]=routeData(),{minutes}=psModel.schedule(day,time,dep);
   const name=port.value.trim(),city=psModel.city(name),vessel=val(delivery,'vessel_name');
@@ -368,7 +368,8 @@ window.pvShop=(()=>{
  function checkout(refresh=false){
   hidePorts();
   const today=psModel.today();
-  field(delivery,'eta_date').min=today;
+  field(delivery,'eta_date').min=today+'T00:00';
+  by('ps-eta_date').labels[0].textContent=t('Varış tarihi ve saati (ETA)','Arrival date and time (ETA)');
   field(delivery,'pv_departure').min=today+'T00:00';
   for(const f of all('input,textarea',delivery))validate(f,false);
   for(const k of [1,2])summary(k,refresh&&!by('psFields'+k).hidden||groups[k].some(n=>problem(field(delivery,n))));
@@ -390,8 +391,10 @@ window.pvShop=(()=>{
   if(el.name==='product_url'&&psModel.url(v)===null)return t('http:// veya https:// ile başlayan bir bağlantı gir.','Enter a link starting with http:// or https://.');
   if(el.name==='description'&&description()?.length>2000)return t('Bağlantı ve not toplam 2.000 karakteri aşamaz.','Link and note can contain up to 2,000 characters combined.');
   if(el.name==='delivery_note'&&note()?.length>1000)return t('Varış saatiyle birlikte not 1.000 karakteri aşamaz.','Note and arrival time must fit within 1,000 characters.');
-  if(['eta_date','eta_time','pv_departure'].includes(el.name)){
-   const code=psModel.schedule(...routeData()).errors[el.name];
+  if(['eta_date','pv_departure'].includes(el.name)){
+   const errors=psModel.schedule(...routeData()).errors;
+   const code=errors[el.name]||(el.name==='eta_date'&&errors.eta_time);
+   if(el.validity.badInput)return t('Tarih ve saati birlikte gir.','Enter both date and time.');
    if(code==='sequence')return t('Ayrılış, varıştan sonra olmalı.','Departure must be after arrival.');
    if(code==='missing')return t('Varış saati için tarih de seç.','Select a date for the arrival time.');
    if(code)return t('Türkiye saatine göre geçmiş bir zaman seçemezsin.','Select a future date or time in Türkiye.');
@@ -428,8 +431,8 @@ window.pvShop=(()=>{
    if(!input.matches('.ps-input input,.ps-input textarea'))return;
    validate(input,input.getAttribute('aria-invalid')==='true');
    if(root===delivery){
-    if(['eta_date','eta_time','pv_departure'].includes(input.name)){
-     for(const n of ['eta_date','eta_time','pv_departure','delivery_note'])validate(field(delivery,n),true);
+    if(['eta_date','pv_departure'].includes(input.name)){
+     for(const n of ['eta_date','pv_departure','delivery_note'])validate(field(delivery,n),true);
     }
     if(!['phone','customer_name','delivery_note','imo_number'].includes(input.name))itinerary();
    }else{
