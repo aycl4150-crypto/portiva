@@ -353,7 +353,7 @@ window.pvShop=(()=>{
   options.onchange=()=>{
    const i=+options.querySelector(':checked').value;
    options.querySelectorAll('label').forEach((l,j)=>{l.style.background=i===j?'#fff5ef':'white';l.style.borderColor=i===j?'#ee774a':'#d7dfe7'});
-   options.lastElementChild.textContent=[t('Uygun maliyet öncelikli.','Prioritise cost.'),t('Ödeme günü teslimat hedeflenir.','Delivery targeted for the day of payment.'),t('En erken uygun teslimat hedeflenir.','Prioritise earliest possible delivery.')][i]+' '+t('Süre ve ücret teklifinde netleşir. Değişiklikleri ödemeden önce inceleyebilirsin.','Review the proposed timing, cost and any changes before payment.');
+   options.lastElementChild.textContent=[t('Uygun maliyet öncelikli.','Prioritise cost.'),t('Ürün hazır ve gemi limandayken aynı gün teslimat hedeflenir.','We aim to deliver the day the item is ready and your ship is in port.'),t('En erken uygun teslimat hedeflenir.','Prioritise earliest possible delivery.')][i]+' '+t('Süre ve ücret teklifinde netleşir. Değişiklikleri ödemeden önce inceleyebilirsin.','Review the proposed timing, cost and any changes before payment.');
   };options.onchange()
  }
  const note=()=>psModel.delivery(routeData()[1],[val(delivery,'delivery_note'),'Teslimat tercihi: '+modes[+(options.querySelector(':checked')?.value||0)]].filter(Boolean).join('\n'));
