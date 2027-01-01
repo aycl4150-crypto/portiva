@@ -1,6 +1,21 @@
 window.PVLog=(()=>{
  const day=ms=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
  const same=(start,h)=>day(start)===day(start+h*36e5);
+ function slot(start,h,speed,opening=9,closing=17){
+  if(!Number.isFinite(start)||!(h>0))return NaN;
+  const hour=3600000,mid=t=>Date.parse(day(t)+'T00:00:00+03:00'),sun=m=>new Date(m+3*hour).getUTCDay()===0;
+  if(speed===2)return start+h*hour;
+  let m=mid(start);
+  if(speed===1&&(sun(m)||start>=m+closing*hour))return NaN;
+  if(start>=m+closing*hour)m+=24*hour;
+  if(sun(m))m+=24*hour;
+  let finish=Math.max(start,m+opening*hour)+h*hour;
+  if(speed===1)return finish<=m+closing*hour?finish:NaN;
+  m=mid(finish);
+  if(finish>m+closing*hour)m+=24*hour;
+  if(sun(m))m+=24*hour;
+  return Math.max(finish,m+opening*hour)
+ }
  const names=['PTT','DHL eCommerce',null,null,'PORTIVA Kurye · Motorsuz','PORTIVA Kurye · Motorlu','Diğer / Manuel','Bir Günde Kargo','Martı Kurye','Elden teslimat'];
  const active=[0,1,4,5,7,8],speeds=['Standart','Aynı gün','Ekspres'];
  const links=['https://www.ptt.gov.tr/tarifeler','https://www.dhlecommerce.com.tr/yurtici-hizmetler/standart-fiyat-listesi'];
@@ -49,7 +64,7 @@ window.PVLog=(()=>{
  function settings(){
   document.querySelector('#pv9settings')?.remove();
   const p=document.createElement('section');p.id='pv9settings';p.className='pv9';document.getElementById('profitRows').closest('.settings-card').after(p);
-  p.innerHTML='<h4>Teslimat ve maliyet yönetimi</h4><small>Tarife sürümü '+Number(cfg.version)+' · Tüm ücretler TL. Yalnızca işaretlenen tarifeler yayımlanır. Canlı fiyat alınmaz.</small><div class="cells">'+num('card','Kart komisyonu (%)',cfg.card)+num('pack','Paketleme gideri',cfg.pack)+num('buffer','Liman payı (saat)',cfg.buffer)+select('store','PORTIVA Mağazası',['Kapalı','Açık'])+'</div>'+
+  p.innerHTML='<h4>Teslimat ve maliyet yönetimi</h4><small>Tarife sürümü '+Number(cfg.version)+' · Tüm ücretler TL. Yalnızca işaretlenen tarifeler yayımlanır. Canlı fiyat alınmaz.</small><div class="cells">'+num('card','Kart komisyonu (%)',cfg.card)+num('pack','Paketleme gideri',cfg.pack)+num('buffer','Liman payı (saat)',cfg.buffer)+num('opens','Pzt–Cmt açılış · saat',cfg.opens??9,'1')+num('closes','Kapanış · saat',cfg.closes??17,'1')+select('store','PORTIVA Mağazası',['Kapalı','Açık'])+'</div>'+
   '<button type="button" class="general">Genel ayarları kaydet</button><div role="status" aria-live="polite"></div>'+
   active.map(i=>{
    const r=cfg.routes[i]||{},st=cfg.checks?.[i];
@@ -75,7 +90,7 @@ window.PVLog=(()=>{
    const msg=b.nextElementSibling,a=vals(p),general=b.className==='general',aliases=Object.create(null),routes={};
    b.disabled=true;
    try{
-    for(const k of ['card','pack','buffer'])if(!get(p,k).value||!get(p,k).reportValidity())throw Error('Genel ayarları kontrol et.');
+    for(const k of ['card','pack','buffer','opens','closes'])if(!get(p,k).value||!get(p,k).reportValidity())throw Error('Genel ayarları kontrol et.');
     if(!general){
      if(!active.some(i=>p.querySelector('#ok'+i).checked)&&p.querySelector('textarea:not([id])').value===Object.entries(cfg.aliases).map(x=>x.join(' = ')).join('\n'))throw Error('Yayımlamak istediğin tarifenin altındaki kontrol kutusunu işaretle.');
      for(const line of p.querySelector('textarea:not([id])').value.split('\n').filter(x=>x.trim())){
@@ -95,7 +110,7 @@ window.PVLog=(()=>{
       if(i===8)routes[i].per10=a.per10
      }
     }
-    const next=await rpc('save',{version:cfg.version,card:a.card,pack:a.pack,buffer:a.buffer,store:!!a.store,routes,aliases:general?cfg.aliases:aliases});
+    const next=await rpc('save',{version:cfg.version,card:a.card,pack:a.pack,buffer:a.buffer,opens:a.opens,closes:a.closes,store:!!a.store,routes,aliases:general?cfg.aliases:aliases});
     cfg=next;PVValue.set(cfg.aliases);document.dispatchEvent(new CustomEvent('pv9store',{detail:cfg.store}));
     if(general){msg.textContent='Genel ayarlar kaydedildi. Tarife taslakların korundu.';p.querySelector('h4+small').textContent='Tarife sürümü '+cfg.version+' · Açık teklifleri yenile.'}
     else{settings();document.querySelector('#pv9settings [role=status]').textContent=Object.keys(routes).length+' tarife ve ayarlar kaydedildi. Açık teklifleri yenile.'}
@@ -169,19 +184,21 @@ window.PVLog=(()=>{
    let a=vals(p),count=a.mode?a.count:1,weight=Math.ceil(Math.max(a.d3,a.d0*a.d1*a.d2/3000))*count;
    get(p,'count').disabled=!a.mode;
    const start=Math.max(Date.now()+a.prep*36e5,eta),end=Date.parse(r.pv_departure)-(cfg?.buffer||0)*36e5;
-   const remaining=(end-start)/36e5,sameDay=h=>same(start,h);
+   const remaining=(end-start)/36e5,finish=h=>slot(start,h,a.speed,cfg?.opens,cfg?.closes);
+   const hours=(cfg?.opens??9)+'.00–'+(cfg?.closes??17)+'.00';
+   const conflict=Number.isFinite(start)&&new Date(Date.parse(day(start)+'T12:00:00+03:00')).getUTCDay()===0?'Pazar günü yalnız Ekspres uygun. Standart için ilk iş gününü seçebilirsin.':'Aynı gün teslimat '+hours+' aralığına sığmıyor. Standart veya Ekspres seçebilirsin.';
    const limits=cfg?.routes[1]?.limits;
    if(!a.dzone&&a.dkm&&limits?.length===3)a.dzone=2+limits.filter(v=>a.dkm>v).length;
-   meta.textContent=cents(a.d3*count)+' kg · '+weight+' kg/desi · '+(Number.isFinite(remaining)?format(start)+' → '+format(end):'Kalkışı teyit et');
+   meta.textContent=cents(a.d3*count)+' kg · '+weight+' kg/desi · '+(Number.isFinite(remaining)?'Varış '+(eta?format(eta):'belirsiz')+' · Kalkış '+format(Date.parse(r.pv_departure))+' · Güvenli sınır '+format(end):'Kalkışı teyit et');
    const alt=pref>=0&&pref!==a.speed;
    why.parentElement.hidden=!alt;
    const w=Math.max(a.d3,a.d0*a.d1*a.d2/3000);
    const choices=[...active,9,6].map(i=>{
     const n=names[i],t=cfg?.routes[i],h=i===9?1:t?.hours,price=estimate(i,a,t,count,w);
-    const late=h>=remaining||a.speed===1&&!sameDay(h),heavy=i===8?a.d3*count>Math.min(t?.cap||20,20):t?.cap&&(i===4||i===5?a.d3*count:w)>t.cap;
+    const late=h&&(!Number.isFinite(finish(h))||finish(h)>=end),heavy=i===8?a.d3*count>Math.min(t?.cap||20,20):t?.cap&&(i===4||i===5?a.d3*count:w)>t.cap;
     const blocked=heavy||i===8&&a.city!==1||[4,5].includes(i)&&![1,2].includes(a.city);
     const stale=i<2&&(Date.now()-Date.parse(t?.at)>30*864e5||cfg?.checks?.[i]?.changed||cfg?.checks?.[i]?.ok===false);
-    const note=heavy?'Taşıma kapasitesi aşıldı':blocked?'Rota uygun değil veya eksik':late?'Süreyi teyit et':i===8&&!a.marti?'Güncel Martı fiyatını gir':price==null||!h?'Tutar veya süre gir':stale?'Tarifeyi doğrula':a.risk&&!t?.safe?'Güvenceyi doğrula':'';
+    const note=heavy?'Taşıma kapasitesi aşıldı':blocked?'Rota uygun değil veya eksik':late?(!Number.isFinite(finish(h))?'Mesai dışı':'Süre yetersiz'):i===8&&!a.marti?'Güncel Martı fiyatını gir':price==null||!h?'Tutar veya süre gir':stale?'Tarifeyi doğrula':a.risk&&!t?.safe?'Güvenceyi doğrula':'';
     return {n,i,h,price,blocked,note,eligible:!note&&price>0}
    });
    const best=choices.filter(v=>v.eligible&&remaining>0&&Number.isFinite(remaining)).sort((x,y)=>(a.speed===2?x.h-y.h:0)||x.price-y.price||x.h-y.h||Number(cfg.stats?.[y.i]?.count||0)-Number(cfg.stats?.[x.i]?.count||0))[0];
@@ -207,12 +224,12 @@ window.PVLog=(()=>{
     }
     get(p,'verified').value=0;card.liveDirty=true;recalcQuote(card)
    };
-   p.querySelector('.v4sub').textContent=current?current.n+' · '+(a.hours&&Number.isFinite(start)?'Tahmini teslim '+format(start+a.hours*36e5):'Taşıma süresini gir')+([4,5,9].includes(selected)?' · Paket ölçülerinin taşımaya uygunluğunu doğrula.':''):'Süre ve fiyatlar tahminidir. Ayrıntılar için bir yöntem seç.';
+   p.querySelector('.v4sub').textContent=current?current.n+' · '+(Number.isFinite(finish(a.hours))?'Tahmini teslim '+format(finish(a.hours))+' · '+(a.speed===2?'Ekspres 7/24':'Pzt–Cmt '+hours):a.hours?'Uygun saat yok':'Taşıma süresini gir')+([4,5,9].includes(selected)?' · Paket ölçülerinin taşımaya uygunluğunu doğrula.':''):'Süre ve fiyatlar tahminidir. Ayrıntılar için bir yöntem seç.';
    const commission=(cfg?.card||0)/100,service=fee(cost,rates(),commission),total=Math.round((product+service+a.charge)*100)/100,profit=total*(1-commission)-cost-a.actual-a.pack,coins=Math.floor(total/100);
-   const error=selected<0?'Teslimat yöntemini seç.':a.speed===1&&!sameDay(a.hours)?'Hazırlık ve limana varış sonrası aynı güne yetişmiyor.':!cfg||version!==cfg.version?'Ayarları ve siparişi yeniden yükle.':cost<1000?'Asgari toplam alış 1.000 TL.':!Number.isInteger(count)||count<1||!weight||!a.d0||!a.d1||!a.d2||!a.d3?'Paket ölçülerini kontrol et.':selected<0?'Teslimat yöntemini seç.':a.speed===1&&(!r.eta_date||!/^ETA \d\d:\d\d/.test(r.delivery_note||''))?'Aynı gün için geminin varış tarihi ve saati gerekli.':!Number.isFinite(remaining)?'Önce geminin kalkış saatini teyit et.':alt&&why.value.trim().length<8?'Müşteriye teslimatın neden değiştiğini açıkla.':selected===8&&(!a.marti||cents(a.actual)!==cents(a.marti))?'Martı uygulamasındaki güncel fiyatı gir.':selected===7&&(!a.bir||cents(a.actual)!==cents(a.bir+a.port))?'Bir Günde ücretini ve liman giderini doğrula.':selected===4&&rides.some((_,j)=>a['rides'+j]&&!a['fare'+j])?'Biniş tutarını gir.':selected===1&&!a.dzone?'DHL bölgesini seç.':selected===0&&a.zone===2?'İl içi / il dışı rotayı doğrula.':current.blocked?current.note+' · Gelişmiş ayarlardan bölge ve paket bilgilerini kontrol et.':a.hours>=remaining?'Teslimat süresi liman güvenlik payına giriyor.':val('charge')===''||val('actual')===''||!a.hours||!a.verified?'Gideri, teslimat bedelini, süreyi ve rotayı doğrula.':'';
+   const error=selected<0?'Teslimat yöntemini seç.':a.hours&&a.speed===1&&!Number.isFinite(finish(a.hours))?conflict:!cfg||version!==cfg.version?'Ayarları ve siparişi yeniden yükle.':cost<1000?'Asgari toplam alış 1.000 TL.':!Number.isInteger(count)||count<1||!weight||!a.d0||!a.d1||!a.d2||!a.d3?'Paket ölçülerini kontrol et.':selected<0?'Teslimat yöntemini seç.':(!r.eta_date||!/^ETA \d\d:\d\d/.test(r.delivery_note||''))?'Geminin varış tarihi ve saati gerekli.':!Number.isFinite(remaining)||!eta?'Önce geminin kalkış saatini teyit et.':alt&&why.value.trim().length<8?'Müşteriye teslimatın neden değiştiğini açıkla.':selected===8&&(!a.marti||cents(a.actual)!==cents(a.marti))?'Martı uygulamasındaki güncel fiyatı gir.':selected===7&&(!a.bir||cents(a.actual)!==cents(a.bir+a.port))?'Bir Günde ücretini ve liman giderini doğrula.':selected===4&&rides.some((_,j)=>a['rides'+j]&&!a['fare'+j])?'Biniş tutarını gir.':selected===1&&!a.dzone?'DHL bölgesini seç.':selected===0&&a.zone===2?'İl içi / il dışı rotayı doğrula.':current.blocked?current.note+' · Gelişmiş ayarlardan bölge ve paket bilgilerini kontrol et.':finish(a.hours)>=end?'Teslimat süresi liman güvenlik payına giriyor.':val('charge')===''||val('actual')===''||!a.hours||!a.verified?'Gideri, teslimat bedelini, süreyi ve rotayı doğrula.':'';
    p.querySelector('.tilesBox').hidden=!current;p.querySelector('.tilesBox').innerHTML=tiles([['Ürün bedeli',product],['Hizmet',service],['Teslimat',a.charge],['Teklif',total],['Tahmini kazanç',profit],['Coin karşılığı sonrası',profit-coins]])+'<small>+ '+coins+' P · Kupon, vergi ve diğer giderler hariç</small>';
    p.querySelector('.warn').textContent=error||(profit<coins?'Dikkat, Coin karşılığı sonrası zarar riski var.':'');
-   plan={...a,v3:true,v4:true,etaDate:r.eta_date??null,etaStamp:eta||null,portName:r.delivery_port,departure:r.pv_departure,reason:alt?why.value.trim():'',selected,weight,version,total,service,revision:r.quote_revision??0,method:names[selected],error,profit};return total
+   plan={...a,v3:true,v4:true,v41:true,etaDate:r.eta_date??null,etaStamp:eta||null,portName:r.delivery_port,departure:r.pv_departure,reason:alt?why.value.trim():'',selected,weight,version,total,service,revision:r.quote_revision??0,method:names[selected],error,profit};return total
   }
   p.oninput=e=>{
    const k=e.target.dataset.k;if(!k)return;card.liveDirty=true;
@@ -226,5 +243,5 @@ window.PVLog=(()=>{
   };
   return {draw,submit(){recalcQuote(card);if(plan.error)throw Error(plan.error);if([...p.querySelectorAll('input')].some(el=>!el.reportValidity()))throw Error('Planı kontrol et.');if(!confirm(money(plan.total)+' tutarlı teklifi gönder?\n'+plan.method+' · Tahmini kazanç '+money(plan.profit)+'\nKupon ve vergi hariç.'))throw Error('Gönderim iptal edildi.');return {...plan}}}
  }
- return {same,estimate,mount,load,settings,tierPrice,parseTiers,extraFee:n=>fee(n,rates(),(cfg?.card||0)/100)}
+ return {slot,same,estimate,mount,load,settings,tierPrice,parseTiers,extraFee:n=>fee(n,rates(),(cfg?.card||0)/100)}
 })();

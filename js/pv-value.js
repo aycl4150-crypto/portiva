@@ -30,6 +30,7 @@ window.PVValue=(()=>{
    return '<section data-no-translate style="background:'+(alt?'#fff6ed':'#f1f6fa')+';color:#112b42;padding:14px;border-radius:13px;margin:12px 0;font:14px/1.55 system-ui;overflow-wrap:anywhere"><strong style="display:block;font-size:15px">'+(alt?(en?'Alternative delivery':'Alternatif teslimat'):(en?'Delivery plan':'Teslimat planı'))+'</strong>'+
     (alt?(en?'Your choice · ':'Tercihin · ')+m[a.pref]+'<br>':'')+(en?'Offered · ':'Teklifimiz · ')+'<b>'+m[a.speed]+'</b> · '+clean(a.port)+'<br>'+
     (a.v4?(en?'Preparation after payment · ':'Ödeme sonrası hazırlık · ')+clean(a.prep)+(en?' h<br>Transit once ready and in port · ':' sa.<br>Ürün hazır ve gemi limandayken taşıma · '):(en?'Estimated time after payment · ':'Ödeme sonrası tahmini süre · '))+clean(a.hours)+(en?' h':' sa.')+
+    (a.window?'<br>'+clean(a.speed===2?(en?'Express 24/7':'Ekspres 7/24'):(en?'Mon–Sat ':'Pzt–Cmt ')+a.window+' TSİ'):'')+
     (alt?'<div style="margin-top:8px">'+clean(a.reason)+'</div><small>'+(en?'Continue to payment only if this plan works for you.':'Plan sana uygunsa ödemeye geç. Uygun değilse sipariş üzerinden bize yazabilirsin.')+'</small>':'')+'</section>'
   }catch{return ''}
  }
