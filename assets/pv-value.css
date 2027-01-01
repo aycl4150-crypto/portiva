@@ -1,0 +1,18 @@
+.pv9{--ink:#081d32;--muted:#506579;color:var(--ink);background:#fff;border:1px solid #dfe6ed;border-radius:16px;padding:clamp(12px,2vw,22px);margin:14px 0;font:14px/1.5 system-ui;min-width:0}
+.pv9 *{box-sizing:border-box;min-width:0}
+.pv9 h4{margin:0 0 10px;font-size:17px;letter-spacing:-.3px}
+.pv9 small,.pv9 label{font-size:12px;color:var(--muted);font-weight:550}
+.pv9 .cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr));gap:10px;margin:10px 0}
+.pv9 :is(input,select,textarea){display:block;width:100%;max-width:none;padding:10px;margin:5px 0;border-radius:9px;border:1px solid #cad6e0;background:white;color:var(--ink);font:14px system-ui}
+.pv9 summary{cursor:pointer;font-weight:650;padding:12px 0}
+.pv9 details{border-top:1px solid #e6edf2;margin-top:12px}
+.pv9 button{background:var(--ink);color:white;margin:5px 0;padding:11px 15px;border-radius:10px;border:0;font:600 14px system-ui;cursor:pointer}
+.pv9 button.route{display:flex;width:100%;align-items:center;text-align:left;gap:10px;background:white;border:1px solid #d9e3eb;color:var(--ink);justify-content:space-between;flex-wrap:wrap}
+.pv9 button.route[aria-pressed=true]{background:#f1f7fb;border-color:#16496a;box-shadow:inset 4px 0 #ff531b}
+.pv9 button:disabled{opacity:.6;cursor:default}
+.pv9 .tiles{background:#081d32;color:white;border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
+.pv9 .tiles span{color:#c1d3e4;font-size:12px}
+.pv9 .tiles b{display:block;color:white;font-size:16px;font-variant-numeric:tabular-nums}
+.pv9 .warn{color:#96370c;font-weight:600;padding-top:6px}
+.pv9 a{color:#10557d;text-decoration:underline}
+.pv9 [hidden]{display:none!important}

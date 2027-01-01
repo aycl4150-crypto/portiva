@@ -454,7 +454,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
 .extraFlag{display:inline-block;margin-left:10px;background:#fff0b7;color:#785009;padding:4px 9px;border-radius:8px;font-weight:700}
 .extraInline .combined{font-size:14px;margin:10px 0}
 .extraInline .item-desc{overflow-wrap:anywhere}
-</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"><link rel="stylesheet" href="assets/portiva-plus.css?v=p1"><link rel="stylesheet" href="assets/voyage-fix.css?v=3"><script src="js/quote-diff.js?v=3"></script><link rel="stylesheet" href="assets/pv-product.css?v=3"></head>
+</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"><link rel="stylesheet" href="assets/portiva-plus.css?v=p1"><link rel="stylesheet" href="assets/voyage-fix.css?v=3"><link rel="stylesheet" href="assets/pv-value.css"><script src="js/pv-value.js"></script><script src="js/pv-logistics.js"></script><script src="js/quote-diff.js?v=9"></script><link rel="stylesheet" href="assets/pv-product.css?v=3"></head>
 
 <body>
 
@@ -595,7 +595,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
      <h4>Yöneticiler</h4>
      <div style="overflow-x:auto"><table class="settings-table"><thead><tr><th>E-posta</th><th>Rol</th><th>İşlem</th></tr></thead><tbody id="adminRows"></tbody></table></div>
     </div>
-    <div class="settings-card"><h4>📈 Kâr oranları</h4><p>Alış fiyatı üzerinden kâr ekleme yüzdeleri. Değişiklikler yeni fiyat önerilerine uygulanır.</p><div id="profitRows" class="settings-grid"></div><button type="button" id="saveProfit">Oranları Kaydet</button></div>
+    <div class="settings-card"><h4>Tedarik ve hizmet oranları</h4><p>Toplam alış maliyetine uygulanır. Eşiklerde hizmet bedelinin düşmesini önleyen geçiş hesabı dahildir.</p><div id="profitRows" class="settings-grid"></div><button type="button" id="saveProfit">Oranları Kaydet</button></div>
     <div class="settings-card"><h4>🔔 Bildirim tercihleri</h4><p>Bildirim Merkezi'nde gösterilecek olay türleri.</p><div id="notificationSettings" class="settings-grid"></div><button type="button" id="saveNotifications">Tercihleri Kaydet</button> <button type="button" id="devicePrefs">Cihaz bildirimleri</button></div>
     <div class="settings-card"><h4>🏢 Firma bilgileri</h4><div class="settings-grid"><label>Firma adı<input id="companyName" maxlength="120"></label><label>E-posta<input id="companyEmail" type="email" maxlength="180"></label><label>Telefon<input id="companyPhone" maxlength="40"></label><label>Instagram<input id="companyInstagram" maxlength="120"></label><label>Adres<input id="companyAddress" maxlength="400"></label></div><button type="button" id="saveCompany">Firma Bilgilerini Kaydet</button><p>Bu bilgiler şu an yönetici ayarlarında saklanır; müşteri sitesine otomatik yansıtılmaz.</p></div>
     <div class="settings-card"><h4>🕒 İşlem geçmişi</h4><p>Yönetici ve ayar değişiklikleri kaydedilir. Sipariş ve teklif işlemlerinin bir kısmı mevcut altyapıya bağlı olarak ayrıca izlenmelidir.</p><button type="button" id="refreshAudit">Geçmişi Yenile</button><div style="overflow-x:auto"><table class="settings-table"><thead><tr><th>Tarih</th><th>Yönetici</th><th>İşlem</th><th>Detay</th></tr></thead><tbody id="auditRows"></tbody></table></div></div>
@@ -610,7 +610,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
  </div>
 </main>
 
-<script src="js/pv-product.js?v=3"></script><script src="js/pv-editor.js?v=2"></script>
+<script src="js/pv-product.js?v=e91"></script><script src="js/pv-editor.js?v=e91"></script>
 <script>
 
 const SUPABASE_URL = window.PORTIVA?.url?.trim().replace(/[/]+$/, "");
@@ -733,9 +733,10 @@ async function showAdmin(){
  adminSection.classList.remove("hidden");
  logoutBtn.classList.remove("hidden");
  setActiveTab("overview",false,false);
+ await initializeManagement();
  await loadRequests();
  void window.pvCenter?.refresh(true);
- await initializeManagement();window.pvOps?.start();window.pvPort?.admin();void refreshApproaching();
+ window.pvOps?.start();window.pvPort?.admin();void refreshApproaching();
 
 }
 
@@ -896,11 +897,11 @@ function updatePriceSuggestion(row){
   apply.disabled=true;
   return;
  }
- const rate=shipshopSuggestedRate(buy);
- const suggested=Math.round(buy*(1+rate/100)*100)/100;
- const profit=Math.round((suggested-buy)*100)/100;
+ const extra=!!row.closest('.extraInline');
+ const suggested=extra?Math.round((buy+PVLog.extraFee(buy))*100)/100:buy;
+
  row.dataset.suggestedSale=String(suggested);
- info.innerHTML=`Kâr ekleme oranı: <b>%${rate}</b><br>Önerilen satış: <strong>${fmtMoney(suggested)}</strong><br>Tahmini birim brüt kâr: ${fmtMoney(profit)}`;
+ info.innerHTML=extra?`Ek ürün · Hizmet dahil öneri <strong>${fmtMoney(suggested)}</strong>`:`Ürün bedeli · <strong>${fmtMoney(suggested)}</strong><br>Hizmet bedeli sipariş toplamına eklenir.`;
  apply.disabled=false;
 }
 function recalcQuote(card){
@@ -910,14 +911,15 @@ function recalcQuote(card){
   const qty=Number(row.dataset.qty)||1;
   const buy=numMoney(row.querySelector(".buy-price").value);
   const sale=numMoney(row.querySelector(".sale-price").value);
-  if(sale===null)complete=false;
+  if(sale===null||buy===null||sale<=0)complete=false;
   if(sale!==null)total+=sale*qty;
   if(buy!==null)cost+=buy*qty;
   row.querySelector(".line-total").textContent=sale===null?"Fiyat girilmedi":fmtMoney(sale*qty);
  });
+ if(card.plan)total=card.plan.draw(cost,total);
  const summaryBox=card.querySelector(".mainQuote")||card;
  summaryBox.querySelector(".quote-total").textContent=complete?fmtMoney(total):"Tüm satış fiyatlarını gir";
- summaryBox.querySelector(".quote-profit").textContent=complete?`Tahmini brüt fark: ${fmtMoney(total-cost)} (diğer giderler hariç)`:"";
+ summaryBox.querySelector(".quote-profit").textContent=!card.plan&&complete?`Tahmini brüt fark: ${fmtMoney(total-cost)} (diğer giderler hariç)`:"";
  return {total,complete};
 }
 let activeTab="overview";
@@ -1090,7 +1092,7 @@ async function renderRequests(live=false){
    <div class="request-meta"><p><b>Müşteri:</b> ${escapeHTML(r.customer_name||"-")}</p><p><b>Telefon:</b> ${escapeHTML(r.phone||"-")}</p><p><b>Gemi:</b> ${escapeHTML(r.vessel_name||r.ship_info||"-")}</p><p><b>IMO:</b> ${escapeHTML(r.imo_number||"-")}</p><p><b>Liman:</b> ${escapeHTML(r.delivery_port||"-")}</p><p><b>ETA:</b> ${escapeHTML(r.eta_date||"-")}${/^ETA [0-9:]{5} \(UTC\+3\)/.test(r.delivery_note||'')?' · '+escapeHTML(r.delivery_note.slice(4,9))+' TRT':''}</p></div>
    ${(r.delivery_note||'').replace(/^ETA [0-9:]{5} \(UTC\+3\)\n?/,'')?`<p><b>Teslimat notu:</b> ${escapeHTML(r.delivery_note.replace(/^ETA [0-9:]{5} \(UTC\+3\)\n?/,''))}</p>`:""}
    <h4>Talep edilen ürünler ve fiyatlandırma</h4><div class="item-grid"></div>
-   <div class="quote-panel mainQuote"><b>Fiyat teklifi özeti</b><div class="quote-total">—</div><div class="quote-profit muted"></div><label class="quote-note-label" style="margin-top:14px">Müşteriye gösterilecek teklif notu<textarea class="quote-note" maxlength="1000" placeholder="Örn: Fiyatlar TL cinsindendir; teslimat koşulları ayrıca teyit edilecektir.">${escapeHTML(r.quote_note||"")}</textarea></label>
+   <div class="quote-panel mainQuote"><b>Fiyat teklifi özeti</b><div class="quote-total">—</div><div class="quote-profit muted"></div><label class="quote-note-label" style="margin-top:14px">Müşteriye gösterilecek teklif notu<textarea class="quote-note" maxlength="900" placeholder="Örn: Fiyatlar TL cinsindendir; teslimat koşulları ayrıca teyit edilecektir.">${escapeHTML(PVValue.strip(r.quote_note))}</textarea></label>
    <div class="action-row"><button type="button" class="quote-save">Fiyat Teklifini Kaydet</button></div><div class="inline-feedback" aria-live="polite"></div></div>
    ${decisionInfo(r)}<div class="action-row"><button type="button" class="deleteRequest">Siparişi Sil</button></div>`;
   // Başlık ve kısa özet her zaman görünür; form ve detaylar açılınca görünür.
@@ -1301,7 +1303,7 @@ async function renderRequests(live=false){
    const details=[...pvWear.rows(item),["Paket",item.package_preference],["Açıklama",pvWear.normalize(item).description]].map(([k,v])=>makeDetail(k,v)).filter(Boolean).join(" · ");
    row.innerHTML=`<div class="item-head"><div><div class="item-title">${index+1}. ${escapeHTML(item.product_name||"Ürün")}</div><div class="item-desc">${escapeHTML(item.category||"Diğer")} · ${escapeHTML(item.quantity||1)} adet</div></div></div><div class="item-desc">${details}</div><div class="item-photo">${pvPictures.admin(item)}</div>
     <div class="offer-editor"><label>Teklif edilen ürün görseli URL'si<input class="offer-image" type="url" placeholder="https://..." value="${escapeHTML(item.offer_image_url||'')}"></label><label>Veya bilgisayardan fotoğraf yükle<input class="offer-file" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Ürün satın alma / inceleme bağlantısı<input class="offer-link" type="url" placeholder="https://..." value="${escapeHTML(item.offer_product_url||'')}"></label><label>Müşteriye ürün açıklaması<textarea class="offer-description" maxlength="1500" placeholder="Marka, model, garanti, renk, ürün durumu...">${escapeHTML(item.offer_description||'')}</textarea></label><div class="offer-preview"></div></div>
-   <div class="price-grid"><label>Alış birim fiyatı (₺)<input class="buy-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${item.cost_price??""}"></label><label>Satış birim fiyatı (₺)<input class="sale-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${item.sale_price??""}"></label><label>Ürün toplamı<div class="price-output line-total">—</div></label></div><div class="price-suggestion"><div class="suggestion-info">Alış fiyatını girince önerilen satış fiyatı burada görünecek.</div><button type="button" class="apply-suggestion" disabled>Öneriyi Uygula</button></div>`;
+   <div class="price-grid"><label>Alış birim fiyatı (₺)<input class="buy-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${item.cost_price??""}"></label><label>Ürün bedeli / adet (₺)<input class="sale-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${item.sale_price??""}"></label><label>Ürün toplamı<div class="price-output line-total">—</div></label></div><div class="price-suggestion"><div class="suggestion-info">Alış fiyatını girince önerilen satış fiyatı burada görünecek.</div><button type="button" class="apply-suggestion" disabled>Öneriyi Uygula</button></div>`;
    if(canResearch(r)){
     const btn=document.createElement('button');
     btn.type='button';btn.className='pv-research';
@@ -1312,8 +1314,8 @@ async function renderRequests(live=false){
    }
    pvEditor.mount(row,item,r);grid.appendChild(row);
    if(item.photo_path){const {data:photo,error}=await db.storage.from("product-photos").createSignedUrl(item.photo_path,3600);if(!error&&photo?.signedUrl){const img=document.createElement("img");img.src=photo.signedUrl;img.className="photo";img.alt="Ürün fotoğrafı";row.querySelector(".item-photo").appendChild(img);}}
-   row.querySelector('.buy-price').addEventListener('input',()=>{updatePriceSuggestion(row);recalcQuote(card);});
-   row.querySelector('.sale-price').addEventListener('input',()=>recalcQuote(card));
+   row.querySelector('.buy-price').addEventListener('input',()=>{updatePriceSuggestion(row);const sale=row.querySelector('.sale-price');if(!sale.value||sale.dataset.auto){sale.value=row.querySelector('.buy-price').value;sale.dataset.auto='1'}recalcQuote(card);});
+   row.querySelector('.sale-price').addEventListener('input',e=>{delete e.target.dataset.auto;recalcQuote(card)});
    row.querySelector('.apply-suggestion').addEventListener('click',()=>{
     if(row.dataset.suggestedSale===undefined)return;card.liveDirty=true;
     row.querySelector('.sale-price').value=row.dataset.suggestedSale;
@@ -1321,24 +1323,30 @@ async function renderRequests(live=false){
    });
    updatePriceSuggestion(row);
   }
+  if(['Yeni','İnceleniyor','Fiyatlandırıldı','Teklif Reddedildi'].includes(r.status)&&!r.demo)card.plan=PVLog.mount(card,r,items);
+  else {card.querySelector('.quote-save').disabled=true;card.querySelector('.mainQuote').insertAdjacentHTML('afterbegin',PVValue.breakdown(r.quote_note,r.quote_total,false))}
   recalcQuote(card);
+  if(!card.plan&&r.quote_total!=null){card.querySelector('.mainQuote .quote-total').textContent=fmtMoney(r.quote_total);card.querySelector('.mainQuote .quote-profit').textContent='Onaylanan teklif'}
   card.querySelector(".quote-save").addEventListener("click",async()=>{
+   if(!card.plan)return;
    const result=recalcQuote(card);const feedback=card.querySelector(".quote-save").closest(".quote-panel").querySelector(".inline-feedback");
-   if(!result.complete){feedback.textContent="Önce bütün ürünlerin satış fiyatını gir.";feedback.className="inline-feedback error";return;}
+   if(!result.complete){feedback.textContent="Tüm ürünlerin alış ve ürün bedellerini gir.";feedback.className="inline-feedback error";return;}
    const btn=card.querySelector(".quote-save");if(btn.disabled)return;
    btn.disabled=true;btn.textContent="Kaydediliyor...";
    const entries=[];
    try{
+   const plan=card.plan.submit();
+   if(!plan)throw Error('Teslimat planı eksik.');
    for(const row of grid.querySelectorAll('.item-card')){
      const {image:imageUrl,link,description}=await row.pxPublish();
      entries.push({item_id:row.dataset.itemId||null,cost_price:numMoney(row.querySelector('.buy-price').value),sale_price:numMoney(row.querySelector('.sale-price').value),offer_image_url:imageUrl||null,offer_product_url:link||null,offer_description:description||null});
    }
    if(entries.some(x=>!x.item_id)){feedback.textContent="Bu talebin ürün kaydı request_items tablosunda bulunamadı. Eski tek ürünlü talepler için ayrı geçiş gerekir.";feedback.className="inline-feedback error";return;}
-    const {error}=await db.rpc("shipshop_save_quote",{p_request_id:r.id,p_items:entries,p_note:card.querySelector(".quote-note").value.trim()});
+    const {error}=await db.rpc("pv9_quote",{p_plan:plan,p_request_id:r.id,p_items:entries,p_note:card.querySelector(".quote-note").value.trim()});
     if(error)throw error;
     const crewOK=await window.crewAdmin?.sync();
-    feedback.textContent=!crewOK?"Teklif kaydedildi. Puan hesabı eşitlenemedi. PORTIVA Mağazası ekranından tekrar eşitleyin.":"Teklif kaydedildi. Fiyatlar sayfa yenilendiğinde de görüntülenecek ve müşteri sorgulamasında satış fiyatları gösterilecek.";feedback.className="inline-feedback success";
-    r.quote_note=card.querySelector(".quote-note").value.trim();
+    feedback.textContent=!crewOK?"Teklif kaydedildi. Puan hesabı eşitlenemedi. Sayfayı yenileyin.":"Teklif kaydedildi. Fiyatlar sayfa yenilendiğinde de görüntülenecek ve müşteri sorgulamasında satış fiyatları gösterilecek.";feedback.className="inline-feedback success";
+    r.quote_total=plan.total;r.quote_note='PV9 '+plan.service.toFixed(2)+' '+plan.charge.toFixed(2)+'\n'+card.querySelector(".quote-note").value.trim();
     card.querySelectorAll('.item-title .pv-research,.decision-box.rejected').forEach(el=>el.remove());
     delete quoteDecisions[r.id];
     ++adminVersion;card.liveDirty=false;r.quote_revision=Number(r.quote_revision||0)+1;r.quote_decision=null;r.status="Fiyatlandırıldı";refreshNavigation();renderNotificationPanel();card.querySelector(".pill").textContent="Fiyatlandırıldı";updateStats();
@@ -1362,7 +1370,7 @@ async function renderRequests(live=false){
 
 
 // Yönetici Ayarları: sunucuda yetkilendirilmiş RPC'ler.
-const defaultRates=[{min_cost:0,markup_percent:65},{min_cost:500,markup_percent:60},{min_cost:1000,markup_percent:45},{min_cost:2000,markup_percent:35},{min_cost:5000,markup_percent:30},{min_cost:10000,markup_percent:25},{min_cost:20000,markup_percent:20},{min_cost:25000,markup_percent:15},{min_cost:50000,markup_percent:10},{min_cost:100000,markup_percent:10}];
+const defaultRates=PVValue.rates;
 function withHighRate(rows){
  const rates=rows?.length?[...rows]:[...defaultRates];
  if(!rates.some(x=>+x.min_cost===100000))rates.push({min_cost:100000,markup_percent:rates.find(x=>+x.min_cost===50000)?.markup_percent??10});
@@ -1375,7 +1383,7 @@ let managementLoaded=false;
 function settingsMessage(message,isError=false){const el=document.getElementById('settingsFeedback');el.textContent=message;el.classList.toggle('error',isError);}
 async function managementRPC(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw new Error(error.message);return data;}
 async function initializeManagement(){
- try{const data=await managementRPC('shipshop_management_get');managementRole=data.role||'';managementRates=withHighRate(data.rates);managementNotifications=data.notifications||managementNotifications;managementLoaded=true;
+ try{const data=await managementRPC('shipshop_management_get');managementRole=data.role||'';managementRates=withHighRate(data.rates);managementNotifications=data.notifications||managementNotifications;managementLoaded=true;await PVLog.load();
  document.querySelector('[data-tab="settings"]').classList.remove('hidden');
  if(activeTab==='settings')await loadManagementSettings();
  }catch(e){console.warn('Yönetici ayarları kurulumu gerekli:',e.message);settingsMessage('Yönetici ayarları için SQL kurulumunu çalıştırın: '+e.message,true);}
@@ -1389,7 +1397,7 @@ async function loadManagementSettings(){
  document.querySelectorAll('#settingsPanel input,#settingsPanel select,#settingsPanel button').forEach(el=>{if(el.id!=='exportCSV'&&el.id!=='refreshAudit')el.disabled=!canEdit;});
  renderRates();renderNotificationSettings();
  document.querySelectorAll('#profitRows input,#notificationSettings input').forEach(el=>el.disabled=!canEdit);
- try{const data=await managementRPC('shipshop_management_get');managementRates=withHighRate(data.rates);managementNotifications=data.notifications||managementNotifications;renderRates();renderNotificationSettings();
+ try{const data=await managementRPC('shipshop_management_get');managementRates=withHighRate(data.rates);managementNotifications=data.notifications||managementNotifications;await PVLog.load();renderRates();renderNotificationSettings();
  const company=data.company||{};for(const [key,id] of [['name','companyName'],['email','companyEmail'],['phone','companyPhone'],['instagram','companyInstagram'],['address','companyAddress']])document.getElementById(id).value=company[key]||'';
  const rows=document.getElementById('adminRows');rows.replaceChildren();(data.admins||[]).forEach(a=>{const tr=document.createElement('tr');const td=document.createElement('td');td.textContent=a.email||a.user_id;tr.appendChild(td);const roleCell=document.createElement('td');const select=document.createElement('select');for(const [v,l] of [['superadmin','Süper Admin'],['sales','Satış'],['operations','Operasyon']]){const opt=document.createElement('option');opt.value=v;opt.textContent=l;select.appendChild(opt);}select.value=a.role;select.disabled=!canEdit;select.onchange=async()=>{try{await managementRPC('shipshop_management_set_admin',{p_email:a.email,p_role:select.value,p_remove:false});settingsMessage('Yetki güncellendi.');await loadManagementSettings();}catch(e){settingsMessage(e.message,true);await loadManagementSettings();}};roleCell.appendChild(select);tr.appendChild(roleCell);const act=document.createElement('td');const del=document.createElement('button');del.textContent='Yetkiyi Kaldır';del.disabled=!canEdit;del.onclick=async()=>{if(!confirm(a.email+' yöneticisinin yetkisi kaldırılsın mı?'))return;try{await managementRPC('shipshop_management_set_admin',{p_email:a.email,p_role:'sales',p_remove:true});settingsMessage('Yönetici kaldırıldı.');await loadManagementSettings();}catch(e){settingsMessage(e.message,true);}};act.appendChild(del);tr.appendChild(act);rows.appendChild(tr);});
  document.querySelectorAll('#profitRows input,#notificationSettings input').forEach(el=>el.disabled=!canEdit);
@@ -1453,6 +1461,20 @@ document.getElementById('exportCSV').onclick=()=>{const start=document.getElemen
 
 // Finans raporu: sunucu tarafındaki yetkili RPC dışında maliyet verisi alınmaz.
 let financeData=[];
+async function pv9Finance(){
+ const result=await db.rpc('shipshop_finance_report');
+ if(result.error||!Array.isArray(result.data))return result;
+ const {data,error}=await db.rpc('pv9_admin',{op:'report',a:{}});
+ if(error)return {error};
+ for(const r of result.data){
+  const x=data[r.request_id];if(!x)continue;
+  r.sale_total=Number(x.paid??x.amount);
+  r.shipping_cost=Number(r.shipping_cost??x.actual);
+  r.userExtra=Number(r.extra||0);r.extra=r.userExtra+Number(x.pack)+Math.round(r.sale_total*x.card)/100;
+  r.pvPlan=x;
+ }
+ return result
+}
 const fx=id=>document.getElementById(id);
 const dayKey=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(new Date(d));
 function rangeF(i){
@@ -1516,16 +1538,22 @@ function financeFiltered(){const from=document.getElementById('financeStart').va
 function financeRender(){
  const rows=financeFiltered(),root=document.getElementById('financeRows'),foot=document.getElementById('financeFoot'),summary=document.getElementById('financeSummary');root.replaceChildren();foot.replaceChildren();summary.replaceChildren();
  const totals=resultF(rows),stats=visualF(rows,totals);totals.missingPrices=totals.missing;totals.missingShipping=rows.filter(r=>r.shipping_cost==null).length;
+ const plans=rows.filter(x=>x.pvPlan);
+ if(plans.length){
+  const liability=plans.reduce((v,x)=>v+Number(x.pvPlan.earned||0),0);
+  stats.push(['Coin kazanımı',liability+' P'],['Coin karşılığı sonrası',totals.unknown?'Eksik maliyet':financeMoney(totals.profit-liability)]);
+  const b=document.createElement('p');b.className='muted';b.textContent='Yeni tekliflerde gerçekleşen kargo girilmediyse planlanan gider kullanılır. Komisyon ve paketleme düşülür. Coin karşılığı ayrı gösterilir. Vergi hariç.';summary.appendChild(b)
+ }
  for(const [label,value] of stats){const div=document.createElement('div');div.className='finance-stat';const span=document.createElement('span');span.textContent=label;const strong=document.createElement('strong');strong.textContent=value;div.append(span,strong);summary.appendChild(div);}
  for(const r of rows){const tr=document.createElement('tr');const shipping=r.shipping_cost===null?null:Number(r.shipping_cost),complete=!!r.prices_complete;const profit=complete&&shipping!==null?Number(r.sale_total)-Number(r.buy_total)-Number(r.extra||0)-shipping:null;
  const values=[financeDate(r.sale_date),r.request_no||r.request_id,r.products||'—',complete?financeMoney(r.buy_total):'Eksik fiyat',shipping===null?'Girilmedi':financeMoney(shipping),financeMoney(r.sale_total),profit===null?'Hesaplanamadı':financeMoney(profit),r.status||'—'];
  for(const value of values){const td=document.createElement('td');td.textContent=String(value);tr.appendChild(td);}
- const action=document.createElement('td');const input=document.createElement('input');input.type='number';input.min='0';input.step='0.01';input.placeholder='Kargo ₺';input.oninput=()=>input.classList.add('draft');input.value=shipping===null?'':String(shipping);input.setAttribute('aria-label',(r.request_no||r.request_id)+' kargo tutarı');const more=input.cloneNode();more.placeholder='Diğer ₺';more.value=String(r.extra||0);more.setAttribute('aria-label','Diğer giderler');more.oninput=()=>more.classList.add('draft');const save=document.createElement('button');save.type='button';save.textContent='Kaydet';save.onclick=async()=>{if(!more.checkValidity()||more.value===''||input.value.trim()===''||!Number.isFinite(Number(input.value))||Number(input.value)<0){alert('Kargo ve diğer giderler için sıfır veya üzeri değer gir.');return;}save.disabled=true;try{const {error}=await db.rpc('pv_costs',{p_extra:Number(more.value),p_request_id:r.request_id,p_shipping_cost:Number(input.value)});if(error)throw error;await loadFinanceReport();}catch(e){document.getElementById('financeFeedback').textContent='Kargo kaydedilemedi: '+e.message;}finally{save.disabled=false;}};action.append(input,more,save);tr.appendChild(action);root.appendChild(tr);
+ const action=document.createElement('td');const input=document.createElement('input');input.type='number';input.min='0';input.step='0.01';input.placeholder='Kargo ₺';input.oninput=()=>input.classList.add('draft');input.value=shipping===null?'':String(shipping);input.setAttribute('aria-label',(r.request_no||r.request_id)+' kargo tutarı');const more=input.cloneNode();more.placeholder='Diğer ₺';more.value=String(r.userExtra??r.extra??0);more.setAttribute('aria-label','Diğer giderler');more.oninput=()=>more.classList.add('draft');const save=document.createElement('button');save.type='button';save.textContent='Kaydet';save.onclick=async()=>{if(!more.checkValidity()||more.value===''||input.value.trim()===''||!Number.isFinite(Number(input.value))||Number(input.value)<0){alert('Kargo ve diğer giderler için sıfır veya üzeri değer gir.');return;}save.disabled=true;try{const {error}=await db.rpc('pv_costs',{p_extra:Number(more.value),p_request_id:r.request_id,p_shipping_cost:Number(input.value)});if(error)throw error;await loadFinanceReport();}catch(e){document.getElementById('financeFeedback').textContent='Kargo kaydedilemedi: '+e.message;}finally{save.disabled=false;}};action.append(input,more,save);tr.appendChild(action);root.appendChild(tr);
  }
  const ftr=document.createElement('tr');for(const value of ['TOPLAM',rows.length+' sipariş','',financeMoney(totals.buy),financeMoney(totals.shipping),financeMoney(totals.sale),totals.unknown?'Eksik':financeMoney(totals.profit),'','']){const td=document.createElement('td');td.textContent=value;ftr.appendChild(td);}foot.appendChild(ftr);
  const notes=[];if(totals.missingShipping)notes.push(totals.missingShipping+' siparişte kargo girilmedi');if(totals.missingPrices)notes.push(totals.missingPrices+' siparişte fiyat eksik');document.getElementById('financeFeedback').textContent=rows.length+' sipariş listelendi. '+(notes.length?notes.join(' · ')+'. Bu siparişler kesinleşmiş kâr toplamına dahil değildir.':'Tüm listelenen siparişlerin kârı hesaplanabildi.');
 }
-async function loadFinanceReport(){const feedback=document.getElementById('financeFeedback');if(managementRole!=='superadmin'){feedback.textContent='Finansal maliyet ve kâr raporu yalnızca Süper Admin tarafından görüntülenebilir.';return;}const from=document.getElementById('financeStart').value,to=document.getElementById('financeEnd').value;if(from&&to&&from>to){feedback.textContent='Başlangıç tarihi bitiş tarihinden sonra olamaz.';return;}feedback.textContent='Rapor yükleniyor...';const {data,error}=await db.rpc('shipshop_finance_report');if(error){feedback.textContent='Rapor alınamadı: '+error.message+' (Finans SQL dosyasını çalıştırdığından emin ol.)';return;}financeData=Array.isArray(data)?data:[];financeRender();}
+async function loadFinanceReport(){const feedback=document.getElementById('financeFeedback');if(managementRole!=='superadmin'){feedback.textContent='Finansal maliyet ve kâr raporu yalnızca Süper Admin tarafından görüntülenebilir.';return;}const from=document.getElementById('financeStart').value,to=document.getElementById('financeEnd').value;if(from&&to&&from>to){feedback.textContent='Başlangıç tarihi bitiş tarihinden sonra olamaz.';return;}feedback.textContent='Rapor yükleniyor...';const {data,error}=await pv9Finance();if(error){feedback.textContent='Rapor alınamadı: '+error.message+' (Finans SQL dosyasını çalıştırdığından emin ol.)';return;}financeData=Array.isArray(data)?data:[];financeRender();}
 document.getElementById('financeRefresh').addEventListener('click',loadFinanceReport);
 document.getElementById('financeStatus').addEventListener('change',financeRender);
 document.getElementById('financeExport').addEventListener('click',()=>{if(managementRole!=='superadmin')return;const rows=financeFiltered();const out=[['Satış Tarihi','Sipariş No','Ürünler','Alış Toplamı','Kargo Bedeli','Satış Toplamı','Net Kâr','Durum','Fiyatlar Tam mı?']];for(const r of rows){const complete=!!r.prices_complete,shipping=r.shipping_cost===null?null:Number(r.shipping_cost);out.push([financeDate(r.sale_date),r.request_no||r.request_id,r.products,complete?r.buy_total:'',shipping===null?'Girilmedi':shipping,complete?r.sale_total:'',complete&&shipping!==null?Number(r.sale_total)-Number(r.buy_total)-Number(r.extra||0)-shipping:'Hesaplanamadı',r.status,complete?'Evet':'Hayır']);}financeCsv(out);});
@@ -1853,7 +1881,7 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
   if(!current())return;
   if(deep&&tab==='payments')await loadPaymentReport(true);
   if(deep&&tab==='finance'&&managementRole==='superadmin'){
-   const {data,error}=await db.rpc('shipshop_finance_report');
+   const {data,error}=await pv9Finance();
    if(current()&&!error&&Array.isArray(data)&&!same(data,financeData)&&!document.querySelector('#financeRows input:focus,#financeRows input.draft')){financeData=data;financeRender()}
   }
   if(!current())return;
@@ -1888,6 +1916,6 @@ document.getElementById('msgAdminForm').addEventListener('submit',async e=>{
 
 })();
 </script>
-<script src="js/research.js?v=3"></script><script src="./js/crew-admin.js?v=px1"></script><link rel="stylesheet" href="./assets/member.css?v=mb2"><script src="./js/member.js?v=p1"></script><script src="./js/hub.js?v=p1"></script><script src="./js/admin-center.js?v=mb2"></script><script src="./js/pv-ops.js?v=case3"></script><script src="js/portiva-plus.js?v=zoom2"></script></body>
+<script src="js/research.js?v=e91"></script><script src="./js/crew-admin.js?v=e91"></script><link rel="stylesheet" href="./assets/member.css?v=mb2"><script src="./js/member.js?v=p1"></script><script src="./js/hub.js?v=p1"></script><script src="./js/admin-center.js?v=mb2"></script><script src="./js/pv-ops.js?v=case3"></script><script src="js/portiva-plus.js?v=zoom2"></script></body>
 
 </html>

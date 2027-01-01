@@ -28,7 +28,7 @@ window.pvRoute=(()=>{
  let offsets=get('positions')||{},privateData=get('views')||{};
  function clearPrivate(){window.pvSuccessPhone='';privateData={};set('views',{})}
  function screen(){
-  if(block('crewStore'))return 'portiva-magazasi';
+  if(block('crewStore'))return document.getElementById('crewNav')?.style.display==='none'?'hesabim':'portiva-magazasi';
   if(block('shipAccount'))return !shipAccountUser?(shipAccountMode==='register'?'kayit':'giris'):window.pvHubPage?.page()||(window.pvOverview?'hesabim':null)||(pvProfileActive?'profil':pmBinding?'siparis-bagla':'siparislerim');
   if(block('tracking'))return $('shipDemoPayOverlay').style.display==='flex'?'odeme':pmDetail&&currentShipShopOffer?'siparis-detayi':'siparis-takip';
   for(const [id,page] of Object.entries({categories:'siparis-olustur',requestForm:'urun',cartSection:'sepetim',checkoutSection:'teslimat',success:'basarili'}))if(block(id))return page;
@@ -128,7 +128,7 @@ window.pvRoute=(()=>{
      else $('successSummary').innerText=data.summary;
      $('copyFeedback').textContent='';break;
     case 'bildirim-merkezi':case 'kuponlarim':case 'destek-merkezi':case 'veri-tasarrufu':window.pvHubPage.restore(page);break;
-    case 'portiva-magazasi':pvCrew.show();break;
+    case 'portiva-magazasi':if(document.getElementById('crewNav')?.style.display==='none')showShipAccount();else pvCrew.show();break;
     case 'hesabim':pvAccountHome();break;
     case 'profil':pvOpenProfile();break;
     case 'siparislerim':showShipAccount(true);break;

@@ -98,14 +98,15 @@ window.pvEditor=(()=>{
    const original=pvDiff.fields(item);
    for(const [k,v] of [...p.spec,['Marka',p.brand]]){
     const orig=original.get(k);
-    if(!orig||!v||norm(v)===norm(orig)||diff.some(([n])=>norm(n)===norm(k)))continue;
+    if(!orig||!v||PVValue.same(k,v,orig)||diff.some(([n])=>norm(n)===norm(k)))continue;
+    if(k==='Marka'&&confirm('Marka eşleşmesi belirsiz. “'+orig+'” ve “'+v+'” aynı marka mı? Yanlışsa iptal edip alternatif belirt.'))continue;
     throw Error(k+' talepteki değerden farklı. “Alternatif ürün sun” bölümünde farkı belirt.');
    }
    for(const [k,a,v] of diff){
     if(a&&/^(Depolama|RAM|Hacim|Gramaj)$/i.test(k)&&norm(p.title).includes(norm(a))&&!norm(p.title).includes(norm(v)))throw Error('Ürün adında eski '+k+' değeri var. Başlığı kontrol et.');
     const key=k.toLocaleLowerCase('tr'),entry=p.spec.find(([n])=>n.toLocaleLowerCase('tr')===key);
-    if(entry&&norm(entry[1])!==norm(v))throw Error(k+' için ürün özellikleri ve alternatif teklif uyuşmuyor.');
-    if(key==='marka'&&p.brand&&norm(p.brand)!==norm(v))throw Error('Teklif edilen markayı kontrol et.');
+    if(entry&&!PVValue.same(k,entry[1],v))throw Error(k+' için ürün özellikleri ve alternatif teklif uyuşmuyor.');
+    if(key==='marka'&&p.brand&&!PVValue.same(k,p.brand,v))throw Error('Teklif edilen markayı kontrol et.');
     if(key==='ürün')p.title=v;
     else if(key==='marka')p.brand=v;
     else if(entry)entry[1]=v;else p.spec.push([k,v])

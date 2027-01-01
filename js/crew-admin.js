@@ -4,7 +4,7 @@ window.crewAdmin=(()=>{
  const title=s=>names[s.split('-')[0]]+(s.startsWith('shirt-')?' · '+s.slice(6):'');
  const add=(p,k,v='')=>{const e=document.createElement(k);e.textContent=v;p.append(e);return e};
  const rpc=(op,a={})=>managementRPC('pv_crew',{op,a});
- const ref=document.querySelector('[data-tab=settings]'),launch=document.createElement('button');launch.type='button';launch.className='nav-tab';launch.textContent='PORTIVA Puan ve Mağaza';ref.before(launch);
+ const ref=document.querySelector('[data-tab=settings]'),launch=document.createElement('button');launch.type='button';launch.className='nav-tab';launch.textContent='PORTIVA Puan ve Mağaza';ref.before(launch);launch.style.display='none';document.addEventListener('pv9store',e=>launch.style.display=e.detail?'':'none');
  const dialog=add(document.body,'dialog');dialog.id='crewAdmin';
  const css=add(document.head,'style');css.textContent=`
  #crewAdmin{width:min(94vw,900px);max-height:85dvh;margin:auto;border:0;border-radius:18px;padding:20px;background:#f4f8fb;color:#102943;overflow:auto}
@@ -21,10 +21,10 @@ window.crewAdmin=(()=>{
   if(!available&&!card.liveOrder?.demo)return;
   if(available&&!o)return;
   const slip=add(card.querySelector(".request-details")||card,'div');slip.className='crewSlip';
-  if(!available){slip.textContent='Hediye bilgisi alınamadı. Paketlemeden önce mağazayı yenileyin.';return}
+  if(!available){slip.textContent='Coin bilgisi alınamadı. Sayfayı yenileyin.';return}
   const dest=card.querySelector(".request-details");if(dest)dest.prepend(slip);
   if(o.gifts.length)add(slip,'strong','Pakete ücretsiz ekle · '+o.gifts.map(title).join(' + '));
-  add(slip,'div','Demo net '+o.paid+' TL · Puan indirimi '+o.spent+' TL · Kazanım +'+o.earned+' P · Hediye '+o.giftpts+' P')
+  add(slip,'div','Demo net '+o.paid+' TL · Puan indirimi '+o.spent+' TL · Kazanım +'+o.earned+' P'+(o.giftpts?' · Hediye '+o.giftpts+' P':''))
  }
  async function sync(){try{await rpc('sync');loaded=true;return true}catch{return false}}
  async function load(){

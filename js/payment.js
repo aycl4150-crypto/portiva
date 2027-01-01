@@ -72,7 +72,7 @@ const pvPayFlow=(()=>{
   const key=['pv:pay',owner,no,offer.revision].join(':');let draft={};
   try{draft=JSON.parse(sessionStorage.getItem(key))||{}}catch{}
   const label=pmDetail.data.quote_decision==='accepted'?t('Ödemeye geç','Continue to payment'):t('Teklifi onayla ve ödemeye geç','Accept and continue to payment');
-  const p=prPayment={action,args,offer,key,owner,current,label,version:0,id:window.pvMember?.useCoupon(no)||draft.id||null,points:draft.points||0,gifts:draft.gifts||[],token:draft.token||null};
+  const p=prPayment={action,args,offer,key,owner,current,label,version:0,id:window.pvMember?.useCoupon(no)||draft.id||null,points:draft.points||0,gifts:[],token:draft.token||null};
   action.innerHTML=`<p class="pvx-note" role="status" hidden></p><button type="button" class="track-accept pvx-go">${label}</button>`;
   action.querySelector('.pvx-go').onclick=()=>show();
   if(p.token)await settle(p);else await pvCrew.extraOrder(p)
@@ -120,7 +120,7 @@ const pvPayFlow=(()=>{
    pick.value=p.id||'';pick.disabled=!r.coupons.length;
    pick.onchange=()=>{p.id=pick.value||null;p.points=0;pvCrew.preview(p)};
    const line=(k,v,save=false)=>`<div class="pvx-line${save?' pvx-minus':''}">${k}<b>${save?'−':''}${trackMoney(v)}</b></div>`;
-   bill.innerHTML=line(t('Ara toplam','Subtotal'),r.due)+(p.id?line(t('Kupon indirimi','Coupon'),r.discount,true):'')+(p.points?line('PORTIVA Coin',p.points,true):'')+(p.gifts.length?line(t('Hediye','Gifts')+' × '+p.gifts.length+' · '+p.giftpts+' P',0):'')+line(t('Toplam','Total'),p.net);
+   bill.innerHTML=(+d.quote_total===+r.due?PVValue.breakdown(d.quote_note,r.due,shipLang==='en'):'')+line(t('Ara toplam','Subtotal'),r.due)+(p.id?line(t('Kupon indirimi','Coupon'),r.discount,true):'')+(p.points?line('PORTIVA Coin',p.points,true):'')+(p.gifts.length?line(t('Hediye','Gifts')+' × '+p.gifts.length+' · '+p.giftpts+' P',0):'')+line(t('Toplam','Total'),p.net);
    q('.pvx-price strong').innerHTML=trackMoney(p.net)
   };
   q('[data-demo-submit]').onclick=()=>{

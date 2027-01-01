@@ -11,7 +11,7 @@ const btn=(c,label,body=h(label))=>`<button type="button" class="${c}" aria-labe
 const img=(url,title)=>`<img src="${h(url)}" referrerpolicy="no-referrer" alt="${h(title)}" decoding="async">`;
 document.addEventListener('error',e=>{if(e.target.matches?.('.px-shot img,.px-cover img')){e.target.parentElement.classList.add('px-broken');e.target.hidden=true}},true);
 function unpack(it,port){
- const {key,title,raw}=parse(it.offer_description),changes=pvDiff.parse(raw)?.d||[];
+ const {key,title,raw}=parse(it.offer_description),changes=(pvDiff.parse(raw)?.d||[]).filter(([k,a,b])=>!PVValue.same(k,a,b));
  const name=changes.find(([k])=>k==='Ürün')?.[2]||it.product_name;
  return {key,title:title||name,raw,changes,port,price:it.sale_price,qty:Number(it.quantity)||1,link:safe(it.offer_product_url)?it.offer_product_url:'',photos:safe(it.offer_image_url)?[it.offer_image_url]:[],spec:[],request:Object.fromEntries(['product_name','category','brand','model','color','specs','size','package_preference','description'].map(k=>[k,it[k]]))}
 }
@@ -39,6 +39,7 @@ function present(d){
  const priority=['depolama','renk','beden','ram','kapasite','ölçü','hacim','gramaj'];
  const rank=k=>priority.indexOf(k)<0?99:priority.indexOf(k);
  const features=[...attrs].filter(([k])=>!['marka','model','ürün'].includes(k)).sort(([a],[b])=>rank(a)-rank(b)).map(([,r])=>r);
+ if(/^iphone$/i.test(brand)){brand='Apple';if(!/iphone/i.test(title))title='iPhone '+title}
  const brief=features.filter(([,v])=>v.length<=36&&!(norm(v).length>=3&&norm(title).includes(norm(v)))).slice(0,3);
  const extra=features.filter(pair=>!brief.includes(pair));
  return {...d,brand,title,features,brief,extra}
@@ -134,11 +135,11 @@ function gallery(el,d,start,full){
 function compare(d){
  const x=pvDiff.parse(d.raw), wanted=pvDiff.fields(d.request);
  const offered=new Map([['Ürün',d.title],['Marka',d.brand],['Model',d.title],...d.spec,...d.features].map(([k,v])=>[norm(k),v]));
- const pairs=new Map(d.changes.map(([k,a,b])=>[norm(k),[k,a,b,true]]));
+ const pairs=new Map(d.changes.filter(([k,a,b])=>!PVValue.same(k,a,b)).map(([k,a,b])=>[norm(k),[k,a,b,true]]));
  for(const [k,v] of wanted){
   if(!v||pairs.has(norm(k)))continue;
   const val=offered.get(norm(k));
-  pairs.set(norm(k),[k,v,val,!!val&&norm(v)!==norm(val)&&k!=='Ürün'&&!(k==='Model'&&norm(val).includes(norm(v)))])
+  pairs.set(norm(k),[k,v,val,!!val&&!PVValue.same(k,v,val)&&k!=='Ürün'&&!(k==='Model'&&norm(val).includes(norm(v)))])
  }
  if(d.request.description&&!pairs.has('not'))pairs.set('not',['Not',d.request.description]);
  if(!pairs.size&&!x)return '';

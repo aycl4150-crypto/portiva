@@ -65,7 +65,7 @@ function renderTracking(request) {
     <h2>${pmIcon('package')}${t('Sipariş içeriği','Order items')}<span>${items.length}</span></h2>
     ${items.map((item,index)=>renderTrackItem(item,index,request.request_no,request.delivery_port)).join('')}
     ${!items.length?`<p class="pm-lead">${t('Ürün bilgisi bulunamadı.','No item details available.')}</p>`:''}
-    ${priced?`<div class="track-quote-summary"><span>${t('Toplam teklif','Quote total')}</span><strong>${trackMoney(request.quote_total)}</strong>${request.quote_note?`<p data-no-translate>${escapeHTML(request.quote_note)}</p>`:''}</div>`:''}
+    ${priced?`${PVValue.breakdown(request.quote_note,request.quote_total,shipLang==="en")}<div class="track-quote-summary"><span>${t('Toplam teklif','Quote total')}</span><strong>${trackMoney(request.quote_total)}</strong>${PVValue.strip(request.quote_note)?`<p data-no-translate>${escapeHTML(PVValue.strip(request.quote_note))}</p>`:''}</div>`:''}
     ${ended?'':trackDecisionPanel(request)}
     ${priced||items.some(item=>item.sale_price!=null)?shipCurrencySelector():''}
    </section>

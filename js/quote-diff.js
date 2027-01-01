@@ -2,7 +2,7 @@ window.pvDiff=(()=>{
  const marker='PVF1:',labels={'Ürün':'Product','Marka':'Brand','Model':'Model','Renk':'Colour','Beden':'Size','Kalıp':'Fit','Kim için':'For','Kumaş':'Fabric','Özellikler':'Specifications','Paket':'Pack','Ölçü':'Dimensions','Malzeme':'Material','Kapasite':'Capacity','Garanti':'Warranty','Gramaj':'Weight','İçerik':'Ingredients','Depolama':'Storage','Hacim':'Volume','Tür':'Type','Not':'Note','Bağlantı':'Connection','Alerjen notu':'Allergen note'};
  const reason=[['Talep ettiğin seçeneği temin edemedik.','We could not source your requested option.'],['Talep ettiğin seçenek şu anda stokta yok.','Your requested option is out of stock.'],['Talep ettiğin seçenek geminin kalkışına yetişmiyor.','Your requested option cannot arrive before departure.'],['Değerlendirmen için farklı bir seçenek hazırladık.','We have an alternative for you to review.']];
  const norm=x=>x.trim().replace(/\s+/g,' ').toLocaleLowerCase('tr');
- const different=rows=>rows.filter(([,a,b])=>b.trim()&&norm(a)!==norm(b));
+ const different=rows=>rows.filter(([k,a,b])=>b.trim()&&!PVValue.same(k,a,b));
  function fields(it){
   const item=pvWear.normalize(it),m=new Map([['Ürün',item.product_name]]);
   for(const [key,v] of pvWear.rows(item)){

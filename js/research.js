@@ -1,6 +1,6 @@
 window.pvResearch=(()=>{
  const clean=s=>pvWear.clean(s).replace(/(\d+)\s+(gb|tb|ml|kg|mah|w|mm|cm)\b/g,'$1$2');
- const words=s=>[...new Set(clean(s).split(' ').filter(Boolean))];
+ const words=s=>[...new Set(clean(s).split(' ').filter(Boolean).flatMap(w=>[w,PVValue.key('Marka',w)]))];
  const money=n=>Number(n).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
  function rank(input,item,query){
   item=pvWear.normalize(item);
