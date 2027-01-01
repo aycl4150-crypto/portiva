@@ -5,14 +5,16 @@ window.pvPort=(()=>{
  const t=(tr,en)=>shop&&shipLang==='en'?en:tr;
  const create=(p,tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;p.append(e);return e};
  const button=(p,label,fn,cls='pvx-btn')=>{const b=create(p,'button',label,cls);b.type='button';b.onclick=fn;return b};
- const installed=matchMedia('(display-mode: standalone)');
- function mode(){document.documentElement.classList.toggle('pvx-app',!!(navigator.standalone||installed.matches||matchMedia('(display-mode: fullscreen)').matches))}
- mode();installed.addEventListener?.('change',mode);
- const gesture=e=>{
-  if(!document.documentElement.classList.contains('pvx-app')||e.target.closest?.('.pw-stage,#pfCrop'))return;
-  if(e.cancelable&&(e.touches?.length>1||e.type.startsWith('gesture')))e.preventDefault()
- };
- for(const name of ['gesturestart','gesturechange','touchmove'])document.addEventListener(name,gesture,{passive:false,capture:true});
+ if(!window.pvZoomGuard){
+  const installed=matchMedia('(display-mode: standalone)');
+  function mode(){document.documentElement.classList.toggle('pvx-app',!!(navigator.standalone||installed.matches||matchMedia('(display-mode: fullscreen)').matches))}
+  mode();installed.addEventListener?.('change',mode);
+  const gesture=e=>{
+   if(!document.documentElement.classList.contains('pvx-app')||e.target.closest?.('.pw-stage,#pfCrop'))return;
+   if(e.cancelable&&(e.touches?.length>1||e.type.startsWith('gesture')))e.preventDefault()
+  };
+  for(const name of ['gesturestart','gesturechange','touchmove'])document.addEventListener(name,gesture,{passive:false,capture:true});
+ }
  const banner=create(document.body,'div','','pvx-network');banner.role='status';banner.hidden=true;
  let timer;
  function network(){
