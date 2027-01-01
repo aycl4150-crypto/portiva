@@ -87,8 +87,17 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
   document.body.classList.add('pv-sending');
   document.querySelectorAll('body>header,body>footer,#checkoutSection').forEach(el=>el.inert=true);
   try {
-    const dep=valueFrom(this,'pv_departure');
-    const departure=window.pvOps?.departureValue ? window.pvOps.departureValue(this) : dep ? dep.slice(0,16)+':00+03:00' : null;
+    // Use the same Istanbul-local timeline as the V4.1 delivery screen.
+    const eta=valueFrom(this,'eta_date')||'';
+    const dep=valueFrom(this,'pv_departure')||'';
+    const [day,time]=eta.split('T');
+    if(!day||!time||!dep)throw Error(pmText('Varış ve ayrılış tarihlerini saatleriyle birlikte gir.','Enter both arrival and departure dates and times.'));
+    const {errors}=psModel.schedule(day,time,dep);
+    if(errors.eta_date||errors.eta_time)throw Error(pmText('Geminin varış tarihini ve saatini kontrol et.','Check the vessel arrival date and time.'));
+    if(errors.pv_departure==='sequence')throw Error(pmText('Ayrılış, varıştan sonra olmalı.','Departure must be after arrival.'));
+    if(errors.pv_departure)throw Error(pmText('Ayrılış için gelecekte bir saat seç.','Select a future departure time.'));
+    const departure=dep.slice(0,16)+':00+03:00';
+    const deliveryNote=pvShop.note();
     const uploaded = [];
     for (const item of items) {
       if(contactUser?.id!==shipAccountUser?.id)throw new Error(pmText('Oturum değişti.','Your session has changed.'));
@@ -111,8 +120,8 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
       vessel_name:valueFrom(this,"vessel_name"),
       imo_number:valueFrom(this,"imo_number"),
       delivery_port:valueFrom(this,"delivery_port"),
-      eta_date:(valueFrom(this,"eta_date")||"").slice(0,10)||null,pv_departure:departure,
-      delivery_note:pvShop.note(),
+      eta_date:day,pv_departure:departure,
+      delivery_note:deliveryNote,
       items:uploaded
     };
     if(contactUser?.id!==shipAccountUser?.id||items.length!==cart.length||items.some((it,i)=>it!==cart[i]))throw new Error(pmText('Sepetin veya oturumun değişti. Tekrar kontrol et.','Your cart or session has changed. Review your items.'));
