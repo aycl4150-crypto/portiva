@@ -142,7 +142,7 @@ window.PVLog=(()=>{
   const portKey=String(r.delivery_port||'').trim().toLocaleLowerCase('tr').replace(/\s+/g,' ');
   const profile=cfg?.ports?.[portKey];
   const city=/istanbul|ambar(lı|li)|marport|haydarpaşa|tuzla|kumport|pendik|zeyport/.test(portKey)?1:/kocaeli|tekirdağ|gebze|derince|izmit|yarımca|asıyaport|asyaport/.test(portKey)?2:0;
-  p.innerHTML='<style>.pv9 .v4info{padding:12px 14px;border-radius:12px;background:#f2f6fa;line-height:1.65;font-size:13px}.pv9 .v4info b{display:block;font-size:15px}.pv9 .v4routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(278px,100%),1fr));gap:7px;margin:12px 0}.pv9 .v4routes button.route{margin:0;align-content:center;padding:12px;min-height:72px}.pv9 .v4routes small{display:block;margin-top:4px}.pv9 .v4routes b{white-space:nowrap}.pv9 .v4routes .tag{color:#08745f;font-size:12px}.pv9 [hidden]{display:none!important}.pv9 .v4price{border-top:1px solid #dde4ed;padding-top:8px}.pv9 .v4sub{margin:10px 0;color:#486077;font-size:13px}.pv9 .v4routes button[data-rank="2"]:not(:hover,:focus,[aria-pressed=true]){opacity:.61;background:#f1f4f7}.pv9 .v4routes button[data-rank="2"] small{color:#8c380a}.pv9 .v4routes button[data-rank="1"] small{color:#885109}.pv9 .v4routes button:focus-visible{outline:2px solid #18476a;outline-offset:2px}.pv9 details.advanced{border:1px solid #dce5ef;border-radius:12px;padding:0 14px;background:#f9fbfd}.pv9 .advanced>summary{color:#132f48}.pv9 .advanced details[open]>summary{padding-bottom:3px}</style><h4>Teslimat planı</h4><div class="v4info"></div><div class="cells">'+select('speed','Sunulan teslimat',speeds)+select('sort','Sırala',['Ucuzdan pahalıya','Pahalıdan ucuza','En hızlı','Önerilen'])+num('prep','Hazırlık · sa.',0)+'</div><label class="explain">Alternatif gerekçesi<textarea maxlength="230" rows="2" placeholder="Müşteriye değişikliği ve nedenini açıkla"></textarea></label><div class="routes v4routes"></div><div class="v4sub"></div><details class="advanced"><summary>Gelişmiş teslimat ayarları</summary><div class="cells">'+select('city','Kurye rotası',['Teyit bekliyor','İstanbul içi','Kocaeli / Tekirdağ','Diğer'])+num('km','Tek yön · km')+num('labor','Emek maliyeti',0)+num('port','Kargo sonrası liman',0)+num('hand','Elden teslim gideri',0)+num('pack','Paketleme',cfg?.pack||0)+'</div><details><summary>Paket ve ölçüler</summary><div class="cells">'+select('mode','Paketleme',['Tek / birleşik','Eş paketler'])+num('count','Paket sayısı',q,'1')+['En · cm','Boy · cm','Yükseklik · cm','Ağırlık · kg'].map((s,i)=>num('d'+i,s,size[i]*(i>=2?q:1))).join('')+select('risk','Ürün',['Standart','Hassas / değerli'])+'</div></details></details><div class="v4price cells">'+num('actual','Tahmini gider')+num('charge','Müşteriye teslimat')+num('hours','Taşıma · saat')+select('verified','Plan ve güvence',['Kontrol bekliyor','Doğruladım'])+'</div><div class="tilesBox"></div><div class="warn" role="status"></div>';
+  p.innerHTML='<style>.pv9 .v4info{padding:12px 14px;border-radius:12px;background:#f2f6fa;line-height:1.65;font-size:13px}.pv9 .v4info b{display:block;font-size:15px}.pv9 .v4routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(278px,100%),1fr));gap:7px;margin:12px 0}.pv9 .v4routes button.route{margin:0;align-content:center;padding:12px;min-height:72px}.pv9 .v4routes small{display:block;margin-top:4px}.pv9 .v4routes b{white-space:nowrap}.pv9 .v4routes .tag{color:#08745f;font-size:12px}.pv9 [hidden]{display:none!important}.pv9 .v4price{border-top:1px solid #dde4ed;padding-top:8px}.pv9 .v4sub{margin:10px 0;color:#486077;font-size:13px}.pv9 .v4routes button[data-rank="2"]:not(:hover,:focus,[aria-pressed=true]){opacity:.61;background:#f1f4f7}.pv9 .v4routes button[data-rank="2"] small{color:#8c380a}.pv9 .v4routes button[data-rank="1"] small{color:#885109}.pv9 .v4routes button:focus-visible{outline:2px solid #18476a;outline-offset:2px}.pv9 details.advanced{border:1px solid #dce5ef;border-radius:12px;padding:0 14px;background:#f9fbfd}.pv9 .advanced>summary{color:#132f48}.pv9 .advanced details[open]>summary{padding-bottom:3px}</style><h4>Teslimat planı</h4><div class="v4info"></div><div class="cells">'+select('speed','Sunulan teslimat',speeds)+select('sort','Sırala',['Ucuzdan pahalıya','Pahalıdan ucuza','En hızlı','Önerilen'])+num('prep','Hazırlık · sa.',0)+'</div><label class="explain">Alternatif gerekçesi<textarea maxlength="230" rows="2" placeholder="Müşteriye değişikliği ve nedenini açıkla"></textarea></label><div class="routes v4routes"></div><div class="v4sub"></div><details class="advanced"><summary>Gelişmiş teslimat ayarları</summary><div class="cells">'+select('city','Kurye rotası',['Teyit bekliyor','İstanbul içi','Kocaeli / Tekirdağ','Diğer'])+num('km','Tek yön · km')+num('labor','Emek maliyeti',0)+num('port','Kargo sonrası liman',0)+num('hand','Elden teslim gideri',0)+num('pack','Paketleme',cfg?.pack||0)+'</div><details><summary>Paket ve ölçüler</summary><div class="cells">'+select('mode','Paketleme',['Tek / birleşik','Eş paketler'])+num('count','Paket sayısı',q,'1')+['En · cm','Boy · cm','Yükseklik · cm','Ağırlık · kg'].map((s,i)=>num('d'+i,s,size[i]*(i>=2?q:1))).join('')+select('risk','Ürün',['Standart','Hassas / değerli'])+'</div></details></details><div class="v4price cells">'+num('actual','Tahmini gider')+num('charge','Müşteriye teslimat')+num('hours','Taşıma · saat')+'</div><div class="tilesBox"></div><div class="warn" role="status"></div>';
   get(p,'risk').value=+fragile;
   if(r.quote_total){const prior=document.createElement('details');prior.innerHTML='<summary>Kayıtlı teklif · '+money(r.quote_total)+'</summary>'+PVValue.breakdown(r.quote_note,r.quote_total,false)+'<small>Aşağıdaki hesap yeni revizyon içindir. Kaydetmeden önce teslimatı yeniden seç.</small>';p.prepend(prior)}
   const pref=['Standart','Aynı gün','Ekspres'].indexOf(/Teslimat tercihi: (Standart|Aynı gün|Ekspres)$/.exec(r.delivery_note||'')?.[1]);
@@ -198,7 +198,50 @@ window.PVLog=(()=>{
     }catch(e){msg.textContent=e.message}
    }
   }
-  why.oninput=()=>{get(p,'verified').value=0;card.liveDirty=true;recalcQuote(card)};
+  const save=card.querySelector('.mainQuote .quote-save'),approve=document.createElement('button');
+  const status=document.createElement('div'),feedback=card.querySelector('.mainQuote .inline-feedback');
+  approve.type='button';approve.textContent='Onayladım';
+  status.setAttribute('role','status');
+  status.style.cssText='width:100%;color:#354e63;font:600 14px/1.55 system-ui;overflow-wrap:anywhere';
+  for(const b of [approve,save])b.style.cssText+=';width:100%;min-height:50px;border-radius:11px;font:700 16px system-ui;cursor:pointer;';
+  approve.style.background='#0b253d';approve.style.color='#fff';
+  save.before(status,approve);
+  let approved=null,lockUntil=0;
+  function fingerprint(){
+   const {sort,verified,...values}=plan;
+   return JSON.stringify([values,card.querySelector('.mainQuote .quote-note').value])
+  }
+  function paint(){
+   approve.style.display=approved===null?'block':'none';
+   save.style.display=approved===null?'none':'block';
+   status.style.color=approved===null?'#354e63':'#08745f';
+   status.textContent=approved===null?'1 / 2  ·  Teslimat planını, maliyetleri ve toplam teklifi kontrol et.':'2 / 2  ·  ✓ Onaylandı  ·  '+plan.method+'  ·  '+money(plan.total);
+  }
+  function invalidate(){
+   if(approved!==null){approved=null;paint()}
+  }
+  paint();
+  card.addEventListener('input',e=>{if(e.target.dataset?.k!=='sort')invalidate()},true);
+  function check(){
+   recalcQuote(card);
+   if(plan.error)throw Error(plan.error);
+   if([...p.querySelectorAll('input')].some(el=>!el.closest('[hidden]')&&!el.reportValidity()))throw Error('Teslimat alanlarını kontrol et.');
+  }
+  approve.onclick=()=>{
+   if(save.disabled)return;
+   try{
+    check();
+    for(const row of card.querySelectorAll('.item-card')){
+     if(row.closest('.extraInline'))continue;
+     if(numMoney(row.querySelector('.buy-price').value)===null||!(numMoney(row.querySelector('.sale-price').value)>0))throw Error('Ürünlerin alış ve satış fiyatlarını doldur.');
+    }
+    feedback.textContent='';approved=fingerprint();lockUntil=Date.now()+500;paint();
+   }catch(e){invalidate();feedback.className='inline-feedback error';feedback.textContent=e.message}
+  };
+  save.addEventListener('click',e=>{
+   if(approved===null||Date.now()<lockUntil||e.detail>1){e.preventDefault();e.stopImmediatePropagation()}
+  },true);
+  why.oninput=()=>{invalidate();card.liveDirty=true;recalcQuote(card)};
   const val=k=>get(p,k).value;
   const etaTime=/^ETA (\d\d:\d\d)/.exec(r.delivery_note||'')?.[1]||'00:00';
   const eta=r.eta_date?Date.parse(r.eta_date+'T'+etaTime+':00+03:00'):0;
@@ -247,26 +290,32 @@ window.PVLog=(()=>{
     if(selected===+b.dataset.i){showSettings(selected);return}
     selected=+b.dataset.i;auto=autoCharge=autoTime=true;
     showSettings(selected);
-    get(p,'verified').value=0;card.liveDirty=true;recalcQuote(card)
+    invalidate();card.liveDirty=true;recalcQuote(card)
    };
    p.querySelector('.v4sub').textContent=current?current.n+' · '+(Number.isFinite(finish(a.hours))?'Tahmini teslim '+format(finish(a.hours))+' · '+(a.speed===2?'Ekspres 7/24':'Pzt–Cmt '+hours):a.hours?'Uygun saat yok':'Taşıma süresini gir')+([4,5,9].includes(selected)?' · Paket ölçülerinin taşımaya uygunluğunu doğrula.':''):'Süre ve fiyatlar tahminidir. Ayrıntılar için bir yöntem seç.';
    const commission=(cfg?.card||0)/100,service=fee(cost,rates(),commission),total=Math.round((product+service+a.charge)*100)/100,profit=total*(1-commission)-cost-a.actual-a.pack,coins=Math.floor(total/100);
-   const error=selected<0?'Teslimat yöntemini seç.':a.hours&&a.speed===1&&!Number.isFinite(finish(a.hours))?conflict:!cfg||version!==cfg.version?'Ayarları ve siparişi yeniden yükle.':cost<1000?'Asgari toplam alış 1.000 TL.':!Number.isInteger(count)||count<1||!weight||!a.d0||!a.d1||!a.d2||!a.d3?'Paket ölçülerini kontrol et.':selected<0?'Teslimat yöntemini seç.':(!r.eta_date||!/^ETA \d\d:\d\d/.test(r.delivery_note||''))?'Geminin varış tarihi ve saati gerekli.':!Number.isFinite(remaining)||!eta?'Önce geminin kalkış saatini teyit et.':alt&&why.value.trim().length<8?'Müşteriye teslimatın neden değiştiğini açıkla.':selected===8&&(!a.marti||cents(a.actual)!==cents(a.marti))?'Martı uygulamasındaki güncel fiyatı gir.':selected===7&&(!a.bir||cents(a.actual)!==cents(a.bir+a.port))?'Bir Günde ücretini ve liman giderini doğrula.':selected===4&&rides.some((_,j)=>a['rides'+j]&&!a['fare'+j])?'Biniş tutarını gir.':selected===1&&!a.dzone?'DHL bölgesini seç.':selected===0&&a.zone===2?'İl içi / il dışı rotayı doğrula.':current.blocked?current.note+' · Seçili yöntemin bölge ve paket bilgilerini kontrol et.':finish(a.hours)>=end?'Teslimat süresi liman güvenlik payına giriyor.':val('charge')===''||val('actual')===''||!a.hours||!a.verified?'Gideri, teslimat bedelini, süreyi ve rotayı doğrula.':'';
+   const error=selected<0?'Teslimat yöntemini seç.':a.hours&&a.speed===1&&!Number.isFinite(finish(a.hours))?conflict:!cfg||version!==cfg.version?'Ayarları ve siparişi yeniden yükle.':cost<1000?'Asgari toplam alış 1.000 TL.':!Number.isInteger(count)||count<1||!weight||!a.d0||!a.d1||!a.d2||!a.d3?'Paket ölçülerini kontrol et.':selected<0?'Teslimat yöntemini seç.':(!r.eta_date||!/^ETA \d\d:\d\d/.test(r.delivery_note||''))?'Geminin varış tarihi ve saati gerekli.':!Number.isFinite(remaining)||!eta?'Önce geminin kalkış saatini teyit et.':alt&&why.value.trim().length<8?'Müşteriye teslimatın neden değiştiğini açıkla.':selected===8&&(!a.marti||cents(a.actual)!==cents(a.marti))?'Martı uygulamasındaki güncel fiyatı gir.':selected===7&&(!a.bir||cents(a.actual)!==cents(a.bir+a.port))?'Bir Günde ücretini ve liman giderini doğrula.':selected===4&&rides.some((_,j)=>a['rides'+j]&&!a['fare'+j])?'Biniş tutarını gir.':selected===1&&!a.dzone?'DHL bölgesini seç.':selected===0&&a.zone===2?'İl içi / il dışı rotayı doğrula.':current.blocked?current.note+' · Seçili yöntemin bölge ve paket bilgilerini kontrol et.':finish(a.hours)>=end?'Teslimat süresi liman güvenlik payına giriyor.':val('charge')===''||val('actual')===''||!a.hours?'Tahmini gideri, teslimat bedelini ve taşıma süresini doldur.':'';
    p.querySelector('.tilesBox').hidden=!current;p.querySelector('.tilesBox').innerHTML=tiles([['Ürün bedeli',product],['Hizmet',service],['Teslimat',a.charge],['Teklif',total],['Tahmini kazanç',profit],['Coin karşılığı sonrası',profit-coins]])+'<small>+ '+coins+' P · Kupon, vergi ve diğer giderler hariç</small>';
    p.querySelector('.warn').textContent=error||(profit<coins?'Dikkat, Coin karşılığı sonrası zarar riski var.':'');
-   plan={...a,v3:true,v4:true,v41:true,etaDate:r.eta_date??null,etaStamp:eta||null,portName:r.delivery_port,departure:r.pv_departure,reason:alt?why.value.trim():'',selected,weight,version,total,service,revision:r.quote_revision??0,method:names[selected],error,profit};return total
+   plan={...a,v3:true,v4:true,v41:true,etaDate:r.eta_date??null,etaStamp:eta||null,portName:r.delivery_port,departure:r.pv_departure,reason:alt?why.value.trim():'',selected,weight,version,total,service,revision:r.quote_revision??0,method:names[selected],error,profit};
+   if(approved!==null&&approved!==fingerprint())invalidate();
+   return total
   }
   p.oninput=e=>{
    const k=e.target.dataset.k;if(!k)return;card.liveDirty=true;
    if(k==='mode'){for(let j=2;j<4;j++)get(p,'d'+j).value=size[j]*(+val('mode')?1:q)}
-   if(!['sort','verified'].includes(k))get(p,'verified').value=0;
+   if(!['sort','verified'].includes(k))invalidate();
    if(k==='actual')auto=false;
    if(k==='charge')autoCharge=false;
    if(k==='hours')autoTime=false;
    if(!['sort','verified','actual','charge','hours','pack','speed','prep','risk'].includes(k))auto=true;
    recalcQuote(card)
   };
-  return {draw,submit(){recalcQuote(card);if(plan.error)throw Error(plan.error);if([...p.querySelectorAll('input')].some(el=>!el.closest('[hidden]')&&!el.reportValidity()))throw Error('Planı kontrol et.');if(!confirm(money(plan.total)+' tutarlı teklifi gönder?\n'+plan.method+' · Tahmini kazanç '+money(plan.profit)+'\nKupon ve vergi hariç.'))throw Error('Gönderim iptal edildi.');return {...plan}}}
+  return {draw,submit(){
+   check();
+   if(approved===null||approved!==fingerprint())throw Error('Güncel teklifi önce Onayladım düğmesiyle doğrula.');
+   return {...plan,verified:1}
+  }}
  }
  return {slot,same,estimate,mount,load,settings,tierPrice,parseTiers,extraFee:n=>fee(n,rates(),(cfg?.card||0)/100)}
 })();
