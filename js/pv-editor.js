@@ -24,6 +24,8 @@ window.pvEditor=(()=>{
   shell.innerHTML=`<div class="pe-top"><strong>Ürün sunumu</strong><button type="button" data-do="lib">Kütüphaneden al</button></div>
    <div class="pe-lib" hidden><input placeholder="Ürün adına göre ara" aria-label="Kütüphanede ara"><div></div></div>
    <fieldset><div class="pe-duo">${input('brand','Marka',80)}${input('title','Teklif edilen ürünün tam adı *')}</div>
+   <small>Talep · ${h(item.product_name)}. Müşteriye gösterilecek tam ürün adını ve doğruladığın özellikleri gir.</small>
+   <div class="pe-duo pe-core"></div>
    <div class="pe-top"><strong>Fotoğraflar</strong><span class="pe-num"></span></div>
    <div class="pe-photos"></div>
    <label class="pe-file">＋ Fotoğraf yükle<input type="file" accept="image/jpeg,image/webp,image/png" multiple></label>
@@ -41,6 +43,12 @@ window.pvEditor=(()=>{
    const l=document.createElement('div');l.innerHTML=`<input aria-label="Özellik" placeholder="Özellik" maxlength="60" value="${h(k)}"><input aria-label="Teklif edilen değer" placeholder="Değer" maxlength="240" value="${h(v)}"><button type="button" aria-label="Özelliği sil">×</button>`;
    l.lastChild.onclick=()=>{l.remove();change()};spec.append(l)
   }
+  const core=q('.pe-core');
+  function coreField(k,v){
+   const l=document.createElement('label');l.textContent=k;
+   const f=document.createElement('input');f.maxLength=240;f.dataset.key=k;f.value=v||'';
+   l.append(f);core.append(l)
+  }
   function paint(){
    q('.pe-num').textContent=photos.length+' / 10';
    const box=q('.pe-photos');box.replaceChildren();
@@ -51,14 +59,19 @@ window.pvEditor=(()=>{
   }
   function fill(data){
    fields.forEach(f=>f.value=data[f.dataset.f]||'');spec.replaceChildren();
-   for(const [k,v] of data.spec||[])add(k,v);
-   for(const k of (sets[category]||'Model|Renk|Malzeme|Ölçü').split('|'))if(!data.spec?.some(r=>r[0]===k))add(k);
+   core.replaceChildren();
+   const keys=(sets[category]||'Model|Renk|Malzeme|Ölçü').split('|').slice(0,category==='Elektronik'?4:2);
+   for(const k of keys)coreField(k,data.spec?.find(r=>r[0]===k)?.[1]);
+   for(const [k,v] of data.spec||[])if(!keys.includes(k))add(k,v);
+   for(const k of (sets[category]||'Model|Renk|Malzeme|Ölçü').split('|'))if(!keys.includes(k)&&!data.spec?.some(r=>r[0]===k))add(k);
    for(const a of photos)if(a.blob)URL.revokeObjectURL(a.src);
    photos=(data.photos||[]).filter(safe).map(src=>({src}));url.value='';paint()
   }
   function check(){if(!ready)throw Error('Önce mevcut ürün bilgilerini yükle.');if(busy)throw Error('Fotoğraf işlemi sürüyor.');if(url.value.trim())throw Error('Görsel adresini Ekle ile onayla veya temizle.')}
   function read(){
    const data={category,photos:photos.map(p=>p.src),spec:[]};fields.forEach(f=>data[f.dataset.f]=f.value.trim());
+   for(const f of core.querySelectorAll('input'))if(f.value.trim())data.spec.push([f.dataset.key,f.value.trim()]);
+   if(!data.title)data.title=data.spec.find(([k])=>k==='Model')?.[1]||'';
    if(!data.title)throw Error('Teklif edilen ürün adını yaz.');
    for(const l of spec.children){const [k,v]=[...l.querySelectorAll('input')].map(f=>f.value.trim());
     if(!v)continue;if(!k||data.spec.some(([s])=>s.toLocaleLowerCase('tr')===k.toLocaleLowerCase('tr')))throw Error('Özellik adlarını kontrol et.');
@@ -97,6 +110,7 @@ window.pvEditor=(()=>{
     else if(key==='marka')p.brand=v;
     else if(entry)entry[1]=v;else p.spec.push([k,v])
    }
+   if(pvProduct.generic(p.title)&&!p.spec.some(([k,v])=>k==='Model'&&!pvProduct.generic(v)))throw Error('Ürünün tam adını veya modelini yaz. Örneğin iPhone 18 Pro Max.');
    if(p.title.length>180||p.spec.length>40)throw Error('Ürün adını veya özellik sayısını azalt.');
    return {raw,p}
   }
@@ -118,7 +132,7 @@ window.pvEditor=(()=>{
   let timer;lib.querySelector('input').oninput=()=>{clearTimeout(timer);timer=setTimeout(list,240)};
   function init(){run(async()=>{
    if(prior.key){status.textContent='Ürün bilgileri yükleniyor…';const data=await load(prior.key);fill(data);id=prior.key;last=JSON.stringify(read())}
-   else fill({title:item.product_name,photos:[item.offer_image_url]});
+   else fill({title:"",photos:[item.offer_image_url]});
    ready=true;status.textContent=''
   }).then(()=>{if(!ready){const retry=document.createElement('button');retry.type='button';retry.textContent='Tekrar yükle';retry.onclick=init;status.append(retry)}})}
   init();

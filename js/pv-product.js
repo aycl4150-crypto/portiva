@@ -16,12 +16,73 @@ function unpack(it,port){
  return {key,title:title||name,raw,changes,port,price:it.sale_price,qty:Number(it.quantity)||1,link:safe(it.offer_product_url)?it.offer_product_url:'',photos:safe(it.offer_image_url)?[it.offer_image_url]:[],spec:[],request:Object.fromEntries(['product_name','category','brand','model','color','specs','size','package_preference','description'].map(k=>[k,it[k]]))}
 }
 const change=d=>d.changes.map(([k,a,b])=>h(label(k))+' · '+(a?h(a)+' → ':'')+h(b)).join(' &nbsp; / &nbsp; ');
+const generic=v=>/^(?:cep telefonu|akıllı telefon|telefon|phone|smartphone|bilgisayar|laptop|tablet|elektronik|ürün|product|diğer)$/iu.test((v||'').trim().toLocaleLowerCase('tr'));
+const norm=v=>String(v||'').toLocaleLowerCase('tr').replace(/\s/g,'');
+function present(d){
+ const attrs=new Map();
+ for(const [k,v] of [...d.spec,...d.changes.map(([k,,v])=>[k,v])])if(v)attrs.set(norm(k),[k,v]);
+ const get=k=>attrs.get(norm(k))?.[1];
+ let title=get('Ürün')||d.title||'',brand=get('Marka')||d.brand||'',model=get('Model');
+ const note=(pvDiff.parse(d.raw)?.n??d.raw??'').trim();
+ if(generic(title)&&!model&&note.length<190){
+  const match=/^(?:apple\s+)?(?:[a-z0-9]+\/[a-z]\s+)?(iphone\s+\d{1,2}(?:\s+(?:pro max|pro|plus|mini|air))?)(?:\s+(\d+)\s*(gb|tb))?(?:\s+akıllı telefon)?(?:\s+(buz mavisi|siyah|beyaz|mavi|bordo|gri|pembe|yeşil|turuncu|kırmızı))?$/i.exec(note);
+  if(match){
+   model=match[1];if(!brand&&/^apple /i.test(note))brand='Apple';
+   if(match[2]&&!get('Depolama'))attrs.set('depolama',['Depolama',match[2]+' '+match[3].toUpperCase()]);
+   if(match[4]&&!get('Renk'))attrs.set('renk',['Renk',match[4]]);
+  }
+ }
+ if(model&&(!title||generic(title)))title=model;
+ else if(model&&!norm(title).includes(norm(model)))title+=' · '+model;
+ if(brand&&norm(title.split(' ').slice(0,brand.split(' ').length).join(' '))===norm(brand)&&title.length>brand.length)title=title.slice(brand.length).trim();
+ if(!title||generic(title))title=t('Ürün teklifi','Product offer');
+ const priority=['depolama','renk','beden','ram','kapasite','ölçü','hacim','gramaj'];
+ const rank=k=>priority.indexOf(k)<0?99:priority.indexOf(k);
+ const features=[...attrs].filter(([k])=>!['marka','model','ürün'].includes(k)).sort(([a],[b])=>rank(a)-rank(b)).map(([,r])=>r);
+ const brief=features.filter(([,v])=>v.length<=36&&!(norm(v).length>=3&&norm(title).includes(norm(v)))).slice(0,3);
+ const extra=features.filter(pair=>!brief.includes(pair));
+ return {...d,brand,title,features,brief,extra}
+}
+function identity(d,tag){
+ const brief=d.brief;
+ return `<small class="px-brand">${h(d.brand||d.request.category||t('Teklif','Quote'))}</small><${tag}>${h(d.title)}</${tag}>${brief.length?'<span class="px-meta">'+brief.map(([k,v])=>`<span>${h(label(k))} <b>${h(v)}</b></span>`).join('')+'</span>':''}`
+}
+function content(data){
+ const d=present(data);
+ return `<span class="px-cover" data-empty="${t('Görsel yok','No photo')}">${d.photos.length?img(d.photos[0],d.title):ico('pack')}</span><span class="px-copy">${identity(d,'strong')}</span>${d.changes.length?`<span class="px-change">${change(d)}</span>`:''}<span class="px-bottom"><span><small>${d.qty} ${t('adet','pcs')} · </small><b class="ship-price" data-try="${d.qty*d.price}">${money(d.qty*d.price)}</b></span><span class="px-view">${t('Ürünü incele','View product')} ${ico('right')}</span></span>`
+}
+const cache=new Map(),pending=new Map();
+function load(key){
+ if(!pending.has(key))pending.set(key,fetchSheet(key).finally(()=>pending.delete(key)));
+ return pending.get(key)
+}
 function card(it,port=''){
  const d=unpack(it,port);
- return `<article class="px-card" data-no-translate><button type="button" class="px-open" data-px="${h(JSON.stringify(d))}"><span class="px-cover" data-empty="${t('Görsel yok','No photo')}">${d.photos.length?img(d.photos[0],d.title):ico('pack')}</span><span class="px-copy"><small>${h(it.category||t('Ürün','Product'))} · ${d.qty} ${t('adet','pcs')}</small><strong>${h(d.title)}</strong>${d.changes.length?`<span class="px-change">${change(d)}</span>`:''}<b><span class="ship-price" data-try="${d.qty*d.price}">${money(d.qty*d.price)}</span></b><span class="px-view">${t('Ürünü incele','View product')} ${ico('right')}</span></span></button></article>`
+ return `<article class="px-card" data-no-translate><button type="button" class="px-open" data-px="${h(JSON.stringify(d))}">${content({...d,...cache.get(d.key)})}</button></article>`
 }
-const cache=new Map();
-async function load(key){
+if(!admin&&window.MutationObserver){
+ async function hydrate(b){
+  const value=b.dataset.px,d=JSON.parse(value);
+  if(!d.key)return;
+  try{
+   const sheet=await load(d.key);
+   if(b.isConnected&&b.dataset.px===value)b.innerHTML=content({...d,...sheet})
+  }catch{/* Detail view allows retry. */}
+ }
+ const observer=window.IntersectionObserver?new IntersectionObserver(entries=>{
+  for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);hydrate(e.target)}
+ },{rootMargin:'300px'}):null;
+ const watch=b=>observer?observer.observe(b):hydrate(b);
+ const scan=node=>{
+  if(node.nodeType!==1)return;
+  const selector='button.px-open[data-px]';
+  if(node.matches(selector))watch(node);
+  else node.querySelectorAll(selector).forEach(watch)
+ };
+ new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(scan))).observe(document.documentElement,{childList:true,subtree:true});
+ scan(document.documentElement)
+}
+async function fetchSheet(key){
  if(cache.has(key))return cache.get(key);
  const {data,error}=await (admin?db:supabaseClient).rpc('pv_product_read',{p_key:key});
  if(error||!data||!Array.isArray(data.photos)||!Array.isArray(data.spec))throw Error(t('Ürün ayrıntıları yüklenemedi.','Could not load product details.'));
@@ -72,7 +133,7 @@ function gallery(el,d,start,full){
 }
 function detail(d,preview=false){
  const v=modal('px-detail',d.title),back=t('Teklife dön','Back to quote');
- v.innerHTML=`<header>${btn('px-back',back,ico('back'))}<strong>${preview?'Müşteri önizlemesi':t('Ürün detayı','Product details')}</strong>${btn('px-close',t('Kapat','Close'),ico('close'))}</header><main></main><footer><div><small>${d.qty} ${t('adet · Toplam','pcs · Total')}</small><strong>${d.price?money(d.qty*d.price):'—'}</strong></div>${btn('px-return',preview?'Düzenlemeye dön':back)}</footer>`;
+ v.innerHTML=`<header>${btn('px-back',back,ico('back'))}<img class="px-logo" src="assets/ui/image-06.svg" alt="PORTIVA"><span>${preview?'Önizleme':t('Teklif detayı','Quote details')}</span>${btn('px-close',t('Kapat','Close'),ico('close'))}</header><main></main><footer><div><small>${d.qty} ${t('adet · Toplam','pcs · Total')}</small><strong>${d.price!=null&&d.price!==''?money(d.qty*d.price):'—'}</strong></div>${btn('px-return',preview?'Düzenlemeye dön':back)}</footer>`;
  v.querySelectorAll('button').forEach(b=>b.onclick=()=>v.close());v.showModal();
  const main=v.querySelector('main');
  const nav=document.createElement('nav');nav.className='px-nav';nav.hidden=true;main.before(nav);
@@ -84,14 +145,17 @@ function detail(d,preview=false){
   const req=pvWear.normalize(d.request);
   const original=[['Ürün',req.product_name],...pvWear.rows(req),[t('Paket','Pack'),req.package_preference],[t('Not','Note'),req.description]];
   const group=(a,b)=>b?`<section><h3>${a}</h3>${b}</section>`:'';
-  main.innerHTML=`<div class="px-gallery"></div><div class="px-body">${d.brand?`<small>${h(d.brand)}</small>`:''}<h2>${h(d.title)}</h2>
-  <div class="px-unit">${t('Birim fiyat','Unit price')} · <b>${money(d.price)}</b></div>
+  d=present(d);
+  v.setAttribute('aria-label',d.title);
+  main.innerHTML=`<div class="px-identity">${identity(d,'h2')}${d.changes.length?'<div class="px-change">'+change(d)+'</div>':''}</div>
+  <div class="px-gallery"></div><div class="px-body">
+  <div class="px-unit">${t('Birim fiyat','Unit price')} <b>${money(d.price)}</b></div>
   ${failed?btn('px-retry',t('Ayrıntılar yüklenemedi · Tekrar dene','Details unavailable · Retry')):''}
   ${d.changes.length?pvDiff.render(d.raw,en()):''}
-  <div class="px-high">${d.spec.slice(0,4).map(([k,a])=>`<div><small>${h(label(k))}</small><b>${h(a)}</b></div>`).join('')}</div>
+  <div class="px-high">${d.extra.slice(0,4).map(([k,a])=>`<div><small>${h(label(k))}</small><b>${h(a)}</b></div>`).join('')}</div>
   ${group(t('Ürün hakkında','Overview'),h(d.about||(!d.changes.length?d.raw:'')))}
   ${d.about&&!d.changes.length&&d.raw?group(t('Teklif notu','Quote note'),h(d.raw)):''}
-  ${d.spec.length?group(t('Ürün özellikleri','Specifications'),rows(d.spec)):''}
+  ${d.extra.length>4?group(t('Diğer özellikler','More specifications'),rows(d.extra.slice(4))):''}
   ${group(t('Kutu içeriği','In the box'),h(d.box))}
   ${info.some(a=>a[1])?group(t('Teslimat ve güvenceler','Delivery and coverage'),rows(info)):''}
   ${d.link?`<a href="${h(d.link)}" rel="noopener noreferrer" target="_blank">${t('Ürün bağlantısını aç','Open product link')} ↗</a>`:''}
@@ -112,5 +176,5 @@ function detail(d,preview=false){
  draw()
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('button[data-px]');if(b){e.preventDefault();detail(JSON.parse(b.dataset.px))}});
-return {card,parse,detail,unpack,load,safe,h}
+return {card,parse,detail,unpack,load,safe,h,generic,present}
 })();
