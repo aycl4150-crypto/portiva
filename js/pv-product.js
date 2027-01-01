@@ -45,7 +45,7 @@ function present(d){
 }
 function identity(d,tag){
  const brief=d.brief;
- return `<small class="px-brand">${h(d.brand||d.request.category||t('Teklif','Quote'))}</small><${tag}>${h(d.title)}</${tag}>${brief.length?'<span class="px-meta">'+brief.map(([k,v])=>`<span>${h(label(k))} <b>${h(v)}</b></span>`).join('')+'</span>':''}`
+ return `<small class="px-brand">${h(d.brand||d.request.category||t('Teklif','Quote'))}</small><${tag}>${h(d.title)}</${tag}>${brief.length?'<span class="px-meta">'+brief.map(([k,v])=>`<span>${['Depolama','Renk','Beden','Hacim','Gramaj'].includes(k)?'':h(label(k))+' '}<b>${h(v)}</b></span>`).join('')+'</span>':''}`
 }
 function content(data){
  const d=present(data);
@@ -131,9 +131,26 @@ function gallery(el,d,start,full){
  strip.onpointerup=e=>{if(pts.delete(e.pointerId)&&origin&&z===1&&Math.abs(e.clientX-origin.clientX)>48)go(i+(e.clientX<origin.clientX?1:-1));origin=null};
  strip.onlostpointercapture=strip.onpointercancel=e=>{pts.delete(e.pointerId);origin=null}
 }
+function compare(d){
+ const x=pvDiff.parse(d.raw), wanted=pvDiff.fields(d.request);
+ const offered=new Map([['Ürün',d.title],['Marka',d.brand],['Model',d.title],...d.spec,...d.features].map(([k,v])=>[norm(k),v]));
+ const pairs=new Map(d.changes.map(([k,a,b])=>[norm(k),[k,a,b,true]]));
+ for(const [k,v] of wanted){
+  if(!v||pairs.has(norm(k)))continue;
+  const val=offered.get(norm(k));
+  pairs.set(norm(k),[k,v,val,!!val&&norm(v)!==norm(val)&&k!=='Ürün'&&!(k==='Model'&&norm(val).includes(norm(v)))])
+ }
+ if(d.request.description&&!pairs.has('not'))pairs.set('not',['Not',d.request.description]);
+ if(!pairs.size&&!x)return '';
+ const display=v=>v?h(v):'<span aria-label="'+t('Belirtilmedi','Not specified')+'">—</span>';
+ return `<section class="px-compare"><h3>${t('Talebin ve teklifimiz','Request and offer')}</h3>
+ <table><thead><tr><th scope="col">${t('Özellik','Detail')}</th><th scope="col">${t('Talebin','Requested')}</th><th scope="col">${t('Teklifimiz','Offered')}</th></tr></thead>
+ <tbody>${[...pairs.values()].map(([k,a,b,diff])=>`<tr class="${diff?'px-different':''}"><th scope="row">${h(k==='Not'?t('Not','Note'):label(k))}</th><td>${display(a)}</td><td>${display(b)}${diff?'<small>'+t('Farklı','Different')+'</small>':''}</td></tr>`).join('')}</tbody></table>
+ ${x?`<p><strong>${t('Neden farklı?','Why the change?')}</strong>${h(x.c||pvDiff.explain(x.d,x.r,en()))}</p>${x.n?'<p>'+h(x.n)+'</p>':''}`:''}</section>`
+}
 function detail(d,preview=false){
  const v=modal('px-detail',d.title),back=t('Teklife dön','Back to quote');
- v.innerHTML=`<header>${btn('px-back',back,ico('back'))}<img class="px-logo" src="assets/ui/image-06.svg" alt="PORTIVA"><span>${preview?'Önizleme':t('Teklif detayı','Quote details')}</span>${btn('px-close',t('Kapat','Close'),ico('close'))}</header><main></main><footer><div><small>${d.qty} ${t('adet · Toplam','pcs · Total')}</small><strong>${d.price!=null&&d.price!==''?money(d.qty*d.price):'—'}</strong></div>${btn('px-return',preview?'Düzenlemeye dön':back)}</footer>`;
+ v.innerHTML=`<header>${btn('px-back',back,ico('back'))}<img class="px-logo" src="assets/ui/image-06.svg" alt="PORTIVA"><span>${preview?'Önizleme':t('Teklif detayı','Quote details')}</span></header><main></main><footer><div><small>${d.qty} ${t('adet · Toplam','pcs · Total')}</small><strong>${d.price!=null&&d.price!==''?money(d.qty*d.price):'—'}</strong></div>${btn('px-return',preview?'Düzenlemeye dön':back)}</footer>`;
  v.querySelectorAll('button').forEach(b=>b.onclick=()=>v.close());v.showModal();
  const main=v.querySelector('main');
  const nav=document.createElement('nav');nav.className='px-nav';nav.hidden=true;main.before(nav);
@@ -142,16 +159,14 @@ function detail(d,preview=false){
   if(d.key){main.textContent=t('Ürün yükleniyor…','Loading product…');try{d={...d,...await load(d.key)}}catch{failed=true}}
   if(!v.open)return;
   const info=[[t('Ürün durumu','Condition'),d.condition],[t('Garanti','Warranty'),d.warranty],[t('Fatura','Invoice'),d.invoice],[t('Teslimat limanı','Delivery port'),d.port],[t('İade koşulları','Return terms'),d.returns]];
-  const req=pvWear.normalize(d.request);
-  const original=[['Ürün',req.product_name],...pvWear.rows(req),[t('Paket','Pack'),req.package_preference],[t('Not','Note'),req.description]];
   const group=(a,b)=>b?`<section><h3>${a}</h3>${b}</section>`:'';
   d=present(d);
   v.setAttribute('aria-label',d.title);
-  main.innerHTML=`<div class="px-identity">${identity(d,'h2')}${d.changes.length?'<div class="px-change">'+change(d)+'</div>':''}</div>
+  main.innerHTML=`<div class="px-identity">${identity(d,'h2')}</div>
   <div class="px-gallery"></div><div class="px-body">
   <div class="px-unit">${t('Birim fiyat','Unit price')} <b>${money(d.price)}</b></div>
   ${failed?btn('px-retry',t('Ayrıntılar yüklenemedi · Tekrar dene','Details unavailable · Retry')):''}
-  ${d.changes.length?pvDiff.render(d.raw,en()):''}
+  ${compare(d)}
   <div class="px-high">${d.extra.slice(0,4).map(([k,a])=>`<div><small>${h(label(k))}</small><b>${h(a)}</b></div>`).join('')}</div>
   ${group(t('Ürün hakkında','Overview'),h(d.about||(!d.changes.length?d.raw:'')))}
   ${d.about&&!d.changes.length&&d.raw?group(t('Teklif notu','Quote note'),h(d.raw)):''}
@@ -159,11 +174,11 @@ function detail(d,preview=false){
   ${group(t('Kutu içeriği','In the box'),h(d.box))}
   ${info.some(a=>a[1])?group(t('Teslimat ve güvenceler','Delivery and coverage'),rows(info)):''}
   ${d.link?`<a href="${h(d.link)}" rel="noopener noreferrer" target="_blank">${t('Ürün bağlantısını aç','Open product link')} ↗</a>`:''}
-  <details><summary>${t('İlk talebin','Original request')}</summary>${rows(original)}</details></div>`;
+  </div>`;
   const sections=[main.querySelector('.px-gallery'),...main.querySelectorAll('.px-body>section:not(.vf-diff)')];
   nav.replaceChildren();nav.hidden=sections.length<2;
   const tabs=sections.map((section,i)=>{
-   const tab=document.createElement('button');tab.type='button';tab.textContent=i?section.querySelector('h3').textContent:t('Genel bakış','Overview');
+   const tab=document.createElement('button');tab.type='button';tab.textContent=i?(section.matches('.px-compare')?t('Karşılaştırma','Compare'):section.querySelector('h3').textContent):t('Genel bakış','Overview');
    tab.onclick=()=>main.scrollTo({top:i?section.getBoundingClientRect().top-main.getBoundingClientRect().top+main.scrollTop-8:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
    nav.append(tab);return tab
   });
@@ -175,6 +190,8 @@ function detail(d,preview=false){
  }
  draw()
 }
+document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('px-keys'),true);
+document.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('px-keys')},true);
 document.addEventListener('click',e=>{const b=e.target.closest?.('button[data-px]');if(b){e.preventDefault();detail(JSON.parse(b.dataset.px))}});
-return {card,parse,detail,unpack,load,safe,h,generic,present}
+return {card,parse,detail,unpack,load,safe,h,generic,present,compare}
 })();

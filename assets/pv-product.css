@@ -158,3 +158,47 @@ dialog.px-detail main{background:#f4f6fa;align-content:start}
  dialog.px-detail[open]{animation:px-arrive .18s ease-out}
  @keyframes px-arrive{from{opacity:.3;transform:translateY(8px)}}
 }
+
+/* V3 · compact quote */
+.pm-products .track-decision{background:#fff!important;box-shadow:none!important;border:0!important;border-top:1px solid #e3e9ee!important;border-radius:0!important;padding:14px 0 0!important;margin-top:12px!important}
+.pm-products .track-decision>b{font-size:16px}
+.pm-products .track-decision>small{display:block;font-size:13px;line-height:1.45;margin:3px 0 10px;color:#53677a}
+.pm-products .track-decision button{min-height:44px;padding-block:10px;font-size:14px}
+.pm-products .track-quote-summary{padding:12px 14px;margin:10px 0;background:#f4f7f9;border:0;border-radius:12px;font-size:14px}
+.pm-products .track-quote-summary strong{font-size:18px}
+.pm-products .px-card{padding:0}
+.px-card button.px-open{gap:10px 14px;padding:14px 0;grid-template-columns:clamp(76px,24%,110px) minmax(0,1fr);text-decoration:none}
+.px-card .px-copy{gap:2px}
+.px-card .px-copy strong{font-size:17px;line-height:1.3;font-weight:680}
+.px-card .px-brand,.px-detail .px-brand{font-size:13px;font-weight:600;color:#52677a}
+.px-card .px-meta,.px-detail .px-meta{gap:2px 0;margin-top:3px;font-size:14px}
+.px-meta span+span:before{content:'·';padding:0 7px;color:#748497}
+.px-meta span b{font-weight:500;color:#394e61}
+.px-card .px-change{font-size:13px;font-weight:550;padding:6px 10px;background:#fff5ed}
+.px-card .px-bottom{padding-top:2px;border:0}
+.px-card .px-bottom b{font-size:16px}
+.px-card .px-view,.px-card .px-open:hover .px-view{background:none;padding:0;min-height:32px;font-size:14px;font-weight:600;text-decoration:none;color:#ab360a}
+dialog.px-detail header{padding-right:18px;padding-block:calc(5px + env(safe-area-inset-top)) 5px}
+.px-detail .px-identity{padding:15px 18px}
+.px-detail .px-identity h2{font-size:clamp(21px,3vw,25px);margin:3px 0 4px;font-weight:700}
+.px-detail .px-identity .px-meta{font-size:15px}
+.px-detail .px-body{padding:15px 18px 22px;font-size:14px}
+.px-detail .px-body h3{font-size:16px;font-weight:670}
+.px-detail .px-body .px-unit{font-size:14px;margin-bottom:10px}
+.px-detail .px-unit b,.px-detail footer strong{font-size:18px}
+.px-detail .px-body dd,.px-detail .px-high b{font-size:14px}
+.px-detail .px-body section{margin-top:14px;padding-top:14px}
+.px-detail .px-compare table{width:100%;table-layout:fixed;border-collapse:collapse;white-space:normal;background:white;color:#253e54}
+.px-compare :is(th,td){padding:10px 6px;text-align:left;vertical-align:top;font-size:13px;line-height:1.4;border:0;border-bottom:1px solid #e6ebef;overflow-wrap:anywhere}
+.px-compare th{width:28%;font-weight:500;color:#53677a}
+.px-compare thead th{background:#f3f6f9;font-weight:650}
+.px-compare thead th+th{width:36%}
+.px-compare td:last-child{font-weight:600;color:#081d32}
+.px-compare .px-different td:last-child{background:#fff4ec;color:#913507}
+.px-compare .px-different small{display:block;color:inherit;font-size:11px}
+.px-compare p{margin:12px 0 0;font-size:14px;line-height:1.55}
+.px-compare p strong{display:block;color:#081d32;margin-bottom:3px}
+.px-detail footer .px-return{padding-block:10px;font-size:14px}
+.px-detail .px-shot{padding:3%}
+html:not(.px-keys) :is(dialog.px button,.px-card button.px-open,.pm-products .track-decision):focus{outline:none!important;box-shadow:none!important}
+html.px-keys :is(dialog.px button,.px-card button.px-open,.pm-products .track-decision button):focus-visible{outline:2px solid #ef581b!important;outline-offset:-3px}
