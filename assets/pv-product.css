@@ -202,3 +202,39 @@ dialog.px-detail header{padding-right:18px;padding-block:calc(5px + env(safe-are
 .px-detail .px-shot{padding:3%}
 html:not(.px-keys) :is(dialog.px button,.px-card button.px-open,.pm-products .track-decision):focus{outline:none!important;box-shadow:none!important}
 html.px-keys :is(dialog.px button,.px-card button.px-open,.pm-products .track-decision button):focus-visible{outline:2px solid #ef581b!important;outline-offset:-3px}
+
+/* V4.8.2 — Desktop quote dialog */
+@media (min-width:741px){
+ dialog.px-detail>header{
+  display:flex;flex-flow:row nowrap;justify-content:flex-start;align-items:center;
+  padding:0 18px 0 22px;height:clamp(62px,8.5vh,76px);gap:0;
+  background:linear-gradient(108deg,#081d32 20%,#102f4b);
+  color:white;border:0;box-shadow:inset 0 -1px #ffffff0f;
+ }
+ dialog.px-detail>header .px-logo{
+  width:clamp(134px,15vw,158px);height:auto;flex:none;margin:0;object-fit:contain
+ }
+ dialog.px-detail>header>span{
+  display:flex;align-items:center;margin:0 14px 0 19px;padding:0 0 0 21px;
+  border-left:1px solid #ffffff45;color:#f4f8fc;font:600 18px/1.35 system-ui,sans-serif;
+  letter-spacing:-.32px;white-space:nowrap;text-align:left
+ }
+ dialog.px-detail>header button.px-back{
+  position:relative;order:1;margin:0 0 0 auto;padding:0;flex:0 0 44px;width:44px;height:44px;
+  border:1px solid #ffffff30;border-radius:50%;background:#ffffff0d;color:#fff
+ }
+ dialog.px-detail>header .px-back svg{display:none}
+ dialog.px-detail>header .px-back::before,dialog.px-detail>header .px-back::after{
+  content:'';position:absolute;left:50%;top:50%;width:18px;height:2px;background:currentColor;
+  border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)
+ }
+ dialog.px-detail>header .px-back::after{transform:translate(-50%,-50%) rotate(-45deg)}
+ dialog.px-detail>header .px-back:hover{background:#ffffff21;border-color:#ffffff65}
+ dialog.px-detail>header .px-back:active{background:#ffffff32}
+ dialog.px-detail>nav.px-nav:not([hidden]){
+  justify-content:flex-start;gap:26px;padding-inline:26px;min-height:48px;border-bottom:1px solid #dfe6ec
+ }
+ dialog.px-detail>nav.px-nav button{padding:2px 0 0;font-size:14px;font-weight:550;color:#516477}
+ dialog.px-detail>nav.px-nav button[aria-current=true]{color:#081d32;border-bottom-color:#ff531b;font-weight:700}
+ dialog.px-detail>nav.px-nav button:hover{color:#081d32}
+}

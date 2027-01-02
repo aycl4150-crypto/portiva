@@ -9,7 +9,7 @@
  const clothing=shop.cloneNode();clothing.href='assets/wear.css?v=voyage3';document.head.append(clothing);
  const plus=shop.cloneNode();plus.href='assets/portiva-plus.css?v=fix3';document.head.append(plus);
  const vf=shop.cloneNode();vf.href='assets/voyage-fix.css?v=3';document.head.append(vf);
- const sheet=shop.cloneNode();sheet.href='assets/pv-product.css?v=3';document.head.append(sheet);
+ const sheet=shop.cloneNode();sheet.href='assets/pv-product.css?v=482';document.head.append(sheet);
  const theme=shop.cloneNode();theme.href='assets/pv47.css?v=47';document.head.append(theme);
  const pages=['cerceve',...["giris", "profil", "siparislerim", "siparis-bagla", "odeme", "ana", "siparis-olustur", "urun", "sepetim", "teslimat", "basarili", "siparis-takip", "hesabim"]], scripts=["portiva-config.js", "vendor/supabase.js", "js/phone-setup.js", "js/payment-status.js", "js/backend.js", "js/wear.js?v=fix3", "js/product-images.js?v=voyage3", "js/catalog.js?v=fix3", "js/cart.js?v=fix3", "js/pv-value.js","js/quote-diff.js?v=9","js/pv-product.js?v=e91","js/offers.js?v=px1", "js/payment.js?v=e91", "js/tracking.js?v=e91", "js/account.js?v=fix3", "js/profile.js?v=fix3", "js/referral.js?v=fix3", "js/auth.js?v=fix3", "js/languages.js", "js/orders.js?v=fix3", "js/storefront.js?v=fix3", "js/names.js", "js/password.js", "js/confirmation.js", "js/sync.js?v=fix3", "js/drafts.js?v=fix3", "js/inbox.js?v=fix3","js/member.js?v=fix3","js/hub.js?v=fix3","js/crew.js?v=e91","js/pv-ops.js?v=case3","js/shopping.js?v=fix3","js/portiva-plus.js?v=zoom2","js/router.js?v=e91"];
  window.pvEnglishLink=document.documentElement.lang==='en';
