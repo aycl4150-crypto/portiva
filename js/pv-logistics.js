@@ -150,6 +150,24 @@ window.PVLog=(()=>{
    feeBox.classList.add('whole48');card.querySelector('.item-grid').append(feeBox);
    feeField.closest('label').firstChild.nodeValue='Siparişin hizmet bedeli (₺)';
   }
+  const single481=priceGrid?.classList.contains('feeGrid48');
+  let subtotal481;
+  if(single481){
+   subtotal481=priceGrid.querySelector('.line-total');
+   subtotal481.classList.add('included481');
+   const hint=document.createElement('small');
+   hint.className='feeHint481';hint.textContent='Hizmet bedeli dahil';
+   subtotal481.closest('label').append(hint);
+  }else{
+   for(const line of card.querySelectorAll('.item-grid .line-total')){
+    const label=line.closest('label');
+    if(label)label.firstChild.nodeValue='Ürün bedeli (hizmet hariç)';
+   }
+   const group=document.createElement('section');group.className='sum481';
+   group.innerHTML='<span>Ürünler toplamı</span><strong></strong><small>Hizmet bedeli dahil</small>';
+   feeBox.append(group);subtotal481=group.querySelector('strong');
+  }
+  subtotal481.setAttribute('aria-live','polite');
   const lastFee=/^PV9 ([0-9.]+) /.exec(r.quote_note||'');
   let manualFee=false,firstFee=true;
   feeField.oninput=()=>{manualFee=true;invalidate();card.liveDirty=true;recalcQuote(card)};
@@ -316,7 +334,7 @@ window.PVLog=(()=>{
   info.textContent=(r.delivery_port||'Liman')+' · Tercih '+(speeds[pref]||'Belirtilmedi')+(profile?' · Kayıtlı rota':'');
   const meta=document.createElement('b');info.append(meta);
   let auto=true,autoCharge=true,autoTime=true;
-  function draw(cost,product){
+  function draw(cost,product,complete=true){
    let a=vals(p),count=a.mode?a.count:1,weight=Math.ceil(Math.max(a.d3,a.d0*a.d1*a.d2/3000))*count;
    get(p,'count').disabled=!a.mode;
    const start=Math.max(Date.now()+a.prep*36e5,eta),end=Date.parse(r.pv_departure)-(cfg?.buffer||0)*36e5;
@@ -368,7 +386,8 @@ window.PVLog=(()=>{
     if(!autoCharge)formula.textContent+=' Müşteri bedeli elle belirlendi.';
    }
    p.querySelector('.v4sub').textContent=current?current.n+' · '+(Number.isFinite(finish(a.hours))?'Tahmini teslim '+format(finish(a.hours))+' · '+(a.speed===2?'Ekspres 7/24':'Pzt–Cmt '+hours):a.hours?'Uygun saat yok':'Taşıma süresini gir')+([4,5,9].includes(selected)?' · Paket ölçülerinin taşımaya uygunluğunu doğrula.':''):'Süre ve fiyatlar tahminidir. Ayrıntılar için bir yöntem seç.';
-   const commission=(cfg?.card||0)/100,service48=quoteFee(cost,commission),service=service48.amount,total=cents(product+service+a.charge),profit=total*(1-commission)-cost-a.actual-a.pack,coins=Math.floor(total/100);
+   const commission=(cfg?.card||0)/100,service48=quoteFee(cost,commission),service=service48.amount,subtotal=cents(product+service),total=cents(subtotal+a.charge),profit=total*(1-commission)-cost-a.actual-a.pack,coins=Math.floor(total/100);
+   subtotal481.textContent=!complete?'Fiyat girilmedi':service48.valid?money(subtotal):'Hizmet bedeli gir';
    const error=selected===5&&auto&&(!a.fuel48||!a.litres48||!a.km)?'Motorlu kurye için mesafeyi, yakıtı ve tüketimi gir.':!service48.valid?'Geçerli bir hizmet bedeli gir.':selected<0?'Teslimat yöntemini seç.':a.hours&&a.speed===1&&!Number.isFinite(finish(a.hours))?conflict:!cfg||version!==cfg.version?'Ayarları ve siparişi yeniden yükle.':cost<1000?'Asgari toplam alış 1.000 TL.':!Number.isInteger(count)||count<1||!weight||!a.d0||!a.d1||!a.d2||!a.d3?'Paket ölçülerini kontrol et.':selected<0?'Teslimat yöntemini seç.':(!r.eta_date||!/^ETA \d\d:\d\d/.test(r.delivery_note||''))?'Geminin varış tarihi ve saati gerekli.':!Number.isFinite(remaining)||!eta?'Önce geminin kalkış saatini teyit et.':alt&&why.value.trim().length<8?'Müşteriye teslimatın neden değiştiğini açıkla.':selected===8&&(!a.marti||cents(a.actual)!==cents(a.marti))?'Martı uygulamasındaki güncel fiyatı gir.':selected===7&&(!a.bir||cents(a.actual)!==cents(a.bir+a.port))?'Bir Günde ücretini ve liman giderini doğrula.':selected===4&&rides.some((_,j)=>a['rides'+j]&&!a['fare'+j])?'Biniş tutarını gir.':selected===1&&!a.dzone?'DHL bölgesini seç.':selected===0&&a.zone===2?'İl içi / il dışı rotayı doğrula.':current.blocked?current.note+' · Seçili yöntemin bölge ve paket bilgilerini kontrol et.':finish(a.hours)>=end?'Teslimat süresi liman güvenlik payına giriyor.':val('charge')===''||val('actual')===''||!a.hours?'Tahmini gideri, teslimat bedelini ve taşıma süresini doldur.':'';
    p.querySelector('.tilesBox').hidden=!current;p.querySelector('.tilesBox').innerHTML=tiles([['Ürün bedeli',product],['Hizmet',service],['Teslimat',a.charge],['Teklif',total],['Tahmini kazanç',profit],['Coin karşılığı sonrası',profit-coins]])+'<small>+ '+coins+' P · Kupon, vergi ve diğer giderler hariç</small>';
    p.querySelector('.warn').textContent=error||(profit<coins?'Dikkat, Coin karşılığı sonrası zarar riski var.':'');

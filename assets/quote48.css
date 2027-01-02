@@ -52,3 +52,10 @@
 }
 @container (max-width:270px){#requestList .focus48 .cells{grid-template-columns:1fr}}
 @media(max-width:650px){#requestList .fee48.whole48,#requestList .price-grid.compact48{grid-template-columns:1fr;gap:8px}#requestList .fee48 input{font-size:16px}}
+
+#requestList .price-grid .included481{background:#eef7f4;border-color:#cce7dd;color:#0c5946;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#requestList .feeHint481,#requestList .sum481 small{display:block;margin-top:6px;font-size:12px;font-weight:500;color:#376453}
+#requestList .fee48.whole48{grid-template-columns:repeat(3,minmax(0,1fr))}
+#requestList .sum481{font-size:13px;font-weight:600}
+#requestList .sum481 strong{display:block;font-size:18px;margin-top:4px;overflow-wrap:anywhere}
+@media(max-width:700px){#requestList .fee48.whole48{grid-template-columns:1fr;gap:8px}}

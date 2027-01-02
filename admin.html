@@ -471,7 +471,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
 .flow44 .settings-grid label{font-size:13px;font-weight:600;color:#38516b}
 .flow44 .settings-grid input,.flow44 .settings-grid select{width:100%;margin-top:6px;border:1px solid #cbd8e4;border-radius:9px;padding:10px;font:14px system-ui;background:white}
 .flow44 .delivery-save{background:#0b2943;min-height:46px}
-</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"><link rel="stylesheet" href="assets/portiva-plus.css?v=p1"><link rel="stylesheet" href="assets/voyage-fix.css?v=3"><link rel="stylesheet" href="assets/pv-value.css"><script src="js/pv-value.js"></script><script src="js/pv-logistics.js?v=48"></script><script src="js/quote-diff.js?v=9"></script><link rel="stylesheet" href="assets/pv-product.css?v=3"><link rel="stylesheet" href="assets/pv47-admin.css?v=47"><link rel="stylesheet" href="assets/quote48.css?v=48"></head>
+</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"><link rel="stylesheet" href="assets/portiva-plus.css?v=p1"><link rel="stylesheet" href="assets/voyage-fix.css?v=3"><link rel="stylesheet" href="assets/pv-value.css"><script src="js/pv-value.js"></script><script src="js/pv-logistics.js?v=481"></script><script src="js/quote-diff.js?v=9"></script><link rel="stylesheet" href="assets/pv-product.css?v=3"><link rel="stylesheet" href="assets/pv47-admin.css?v=47"><link rel="stylesheet" href="assets/quote48.css?v=481"></head>
 
 <body>
 
@@ -965,9 +965,9 @@ function recalcQuote(card){
   if(sale===null||buy===null||sale<=0)complete=false;
   if(sale!==null)total+=sale*qty;
   if(buy!==null)cost+=buy*qty;
-  row.querySelector(".line-total").textContent=sale===null?"Fiyat girilmedi":fmtMoney(sale*qty);
+  if(!row.querySelector(".line-total").classList.contains("included481"))row.querySelector(".line-total").textContent=sale===null?"Fiyat girilmedi":fmtMoney(sale*qty);
  });
- if(card.plan)total=card.plan.draw(cost,total);
+ if(card.plan)total=card.plan.draw(cost,total,complete);
  const summaryBox=card.querySelector(".mainQuote")||card;
  summaryBox.querySelector(".quote-total").textContent=complete?fmtMoney(total):"Ürün fiyatlarını tamamla";
  summaryBox.querySelector(".quote-profit").textContent=!card.plan&&complete?`Tahmini brüt fark: ${fmtMoney(total-cost)} (diğer giderler hariç)`:"";
