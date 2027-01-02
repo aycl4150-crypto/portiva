@@ -29,10 +29,10 @@ async function store(){
  const banner=add(root,'div','','crewBanner'),copy=add(banner,'div');
  add(copy,'small','PORTIVA   /   COIN');
  add(copy,'h1',(enabled?t('PORTIVA Mağazası','PORTIVA Store'):'PORTIVA Coin'));
- add(copy,'p',t('Ödediğin tutarın %1’ini Coin olarak kazan.','Earn 1% of your payment in Coin.'));
+ add(copy,'p',t('Ödediğin tutarın %1’ini Coin olarak kazan. Teslimattan sonra bir sonraki alışverişinde kullan.','Earn 1% of your payment in Coin. Use it on your next order after delivery.'));
  const wallet=add(banner,'div','','crewWallet');
  if(!user)btn(wallet,t('Puanların için giriş yap','Sign in to view points'),()=>showShipAccount());
- const wait=add(root,'p',t('Koleksiyon yükleniyor…','Loading collection…'));
+ const wait=add(root,'p',t('Coin bakiyen yükleniyor…','Loading your balance…'));
  let d;
  try{d=await read('wallet')}catch{if(wait.isConnected){wait.textContent=t('Cüzdan yüklenemedi. ','Wallet unavailable. ');btn(wait,t('Yenile','Retry'),store)}return}
  if(version!==seq||user!==shipAccountUser?.id)return;
@@ -47,8 +47,8 @@ async function store(){
  
   add(wallet,'strong',d.balance+' P');add(wallet,'span',d.pending+' P '+t('teslimat bekliyor','pending delivery'));
   const log=add(root,'details','','crewLog');add(log,'summary',t('Puan hareketlerim','My points history'));
-  if(!d.history?.length)add(log,'p',t('Henüz puan hareketin yok.','No points activity yet.'));
-  const tabs=add(log,'nav','','pvx-tabs'),empty=add(log,'p',t('Bu grupta hareket yok.','No matching activity.'));empty.hidden=true;
+  
+  const tabs=add(log,'nav','','pvx-tabs'),empty=add(log,'p',t('Henüz Coin hareketi yok.','No Coin activity yet.'));empty.hidden=!!d.history?.length;
   if(d.history?.length)for(const [label,state] of [[t('Tümü','All'),'all'],[t('Teslim edildi','Delivered'),'paid'],[t('Bekleyen','Pending'),'pending'],[t('İptal','Cancelled'),'cancel']]){
    const b=btn(tabs,label,()=>{let seen=0;for(const el of log.querySelectorAll('[data-coin]')){el.hidden=state!=='all'&&el.dataset.coin!==state;if(!el.hidden)seen++}empty.hidden=!!seen;for(const x of tabs.children)x.setAttribute('aria-pressed',String(x===b))});
    b.setAttribute('aria-pressed',String(state==='all'))

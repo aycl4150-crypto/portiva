@@ -40,7 +40,19 @@ const psModel=(()=>{
   const minutes=day&&time&&dep&&!Object.keys(errors).length?Math.round((end-start)/60000):null;
   return {errors,minutes};
  }
- return {url,split,description,delivery,schedule,today,matches,city};
+ // Local wall-clock inputs. This is guidance only, not a carrier promise.
+ function outsideHours(arrival,departure,mode){
+  if(mode===2||!arrival||!departure)return false;
+  const a=Date.parse(arrival+'Z'),b=Date.parse(departure+'Z');
+  if(!(a<b))return false;
+  const midnight=Date.parse(arrival.slice(0,10)+'T00:00:00Z');
+  for(let i=0;i<(mode===1?1:3);i++){
+   const d=midnight+i*86400000;
+   if(new Date(d).getUTCDay()!==0 && Math.max(a,d+9*36e5)<Math.min(b,d+17*36e5))return false;
+  }
+  return true;
+ }
+ return {url,split,description,delivery,schedule,today,matches,city,outsideHours};
 })();
 
 window.pvShop=(()=>{
@@ -343,9 +355,29 @@ window.pvShop=(()=>{
  const routeData=()=>{const [day,time='']=val(delivery,'eta_date').split('T');return [day,time,val(delivery,'pv_departure')]};
  const modes=['Standart','Aynı gün','Ekspres'];
  const options=document.createElement('fieldset');
- options.className='ps-wide';options.dataset.noTranslate='';
+ options.className='ps-wide pv-speed47';options.dataset.noTranslate='';
  options.style.cssText='border:0;padding:6px 0;margin:0;min-width:0;width:100%';
  field(delivery,'delivery_note').closest('.ps-field').before(options);
+ const advisory=document.createElement('aside');
+ advisory.className='hours47';advisory.hidden=true;advisory.setAttribute('aria-live','polite');advisory.dataset.noTranslate='';
+ options.after(advisory);
+ function adviseHours(){
+  const mode=Number(options.querySelector(':checked')?.value);
+  const [day,time,dep]=routeData();
+  const show=day&&time&&dep&&psModel.outsideHours(day+'T'+time,dep,mode);
+  advisory.hidden=!show;
+  if(!show){advisory.replaceChildren();return}
+  const msg=mode===1
+   ?t('Varış gününde 09.00–17.00 arasında uygun teslimat saati yok.','There is no delivery slot on your arrival day between 09:00 and 17:00.')
+   :t('Geminin limanda kalacağı saatler standart teslimat saatlerinin dışında.','Your port call falls outside standard delivery hours.');
+  if(advisory.firstChild?.textContent===msg)return;
+  const hint=document.createElement('span'),action=document.createElement('button');
+  hint.textContent=msg;action.type='button';action.textContent=t('Ekspres seç','Choose Express');
+  action.onclick=()=>{
+   const radio=options.querySelector('input[value="2"]');radio.click();radio.focus({preventScroll:true})
+  };
+  advisory.replaceChildren(hint,action)
+ }
  function shippingOptions(){
   const current=options.querySelector(':checked')?.value||'0';
   options.innerHTML='<legend style="font-weight:700;color:#102a42;font-size:15px">'+t('Teslimat tercihin','Delivery preference')+'</legend><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0 10px">'+
@@ -353,11 +385,18 @@ window.pvShop=(()=>{
   options.onchange=()=>{
    const i=+options.querySelector(':checked').value;
    options.querySelectorAll('label').forEach((l,j)=>{l.style.background=i===j?'#fff5ef':'white';l.style.borderColor=i===j?'#ee774a':'#d7dfe7'});
-   options.lastElementChild.textContent=[t('Pazar hariç ilk uygun çalışma saatinde teslimat.','Next available working hours, excluding Sundays.'),t('Ürün hazır ve gemi limandayken o gün mesai bitimine kadar teslimat. Pazar hariç.','By closing on the day both item and vessel are ready, excluding Sundays.'),t('7/24, gündüz ve pazar dahil. Yalnızca seçilen yöntemin teslimat ücreti uygulanır.','Available 24/7, including Sundays. No express surcharge.')][i]+' '+t('Süre ve ücret teklifinde netleşir. Değişiklikleri ödemeden önce inceleyebilirsin.','Review the proposed timing, cost and any changes before payment.');
+   options.lastElementChild.textContent=[
+    t('Pazartesi–cumartesi 09.00–17.00 arasında ilk uygun zamanda.','Next available slot, Mon–Sat 09:00–17:00.'),
+    t('Ürün hazır ve gemi limandaysa aynı gün 17.00’ye kadar. Pazar günleri yalnızca Ekspres.','By 17:00 on the day both product and vessel are ready. Express only on Sundays.'),
+    t('Gece ve pazar dahil 7/24. Ekspres için ayrı ek ücret yok.','Available 24/7 including Sundays, with no separate express surcharge.')
+   ][i]+' '+t('Süre ve ücret teklifinde netleşir.','Your quote confirms timing and cost.');
+   adviseHours();
   };options.onchange()
  }
+ shippingOptions();
  const note=()=>psModel.delivery(routeData()[1],[val(delivery,'delivery_note'),'Teslimat tercihi: '+modes[+(options.querySelector(':checked')?.value||0)]].filter(Boolean).join('\n'));
  function itinerary(){
+  adviseHours();
   const [day,time,dep]=routeData(),{minutes}=psModel.schedule(day,time,dep);
   const name=port.value.trim(),city=psModel.city(name),vessel=val(delivery,'vessel_name');
   const route=by('psRoute');
@@ -388,7 +427,7 @@ window.pvShop=(()=>{
   hidePorts();
   const today=psModel.today();
   field(delivery,'eta_date').min=today+'T00:00';
-  by('ps-eta_date').labels[0].textContent=t('Varış tarihi ve saati (ETA)','Arrival date and time (ETA)');
+  by('ps-eta_date').labels[0].textContent=t('Varış tarihi ve saati (ETA) *','Arrival date and time (ETA) *');
   field(delivery,'pv_departure').min=today+'T00:00';
   for(const f of all('input,textarea',delivery))validate(f,false);
   for(const k of [1,2])summary(k,refresh&&!by('psFields'+k).hidden||groups[k].some(n=>problem(field(delivery,n))));

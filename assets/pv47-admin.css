@@ -1,0 +1,55 @@
+/* PORTIVA · Operations */
+.work-main{min-width:0;--navy47:#0c2943;--line47:#dfe7ee}
+.work-main :is(.settings-card,.request,.quote-panel,.pv9){border-radius:15px;box-shadow:0 2px 9px #102f4805}
+.work-main :is(.settings-grid,.request-head,.item-head,.pv9) > *{min-width:0}
+.work-main :is(h3,h4,.muted,.item-title,.request-meta p,.inline-feedback,td,.flow44 .unit){overflow-wrap:anywhere}
+.work-main :is(button,summary,a):focus-visible,.pvNav button:focus-visible{outline:3px solid #2875a8;outline-offset:3px}
+.work-main :is(input,textarea,select):focus{border-color:#326b96;outline:3px solid #285d8619}
+.work-main :is(button,input,select,textarea){scroll-margin-block:108px}
+#overviewPanel .settings-card h4{font-size:18px;letter-spacing:-.3px;color:#0c2943}
+#pvOverviewCards{margin-top:16px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#pvOverviewCards button{min-width:0;justify-content:space-between;gap:14px;color:#31506a;padding:16px;font-size:14px;line-height:1.35;margin:0;background:#f6f9fc;border:1px solid #e1e8ef}
+#pvOverviewCards strong{font-size:28px;font-variant-numeric:tabular-nums;line-height:1.15}
+#pvOverviewCards button:first-child{background:#0c2943;color:#fff;border-color:#0c2943;box-shadow:inset 4px 0 #ff6127}
+#pvOverviewCards button:hover{border-color:#ff6127}
+#pvWatch47,#pvOverviewRecent{margin-top:14px;font-size:14px;color:#50657b}
+#overviewPanel .recent47{display:grid;grid-template-columns:minmax(104px,.72fr) minmax(0,1.5fr) minmax(0,1fr);gap:8px 16px;align-items:center;width:100%;color:#415b70;font-size:14px;text-align:left;border:none;border-top:1px solid #e5ebf1;background:white;border-radius:0;margin:0;padding:15px 10px;font-weight:500;overflow-wrap:anywhere}
+#overviewPanel #pvWatch47 .recent47{grid-template-columns:minmax(104px,.72fr) minmax(0,1.35fr) minmax(0,1fr) auto}
+#overviewPanel .recent47 strong{color:#112e47;font-weight:700}
+#overviewPanel .recent47 time{font-weight:650;border-radius:8px;background:#eef4f9;padding:6px 9px;font-variant-numeric:tabular-nums}
+#overviewPanel .recent47[data-urgent=yes] time{background:#fff0e5;color:#9e3507}
+#overviewPanel button.recent47:hover{background:#f3f8fc}
+#ordersPanel .toolbar input,#ordersPanel .toolbar select{min-width:0;background:#fff;padding:12px 14px;border-radius:11px}
+#requestList .request-head h3{font-size:19px;letter-spacing:-.25px;line-height:1.35}
+#requestList .request-head>div:first-child{min-width:0}
+#requestList .request-summary{row-gap:6px;line-height:1.45}
+#requestList .request-expand{min-height:40px}
+#requestList .request[aria-busy=true]{opacity:.7}
+#requestList .guide47{padding:10px 14px;border-left:3px solid #ff6828;background:#fff8f2;border-radius:0 9px 9px 0;font-size:14px;color:#60381d}
+#requestList .delivery-feedback:empty{display:none}
+#requestList .delivery-save:disabled{opacity:.55}
+#requestList .flow44 .unit{flex-wrap:wrap}
+#requestList .flow44 .unit strong{min-width:105px}
+#requestList .flow44 .unit b{margin-left:auto}
+#requestList .flow44 p:empty{display:none}
+#requestList .flow44 .settings-grid label{display:grid;align-content:start}
+#requestList .flow44 .settings-grid [hidden]{display:none!important}
+#notice47{position:fixed;z-index:50000;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:15px 20px;color:#fff;background:#09263e;border-left:4px solid #31bf9a;border-radius:12px;box-shadow:0 10px 28px #061f3733;font-size:15px;max-width:92vw;width:max-content}
+@media(max-width:1120px){
+ #pvOverviewCards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #overviewPanel #pvWatch47 .recent47,#overviewPanel .recent47{grid-template-columns:1fr 1fr}
+ #overviewPanel .recent47>*:nth-child(even){justify-self:end;text-align:right}
+}
+@media(max-width:640px){
+ #pvOverviewCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pvOverviewCards button{font-size:13px;padding:13px}
+ #pvOverviewCards button:first-child{grid-column:1/-1;flex-direction:row;align-items:center}
+ #overviewPanel .recent47{font-size:13px;padding-inline:0}
+ #requestList .request-head h3{font-size:17px}
+ #requestList .flow44 .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #requestList .flow44 .facts b{font-size:14px}
+ .work-main :is(input:not([type=radio],[type=checkbox]),select,textarea){font-size:16px}
+ #ordersPanel .toolbar{display:grid;grid-template-columns:1fr;gap:8px}
+}
+
+#requestList .empty-state button{display:block;background:#f3f7fb;color:#173c60;border:1px solid #cfdae4;border-radius:10px;min-height:42px;margin:14px auto 0;padding:10px 16px}

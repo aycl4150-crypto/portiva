@@ -44,7 +44,7 @@
  </section>
    <section class="ps-card" id="psPlan">
     <h3><span class="ps-mark"><i data-ps-icon="pin"></i></span>Teslimat planı</h3>
-    <p>Listede olmayan bir limanı kendin yazabilirsin. Tarih ve saatler isteğe bağlıdır.</p>
+    <p>Varış ve ayrılış saatlerini Türkiye saatine göre gir. Listede olmayan bir limanı kendin yazabilirsin.</p>
     <div class="ps-grid">
      <div class="ps-field ps-wide">
    <label for="ps-delivery_port">Teslimat limanı<span class="ps-star" aria-hidden="true">*</span></label>
@@ -54,12 +54,12 @@
      <div class="ps-zone ps-wide"><i data-ps-icon="clock"></i>Türkiye saati (UTC+3)</div>
      <div class="ps-field ps-wide">
    <label for="ps-eta_date" data-no-translate>Varış tarihi ve saati (ETA)</label>
-   <div class="ps-input"><i data-ps-icon="date"></i><input id="ps-eta_date" name="eta_date" type="datetime-local"></div>
+   <div class="ps-input"><i data-ps-icon="date"></i><input id="ps-eta_date" name="eta_date" type="datetime-local" required></div>
    <small class="ps-error" hidden></small>
   </div>
      <div class="ps-field ps-wide">
    <label for="ps-pv_departure">Ayrılış tarihi ve saati (ETD)</label>
-   <div class="ps-input"><i data-ps-icon="date"></i><input id="ps-pv_departure" name="pv_departure"  type="datetime-local"></div>
+   <div class="ps-input"><i data-ps-icon="date"></i><input id="ps-pv_departure" name="pv_departure"  type="datetime-local" required></div>
    <small class="ps-error" hidden></small>
   </div>
      <div class="ps-route ps-wide" id="psRoute" data-no-translate hidden></div>

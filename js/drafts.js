@@ -100,6 +100,7 @@ window.pvDraft=(()=>{
       }
      }
      for(const [k,v] of Object.entries(saved.contact))if(pvDeliveryForm.elements[k])pvDeliveryForm.elements[k].value=v;
+     pvDeliveryForm.querySelector('input[name="pv3speed"]:checked')?.dispatchEvent(new Event('change',{bubbles:true}));
      for(const f of saved.edits)pvVesselEdits.add(f);
     }
    }else{sessionStorage.removeItem(key);store('readwrite').delete(key)}

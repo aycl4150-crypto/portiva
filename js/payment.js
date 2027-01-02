@@ -81,7 +81,7 @@ const pvPayFlow=(()=>{
   const p=prPayment;if(!p?.current()||p.busy||p.extraPending||p.surface)return;
   if(!navigator.onLine&&!p.token){message(p,t('Ödemeye geçmek için bağlantını kontrol et.','Reconnect to continue.'));return}
   if(p.token)return settle(p);
-  const el=page(),d=pmDetail.data,esc=v=>escapeHTML(String(v??''));
+  const el=page(),d={...pmDetail.data,pv_departure:pmDetail.departure47||pmDetail.data.pv_departure},esc=v=>escapeHTML(String(v??''));
   window.pvRoute?.remember();el.pay=p;p.surface=el;
   const count45=(d.items||[]).reduce((n,i)=>n+(Number(i.quantity)||1),0);
   const date45=(v,timed)=>new Date(v).toLocaleString(shipLang==='en'?'en-GB':'tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',year:'numeric',...(timed?{hour:'2-digit',minute:'2-digit'}:{})});
@@ -218,8 +218,8 @@ const pvPayFlow=(()=>{
     <div class="voy">${[
      [t('Gemi','Vessel'),d.vessel_name],[t('Liman','Port'),d.delivery_port],
      [t('Varış','Arrival'),d.eta_date?date45(String(d.eta_date).slice(0,10)+'T12:00:00+03:00',false)+' '+(/^ETA (\d\d:\d\d)/.exec(d.delivery_note||'')?.[1]||''):''],
-     [t('Ayrılış','Departure'),d.pv_departure&&Number.isFinite(Date.parse(d.pv_departure))?date45(d.pv_departure,true):'']
-    ].filter(x=>x[1]).map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div><div class="ship43"></div></section>
+     
+    ].filter(x=>x[1]).map(([k,v])=>`<div><small>${k}</small><b ${k===t('Varış','Arrival')?'id="arrival47"':''}>${esc(k===t('Varış','Arrival')&&pmDetail.arrival47||v)}</b></div>`).join('')}<div id="departure47" ${d.pv_departure&&Number.isFinite(Date.parse(d.pv_departure))?'':'hidden'}><small>${t('Ayrılış','Departure')}</small><b>${d.pv_departure&&Number.isFinite(Date.parse(d.pv_departure))?date45(d.pv_departure,true):''}</b></div></div><div class="ship43"></div></section>
 
    </details>
   </div></div>
@@ -271,7 +271,7 @@ const pvPayFlow=(()=>{
     const amount=Number(r.earned).toLocaleString(shipLang==='en'?'en-GB':'tr-TR');
     reward.textContent=t('Bu siparişten '+amount+' P kazanacaksın','You’ll earn '+amount+' P on this order');
     const next=document.createElement('small');
-    next.textContent=t('Sonraki alışverişinde '+amount+' TL’ye kadar indirim için kullanabilirsin.','Use it for up to '+amount+' TL off your next order.');
+    next.textContent=t('Teslimattan sonra, sonraki alışverişinde '+amount+' TL’ye kadar indirim için kullanabilirsin.','After delivery, use it for up to '+amount+' TL off your next order.');
     reward.append(next)
    }
    pick.onchange=()=>{p.id=pick.value||null;p.points=0;pvCrew.preview(p)};

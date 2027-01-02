@@ -1,0 +1,67 @@
+/* PORTIVA · Shared customer surfaces */
+:root{--p47-ink:#0b253e;--p47-faint:#536a7e;--p47-rule:#dfe7ef;--p47-shade:0 3px 12px #0c263f05}
+:is(.pm,.ps,.pv-block,.mb,.pvCases,.pvPrefs) :is(button,a,summary,input,textarea,select):focus-visible{outline:3px solid #1466a5;outline-offset:3px}
+:is(.pm,.ps,.pv-block,.mb,.pvCases,.pvPrefs) :is(button,input,select,summary){scroll-margin:110px 0}
+:is(.pm,.ps,.mb,.pvCases,.pvPrefs) :is(p,h1,h2,h3,dd,.message,.pm-code){overflow-wrap:anywhere}
+:is(.pm,.ps) :is(.pm-paper,.ps-card,.pm-split,.mb-order){border:1px solid var(--p47-rule);border-radius:17px;box-shadow:var(--p47-shade)}
+:is(.pm,.ps) :is(.pm-column,.ps-stack,.pm-space,.ps-field,.ps-input){min-width:0}
+:is(.pm,.ps,.pv-block) :is(h1,h2,h3){text-wrap:balance}
+:is(.pm,.ps) :is(.pm-lead,.ps-advice,.ps-card>p){line-height:1.55;color:var(--p47-faint)}
+:is(.pm,.ps) :is(.pm-field,.ps-input):focus-within{border-color:#235881;box-shadow:0 0 0 3px #2a6a9914}
+:is(.pm,.ps) :is(.pm-field,.ps-input) :is(input,textarea):focus-visible{outline:none}
+.pv-questions summary,.pvCases summary,.pv-fold>summary{min-height:44px;line-height:1.45;cursor:pointer}
+.pv-questions details[open] summary{color:#ae3a0d}
+.pv-questions details[open] p{max-width:78ch;line-height:1.65}
+.pv-step p{line-height:1.55}
+.pv-product .pv-pinfo strong{overflow-wrap:anywhere}
+.ps-start .ps-tile,.pv-category,.pv-product{transition:border-color .15s,box-shadow .15s}
+.ps .pv-speed47 label:focus-within{outline:2px solid #115485;outline-offset:1px}
+.ps .pv-speed47 label:has(input:checked){color:#963100}
+.ps .pv-speed47>div:last-child{max-width:63ch}
+.ps .ps-advice{border-radius:12px}
+.pm .pm-links button,.pm .pm-filters button,.pm .pm-help,.pm .mb-actions button{min-height:42px}
+#pmOrderPane .mb-order{overflow-wrap:anywhere}
+#pmOrderPane .mb-idline b,.pm-route dd,.prBill{font-variant-numeric:tabular-nums}
+#pmOrderPane .mb-ports h3{font-size:clamp(15px,2vw,18px);line-height:1.38}
+#tracking .pm-route dl>div{gap:12px;padding-block:10px;min-height:42px}
+#tracking .pm-route dd{font-size:14px;line-height:1.45}
+#tracking #shipDeliveryTracking{background:white;border:1px solid var(--p47-rule);border-radius:14px;padding:0;margin:16px 0 0;color:var(--p47-ink);overflow-wrap:anywhere;line-height:1.5}
+#shipDeliveryTracking .pv47ship{display:grid;gap:3px;background:#eff5fa;border-radius:13px 13px 0 0;padding:14px 16px}
+#shipDeliveryTracking .pv47ship span{font-size:13px;font-weight:600;color:#45627c}
+#shipDeliveryTracking .pv47ship strong{display:flex;align-items:baseline;gap:9px;font-size:16px}
+.pv47ship strong:before{content:'';width:8px;height:8px;flex:none;border-radius:50%;background:#fa581f}
+#shipDeliveryTracking .pv47row{display:flex;justify-content:space-between;align-items:baseline;gap:5px 12px;flex-wrap:wrap;margin:0 16px;padding:10px 0;font-size:13px}
+#shipDeliveryTracking .pv47row+.pv47row{border-top:1px solid #ecf0f4}
+.pv47row span{color:var(--p47-faint)}
+.pv47row b{font-weight:600}
+#shipDeliveryTracking a{display:inline-flex;align-items:center;color:#175482;font-weight:650;min-height:44px;padding:0 16px}
+#shipDeliveryTracking details{padding:0 16px;border-top:1px solid var(--p47-rule)}
+#shipDeliveryTracking summary{cursor:pointer;font-size:14px;font-weight:650;padding:13px 0}
+#shipDeliveryTracking details div{position:relative;padding:0 0 14px 15px;border-left:1px solid #dae4eb;margin-left:4px;font-size:14px;font-weight:600}
+#shipDeliveryTracking details div:last-child{border-color:transparent}
+#shipDeliveryTracking details div:before{content:'';position:absolute;left:-5px;top:6px;width:9px;height:9px;background:#b5c7d4;border-radius:50%}
+#shipDeliveryTracking details div:first-of-type:before{background:#178365;box-shadow:0 0 0 3px #e5f5ef}
+#shipDeliveryTracking small{display:block;color:#557083;font-size:12px;font-weight:450;margin-top:2px}
+#tracking .pvx-route:empty,#shipConversation:empty{display:none}
+#tracking .pvx-route:not(:empty){margin-top:12px}
+#tracking #shipPaymentTracking p{margin:6px 0 0;line-height:1.5}
+@media(hover:hover){
+ .ps-start .ps-tile:hover,.pv-category:hover,.pv-product:hover{border-color:#acbfce;box-shadow:0 6px 20px #0d304511}
+}
+@media(max-width:720px){
+ .pm .pm-title h1,.ps .ps-head h2{font-size:23px;line-height:1.23}
+ .pm .pm-route,.pm .pm-products,.ps .ps-card{border-radius:15px}
+ .pm .pm-gate .pm-inner{padding:20px 16px}
+ .pm .pm-gate .pm-inner h1{font-size:24px}
+ #tracking .pm-route dt{font-size:13px}
+ #tracking .pm-route dd{max-width:54%}
+ .ps .pv-speed47 label{font-size:13px!important;min-height:60px!important}
+ .pm .pm-field input,.ps .ps-input input,.mb form input,.pvCases textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.pm *,.ps *,.pv-block *,.mb *{transition-duration:0s!important;scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+.ps .hours47:not([hidden]){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;border-left:3px solid #e7632c;background:#fff6ed;border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;line-height:1.5;color:#633617}
+.ps .hours47 span{flex:1 1 230px}
+.ps .hours47 button{min-height:42px;font:inherit;font-weight:650;border:1px solid #dfa582;border-radius:9px;background:white;color:#963100;padding:8px 14px;cursor:pointer}
+#tracking #shipDeliveryTracking:has(>button){padding:14px 16px}
+#shipDeliveryTracking .pv47ship[data-state="delivered"] strong:before{background:#168564}

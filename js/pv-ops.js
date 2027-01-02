@@ -118,7 +118,13 @@ async function customerDeparture(result,no){
  const col=result.querySelector('.pm-route');if(!col)return;
  try{
   const date=await voyage('detail',{no});
-  if(date&&col.isConnected)hint(root(col),t('Geminin ayrılışı · ','Vessel departure · ')+stamp(date)+' UTC+3');
+  if(date&&col.isConnected&&Number.isFinite(Date.parse(date))){
+   const row=document.createElement('div'),k=document.createElement('dt'),v=document.createElement('dd');
+   k.textContent=t('Ayrılış','Departure');v.textContent=stamp(date)+' UTC+3';
+   row.append(k,v);col.querySelector('dl')?.append(row);
+   if(pmDetail?.data?.request_no===no)pmDetail.departure47=date;
+   const cell=by('departure47');if(cell){cell.hidden=false;cell.querySelector('b').textContent=v.textContent}
+  }
  }catch{}
 }
 function urgency(date){

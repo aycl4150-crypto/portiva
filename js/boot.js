@@ -10,6 +10,7 @@
  const plus=shop.cloneNode();plus.href='assets/portiva-plus.css?v=fix3';document.head.append(plus);
  const vf=shop.cloneNode();vf.href='assets/voyage-fix.css?v=3';document.head.append(vf);
  const sheet=shop.cloneNode();sheet.href='assets/pv-product.css?v=3';document.head.append(sheet);
+ const theme=shop.cloneNode();theme.href='assets/pv47.css?v=47';document.head.append(theme);
  const pages=['cerceve',...["giris", "profil", "siparislerim", "siparis-bagla", "odeme", "ana", "siparis-olustur", "urun", "sepetim", "teslimat", "basarili", "siparis-takip", "hesabim"]], scripts=["portiva-config.js", "vendor/supabase.js", "js/phone-setup.js", "js/payment-status.js", "js/backend.js", "js/wear.js?v=fix3", "js/product-images.js?v=voyage3", "js/catalog.js?v=fix3", "js/cart.js?v=fix3", "js/pv-value.js","js/quote-diff.js?v=9","js/pv-product.js?v=e91","js/offers.js?v=px1", "js/payment.js?v=e91", "js/tracking.js?v=e91", "js/account.js?v=fix3", "js/profile.js?v=fix3", "js/referral.js?v=fix3", "js/auth.js?v=fix3", "js/languages.js", "js/orders.js?v=fix3", "js/storefront.js?v=fix3", "js/names.js", "js/password.js", "js/confirmation.js", "js/sync.js?v=fix3", "js/drafts.js?v=fix3", "js/inbox.js?v=fix3","js/member.js?v=fix3","js/hub.js?v=fix3","js/crew.js?v=e91","js/pv-ops.js?v=case3","js/shopping.js?v=fix3","js/portiva-plus.js?v=zoom2","js/router.js?v=e91"];
  window.pvEnglishLink=document.documentElement.lang==='en';
  const saved=localStorage.getItem('shipshop_language');
@@ -21,16 +22,17 @@
   loader.querySelector('button').onclick=()=>location.reload();
  };
  try{
+  scripts.forEach((src,i)=>{if(src.startsWith('js/')) scripts[i]=src.split('?')[0]+'?v=47'});
   for(const src of scripts){
    const link=document.createElement('link');link.rel='preload';link.as='script';link.href=src;document.head.append(link);
   }
   const locales=Promise.all(['tr','en'].map(async lang=>{
-   const res=await fetch('locales/'+lang+'.json?v=shop2',{signal:AbortSignal.timeout?.(20000)});
+   const res=await fetch('locales/'+lang+'.json?v=47',{signal:AbortSignal.timeout?.(20000)});
    if(!res.ok)throw Error(lang);
    return res.json();
   }));
   const [strings,templates]=await Promise.all([locales,Promise.all(pages.map(async key=>{
-   const res=await fetch('pages/'+key+'.html?v=fix3',{signal:AbortSignal.timeout?.(20000)});
+   const res=await fetch('pages/'+key+'.html?v=47',{signal:AbortSignal.timeout?.(20000)});
    if(!res.ok)throw Error(key);
    return [key,await res.text()];
   }))]);

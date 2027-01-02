@@ -18,6 +18,10 @@ async function loadShipPaymentTracking(requestNo,phone,quiet=false){
   const demoDone=demoInfo===true;
   const steps=document.querySelectorAll('.track-steps .track-step');
   if(demoDone&&steps[4])steps[4].title=english?'Demo payment completed':'Demo ödeme tamamlandı';
+  if(demoDone&&paid===0){
+   box.innerHTML='<strong>'+(english?'Demo complete':'Demo tamamlandı')+'</strong><p>'+(english?'Your order is in the test flow. No real charge was made.':'Siparişin test sürecinde. Kartından gerçek bir ödeme alınmadı.')+'</p>';
+   box.style.display='block';return;
+  }
   box.innerHTML=`${demoDone?`<div style="font-weight:700;color:#17643a;margin-bottom:8px">${english?'✓ Demo payment completed (test only)':'✓ Demo ödeme tamamlandı (yalnızca test)'}</div>`:''}<strong>${english?'Payment Status':'Ödeme Durumu'}</strong><div style="margin-top:8px">${english?'Order total':'Sipariş tutarı'}: <b>${fmt(total)}</b></div><div>${english?'Paid':'Ödenen'}: <b>${fmt(paid)}</b></div><div>${english?'Remaining':'Kalan'}: <b>${fmt(left)}</b></div><small>${english?'Actual collections are recorded separately by PORTIVA. Demo payment does not count as real money.':'Gerçek tahsilatlar PORTIVA tarafından ayrıca kaydedilir. Demo ödeme gerçek tahsilat sayılmaz.'}</small>`;
   box.style.display='block';
  }catch(err){console.warn('Ödeme özeti yüklenemedi',err);}

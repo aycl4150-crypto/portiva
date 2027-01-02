@@ -74,7 +74,7 @@ function renderTracking(request) {
   <div class="pm-column">
    <section class="pm-paper pm-route">
     <h2>${pmIcon('pin')}${t('Teslimat bilgileri','Delivery details')}</h2>
-    <dl data-no-translate>${details.map(([icon,k,v])=>`<div><dt>${pmIcon(icon)}${k}</dt><dd>${escapeHTML(v||'—')}</dd></div>`).join('')}</dl>
+    <dl data-no-translate>${details.filter(([,k,v])=>v&&v!=='—').map(([icon,k,v])=>`<div ${icon==='clock'?'data-eta47':''}><dt>${pmIcon(icon)}${k}</dt><dd>${escapeHTML(v||'—')}</dd></div>`).join('')}</dl>
     <div id="${ended?'poClosedDelivery':'shipDeliveryTracking'}" data-no-translate style="display:none"></div>
    </section>
    <section id="${ended?'poClosedPayment':'shipPaymentTracking'}" class="pm-paper" data-no-translate style="display:none"></section>

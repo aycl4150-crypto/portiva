@@ -29,7 +29,7 @@ function pmLabel(s){
 }
 function pmDate(date){
  if(!date||!Number.isFinite(Date.parse(date)))return '—';
- return new Date(date).toLocaleDateString(pmText('tr-TR','en-GB'),{year:'numeric',month:'long',day:'numeric'});
+ return new Date(date).toLocaleDateString(pmText('tr-TR','en-GB'),{timeZone:'Europe/Istanbul',year:'numeric',month:'long',day:'numeric'});
 }
 function pmCode(code){
  const title=pmText('Talep numarasını kopyala','Copy request number');
@@ -79,7 +79,7 @@ function mbOrderPeriod(){
 function pmFold(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim()}
 function pmDraw(){
  if(!shipAccountUser)return;
- const days=mbOrderPeriod(),t=pmText,term=pmFold(pmBy('pmSearch').value),rows=pmRows.map((r,i)=>({r,i,group:window.pvMember?.extra(r.request_no)?.next==='extra'?'quote':pmGroup(r.status)})).filter(({r})=>!days||Date.parse(r.created_at)>=Date.now()-days*86400000).filter(({r})=>!term||pmFold([r.vessel_name,r.delivery_port,r.request_no].join(' ')).includes(term));
+ const days=mbOrderPeriod(),t=pmText,term=pmFold(pmBy('pmSearch').value),rows=pmRows.map((r,i)=>({r,i,group:window.pvMember?.extra(r.request_no)?.next==='extra'?'quote':pmGroup(r.status)})).filter(({r})=>!days||Date.parse(r.created_at)>=Date.now()-days*86400000).filter(({r})=>!term||pmFold([r.vessel_name,r.delivery_port,r.request_no].join(' ')).includes(term)||pmFold(r.request_no).replace(/-/g,'').includes(term.replace(/[\s-]/g,'')));
  const keys={all:t('Tümü','All'),quote:t('Teklifler','Quotes'),open:t('Devam eden','In progress'),done:t('Teslim edilen','Delivered'),closed:t('İptal ve iade','Cancelled & returned')};
  const filters=pmBy('pmFilters');
  if(!filters.children.length)for(const key of Object.keys(keys)){

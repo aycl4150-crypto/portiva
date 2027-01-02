@@ -178,7 +178,7 @@ async function locate(no){
 }
 async function repeat(no){
  const d=dialog(t('Ürünleri tekrar iste','Request these items again')),owner=shipAccountUser.id;
- const p=document.createElement('p');p.textContent=t('Ürünler mevcut sepetine eklenir. Eski fiyat, görsel ve hediyeler taşınmaz. Yeni talebin için güncel fiyat teklifi alırsın.','Items will be added to your cart for a new quote. Old prices, photos and gifts are excluded.');
+ const p=document.createElement('p');p.textContent=t('Ürünler mevcut sepetine eklenir. Önceki fiyat ve görseller aktarılmaz. Yeni talebin için güncel fiyat teklifi alırsın.','Items will be added to your cart for a new quote. Old prices and photos are excluded.');
  const ok=button(t('Sepetime ekle','Add to cart'),async()=>{
   ok.disabled=true;
   try{

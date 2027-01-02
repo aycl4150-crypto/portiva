@@ -71,7 +71,14 @@ window.pvPort=(()=>{
   const area=create(route,'div','','pvx-route');area.dataset.noTranslate='';
   let s;
   try{s=await plan('get',{no})}catch{return}
-  if(!area.isConnected)return;
+  if(!area.isConnected||!s)return;
+  if(s.arrival&&Number.isFinite(Date.parse(s.arrival))&&pmDetail?.data?.request_no===no){
+   const arrival=new Date(s.arrival).toLocaleString(shipLang==='en'?'en-GB':'tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+   pmDetail.arrival47=arrival;
+   const cell=route.querySelector('[data-eta47] dd');
+   if(cell)cell.textContent=arrival+' UTC+3';
+   const pay=by('arrival47');if(pay)pay.textContent=arrival;
+  }
   const c=s.change;
   if(c?.state==='open'){
    describe(area,c);create(area,'small',t('Yönetici onayı bekleniyor. Mevcut planın geçerli.','Awaiting review. Your current plan remains active.'));
@@ -89,7 +96,7 @@ window.pvPort=(()=>{
    const port=input(t('Teslimat limanı','Port'),'text',order.delivery_port,true);port.maxLength=150;
    const eta=input(t('Varış tarihi ve saati (ETA) · Türkiye','Arrival (ETA) · Türkiye'),'datetime-local',local(s.arrival),true);eta.min=local(new Date().toISOString());
    if(order.eta_date&&!s.arrival)eta.parentElement.append(create(document.createDocumentFragment(),'small',t('Mevcut tarih · ','Current date · ')+date(order.eta_date)));
-   const dep=input(t('Kalkış · Türkiye saati (isteğe bağlı)','Departure · Türkiye time (optional)'),'datetime-local',local(s.dep));
+   const dep=input(t('Ayrılış · Türkiye saati','Departure · Türkiye time'),'datetime-local',local(s.dep),true);
    const stay=create(f,'p');stay.role='status';
    eta.oninput=dep.oninput=()=>{
     const delta=(Date.parse(dep.value+'+03:00')-Date.parse(eta.value+'+03:00'))/60000;

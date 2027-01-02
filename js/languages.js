@@ -206,8 +206,8 @@ function pvPortPanel(target,code,en){
   panel=document.createElement('section');panel.id='pvPortCode';panel.setAttribute('data-no-translate','');panel.setAttribute('aria-live','polite');
   progress.before(panel);
  }
- const valid=/^(?:[0-9]{4}|[0-9]{6})$/.test(code);
- const title=en?'Port delivery code':'Liman teslimat kodun';
+ const valid=/^[0-9]{6}$/.test(code);
+ const title=en?'PORTIVA Courier code':'PORTIVA Kurye teslimat kodun';
  const note=valid?(en?'Share this code only when you receive your order.':'Kodu yalnızca siparişini teslim alırken görevliye söyle.'):(code==='login'?(en?'Sign in to the account linked to this order to see the code.':'Kodu görmek için siparişin bağlı olduğu hesaba giriş yap.'):(en?'Unable to load the code. We’ll try again shortly.':'Kod yüklenemedi. Birazdan tekrar deneyeceğiz.'));
  panel.innerHTML='<div><h2>'+title+'</h2><p>'+note+'</p></div>';
  if(valid){
@@ -222,17 +222,22 @@ async function loadShipDeliveryTracking(requestNo,phone){
  if(!target)return;
  const {data,error}=await supabaseClient.rpc('shipshop_delivery_customer_get',{p_request_no:requestNo,p_phone:phone});
  if(!current())return;
- if(error){console.warn('Teslimat bilgisi:',error.message);return;}
+ if(error){
+  pvPortPanel(target,null);target.liveKey=null;target.style.display='block';
+  target.textContent=pmText('Teslimat bilgileri alınamadı. ','Could not load delivery details. ');
+  const retry=document.createElement('button');retry.type='button';retry.className='pm-btn pm-secondary';retry.textContent=pmText('Tekrar dene','Retry');
+  retry.onclick=()=>{if(current())void loadShipDeliveryTracking(requestNo,phone)};target.append(retry);return
+ }
  if(!data){pvPortPanel(target,null);target.style.display='none';target.liveKey=null;return}
  const port=data.method==='port'&&data.state==='in_transit'&&!['Teslim Edildi','Tamamlandı'].includes(pmDetail?.data?.status);
  if(!port)pvPortPanel(target,null);
  if(port){
   const result=owner?await supabaseClient.rpc('pv_delivery_code',{p_no:requestNo}):{data:null};
   if(!current())return;
-  const value=result.error?'retry':result.data||'login';
+  const value=owner?(result.error||!result.data?'retry':result.data):'login';
   const signature=JSON.stringify([value,shipLang]);
   if(target.portSignature!==signature||!document.getElementById('pvPortCode')){
-   pvPortPanel(target,value,shipLang==='en');target.portSignature=signature;
+   pvPortPanel(target,String(value),shipLang==='en');target.portSignature=signature;
   }
  }
  const history=shipAccountUser?await supabaseClient.rpc('pv_delivery_history',{p_no:requestNo}):{data:[]};
@@ -242,19 +247,38 @@ async function loadShipDeliveryTracking(requestNo,phone){
  target.liveKey=key;
  const en=shipLang==='en';
  const labels=en?{preparing:'Preparing',assigned:'Courier / carrier assigned',in_transit:'In transit',at_port:'Arrived at port',delivered:'Delivered',exception:'Delivery issue'}:{preparing:'Hazırlanıyor',assigned:'Kurye / kargo atandı',in_transit:'Yolda',at_port:'Limana ulaştı',delivered:'Teslim edildi',exception:'Teslimat sorunu'};
- const methods=en?{courier:'Courier',cargo:'Cargo',port:'Hand delivery at port'}:{courier:'Kurye',cargo:'Kargo',port:'Limanda elden teslim'};
+ const methods=en?{courier:'Courier',cargo:'Cargo',port:'PORTIVA Courier'}:{courier:'Kurye',cargo:'Kargo',port:'PORTIVA Kurye'};
  const safe=v=>escapeHTML(String(v??'-'));
  const captions=en?['Method','Status','Company','Tracking number','Courier','Estimated delivery','Note']:['Yöntem','Durum','Firma','Takip numarası','Kurye','Tahmini teslimat','Not'];
  const movementLabels=en?{handed:'Handed to carrier',transit:'In transit',distribution:'Out for delivery',delivered:'Delivered'}:{handed:'Kargo firmasına teslim edildi',transit:'Gönderi yola çıktı',distribution:'Kurye dağıtıma çıktı',delivered:'Teslim edildi'};
- const lines=[[captions[0],methods[data.method]||'-'],[captions[1],movementLabels[history.data?.at(-1)?.stage||data.movement]||labels[data.state]||'-'],[captions[2],data.company],[captions[3],data.number],[captions[4],data.courier],[captions[5],data.eta?new Date(data.eta).toLocaleString(en?'en-GB':'tr-TR'):'-'],[captions[6],data.note]];
- const link=typeof data.url==='string'&&/^https:\/\//i.test(data.url)?`<p><a href="${safe(data.url)}" target="_blank" rel="noopener noreferrer">${en?'Track shipment':'Kargo takip sayfası'}</a></p>`:'';
- target.innerHTML=`<strong>${en?'Delivery and courier details':'Teslimat ve kurye bilgileri'}</strong>`+lines.map(([k,v])=>`<p style="margin:6px 0"><b>${safe(k)}:</b> ${safe(v)}</p>`).join('')+link;
- if(Array.isArray(history.data)&&history.data.length){const panel=document.createElement('section');panel.style.cssText='margin-top:16px;border-top:1px solid #dce3e9;padding-top:12px';panel.innerHTML=`<strong>${en?'Shipment history':'Gönderi hareketleri'}</strong>`+history.data.slice().reverse().map((h,i)=>`<div style="padding:10px 0 10px 12px;border-left:2px solid ${i===0?'#147D5C':'#dce3e9'};margin-left:5px"><b>${safe(movementLabels[h.stage]||h.stage)}</b><br><small>${safe(new Date(h.at).toLocaleString(en?'en-GB':'tr-TR'))}</small></div>`).join('');target.append(panel);}
- target.style.display='block';
- if(shipAccountUser&&data.method==='courier'&&data.state==='in_transit'){
-  const {data:code}=await supabaseClient.rpc('pv_delivery_code',{p_no:requestNo});
-  if(code&&current()){const el=document.createElement('p');el.style.cssText='padding:12px;background:#e6f6ef;border-radius:8px;font-weight:700';el.textContent=(en?'Delivery code (share only at handover): ':'Teslimat kodu (yalnızca teslim alırken paylaş): ')+code;target.append(el);}
+ const filled=v=>v!=null&&!/^(?:\s*|[-—–]+|null|undefined)$/i.test(String(v).trim());
+ const clock=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString(en?'en-GB':'tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(en?' UTC+3':' TSİ'):'';
+ const events=[...(Array.isArray(history.data)?history.data:[]),...(data.method==='courier'&&Array.isArray(data.external47)?data.external47:[])].filter(h=>h&&filled(h.stage)).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+ const state=data.state==='delivered'||data.state==='exception'?labels[data.state]:movementLabels[events[0]?.stage||data.movement]||labels[data.state];
+ const title=filled(data.company)?data.company:methods[data.method]||captions[0];
+ const rows=[[captions[3],data.number],[captions[4],data.courier],[captions[5],data.state!=='delivered'?clock(data.eta):''],[captions[6],data.note]].filter(x=>filled(x[1]));
+ const open=target.querySelector('details')?.open;
+ target.innerHTML='<div class="pv47ship" data-state="'+(data.state==='delivered'?'delivered':'active')+'"><span>'+safe(title)+'</span>'+(state?'<strong>'+safe(state)+'</strong>':'')+'</div>';
+ for(const [key,value] of rows){
+  const row=document.createElement('div');row.className='pv47row';
+  const k=document.createElement('span'),v=document.createElement('b');k.textContent=key;v.textContent=value;row.append(k,v);target.append(row)
  }
+ try{
+  const u=new URL(data.url);
+  if(u.protocol==='https:'&&!u.username&&!u.password){
+   const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=en?'Track shipment ↗':'Gönderiyi takip et ↗';target.append(a)
+  }
+ }catch{}
+ if(events.length){
+  const log=document.createElement('details');log.open=open??events.length<=2;
+  const heading=document.createElement('summary');heading.textContent=(en?'Shipment history':'Gönderi hareketleri')+' · '+events.length;log.append(heading);
+  for(const h of events){
+   const row=document.createElement('div'),time=document.createElement('small');
+   row.textContent=movementLabels[h.stage]||labels[h.stage]||h.stage;time.textContent=clock(h.at);row.append(time);log.append(row)
+  }
+  target.append(log)
+ }
+ target.style.display='block';
 }
 
 /* PORTIVA FX display only. Canonical quote and payments remain TRY. */
