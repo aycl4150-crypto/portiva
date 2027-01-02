@@ -139,6 +139,33 @@ window.PVLog=(()=>{
   const text=items.map(i=>i.product_name+' '+i.category).join(' ').toLocaleLowerCase('tr'),fragile=/elektronik|cam\b|konsol|telefon|playstation|laptop|parfüm/.test(text),soft=items.every(i=>i.category==='Giyim'),q=items.reduce((s,i)=>s+Number(i.quantity||1),0),size=soft?[30,24,6,.5]:fragile?[45,35,20,5]:[35,25,15,2];
   const version=cfg?.version;
   let selected=-1,plan=null;
+  const feeBox=document.createElement('div');
+  feeBox.className='fee48';
+  feeBox.innerHTML='<label>Hizmet bedeli (₺)<input type="number" min="0" max="99999999.99" step="0.01" inputmode="decimal" placeholder="0,00"></label><div><small></small><button type="button">Öneriyi uygula</button></div>';
+  const feeField=feeBox.querySelector('input'),restoreFee=feeBox.querySelector('button'),suggestion=feeBox.querySelector('small');
+  const priceGrid=card.querySelector('.item-grid .price-grid');
+  if(items.length===1&&priceGrid?.classList.contains('compact48')){
+   priceGrid.classList.add('feeGrid48');priceGrid.querySelector('.line-total').closest('label').before(feeBox)
+  }else{
+   feeBox.classList.add('whole48');card.querySelector('.item-grid').append(feeBox);
+   feeField.closest('label').firstChild.nodeValue='Siparişin hizmet bedeli (₺)';
+  }
+  const lastFee=/^PV9 ([0-9.]+) /.exec(r.quote_note||'');
+  let manualFee=false,firstFee=true;
+  feeField.oninput=()=>{manualFee=true;invalidate();card.liveDirty=true;recalcQuote(card)};
+  restoreFee.onclick=()=>{manualFee=false;invalidate();card.liveDirty=true;recalcQuote(card)};
+  function quoteFee(cost,commission){
+   const suggested=fee(cents(cost),rates(),commission);
+   if(firstFee&&lastFee&&Number(lastFee[1])!==suggested){
+    manualFee=true;feeField.value=lastFee[1]
+   }
+   firstFee=false;
+   if(!manualFee)feeField.value=cost?suggested.toFixed(2):'';
+   suggestion.textContent=manualFee?'Öneri · '+money(suggested):cost?'Otomatik · '+money(suggested):'Alış fiyatıyla hesaplanır';
+   restoreFee.hidden=!manualFee;
+   const valid=feeField.value!==''&&feeField.validity.valid;
+   return {suggested,valid,amount:valid?cents(+feeField.value):0}
+  }
   const portKey=String(r.delivery_port||'').trim().toLocaleLowerCase('tr').replace(/\s+/g,' ');
   const profile=cfg?.ports?.[portKey];
   const city=/istanbul|ambar(lı|li)|marport|haydarpaşa|tuzla|kumport|pendik|zeyport/.test(portKey)?1:/kocaeli|tekirdağ|gebze|derince|izmit|yarımca|asıyaport|asyaport/.test(portKey)?2:0;
@@ -154,16 +181,52 @@ window.PVLog=(()=>{
    '<details><summary>Bir Günde ve Martı · Fiyat teyidi</summary><p>Martı için 10 km örneği 509–535 TL. Mesafe hesabı tahminidir. Uygulamadaki tutarı gir.</p><div class="cells">'+num('bir','Bir Günde · kargo')+num('marti','Martı · tek yön')+'</div></details>'+
    '<button type="button" class="savePort">Bu limanın rotasını kaydet</button> <button type="button" class="clearPort">Rotayı sil</button><small role="status"></small>';
   const more=p.querySelector('.advanced');more.append(trip);
+  const motor=cfg?.routes?.[5]||{};
+  const vehicle=document.createElement('div');vehicle.className='cells';
+  vehicle.innerHTML=num('fuel48','Yakıt · ₺/litre',motor.fuel??'')+num('litres48','Tüketim · L/100 km',motor.litres??'')+num('wear48','Bakım · ₺/km',motor.wear??0);
+  trip.children[2].append(vehicle);
+  const root=p.querySelector('.routes'),rail=document.createElement('div'),focus=document.createElement('div');
+  rail.className='rail48';focus.className='focus48';focus.hidden=true;
+  const head=document.createElement('button'),editor=document.createElement('div'),summary=p.querySelector('.v4sub'),price=p.querySelector('.v4price');
+  head.type='button';head.className='route';head.setAttribute('aria-pressed','true');head.setAttribute('aria-expanded','true');
+  editor.className='body48';
+  const reset=document.createElement('button');reset.type='button';reset.className='reset48';reset.textContent='Otomatik hesaba dön';
+  const formula=document.createElement('p');formula.className='calc48';
+  const packet=more.querySelector('details');
+  more.firstElementChild.hidden=true;more.open=true;
+  more.insertBefore(trip,packet);
+  editor.append(more,formula,price,reset,summary);focus.append(head,editor);root.append(focus,rail);
+  head.onclick=()=>{editor.hidden=!editor.hidden;head.setAttribute('aria-expanded',String(!editor.hidden))};
+  reset.onclick=()=>{auto=autoCharge=autoTime=true;invalidate();card.liveDirty=true;recalcQuote(card)};
+  const drafts=new Map();
+  const costKeys=['city','km','labor','pack','port','actual','charge','hours'];
+  function snapshot(){return Object.fromEntries(costKeys.map(k=>[k,get(p,k).value]))}
+  let defaults;
+  function choose(i){
+   if(selected>=0)drafts.set(selected,{fields:snapshot(),auto,autoCharge,autoTime});
+   const saved=drafts.get(i);
+   for(const [k,v] of Object.entries(saved?.fields||defaults))get(p,k).value=v;
+   auto=saved?.auto??true;autoCharge=saved?.autoCharge??true;autoTime=saved?.autoTime??true;
+   selected=i;showSettings(i);editor.hidden=false;head.setAttribute('aria-expanded','true');
+   invalidate();card.liveDirty=true;recalcQuote(card);
+   head.focus({preventScroll:true});if(head.getBoundingClientRect().top<85)head.scrollIntoView({block:'center'})
+  }
+  rail.onclick=e=>{const b=e.target.closest('button.route');if(b)choose(+b.dataset.i)};
   get(p,'sort').value='3';
   more.hidden=true;
   const groups={
    0:'port zone pttBranch pttIns pttValue pttControl',
    1:'port dkm dzone file aa at ins',
    4:'city labor other '+rides.map((_,j)=>'rides'+j+' fare'+j).join(' '),
-   5:'city km labor toll',6:'',7:'port bir',8:'city km marti',9:'hand'
+   5:'city km labor toll fuel48 litres48 wear48',6:'',7:'port bir',8:'city km marti',9:'hand'
   };
   function showSettings(i){
    const relevant=new Set(groups[i].split(' '));
+   msg.textContent='';
+   packet.open=[0,1].includes(i);
+   const caption=packet.querySelector('summary');
+   caption.textContent='Paket ve ölçüler';
+   for(const k of ['actual','charge','hours'])get(p,k).readOnly=k==='actual'&&[7,8,9].includes(i);
    more.hidden=false;more.open=true;
    more.querySelector('summary').textContent=names[i]+' · Teslimat ayarları';
    for(const el of more.querySelectorAll('[data-k]')){
@@ -184,6 +247,7 @@ window.PVLog=(()=>{
   const keys=['city','km','port','labor','zone','dzone','dkm','other','toll','hand',...rides.flatMap((_,i)=>['rides'+i,'fare'+i])];
   get(p,'city').value=city;get(p,'zone').value=2;
   for(const k of keys)if(profile?.[k]!=null)get(p,k).value=profile[k];
+  defaults=snapshot();
   get(p,'speed').value=Math.max(0,pref);
   const why=p.querySelector('textarea'),msg=trip.querySelector('[role=status]');
   for(const b of trip.querySelectorAll('button')){
@@ -192,7 +256,8 @@ window.PVLog=(()=>{
     const clear=b.className==='clearPort';
     if(!portKey||!confirm(r.delivery_port+' için kayıtlı rotayı '+(clear?'sil':'güncelle')+'?'))return;
     try{
-     const a=vals(p),data=Object.fromEntries(keys.map(k=>[k,a[k]]));
+     const a=vals(p),keep=cfg.ports?.[portKey]||{},scope=new Set(groups[selected].split(' '));
+     const data=Object.fromEntries(keys.map(k=>[k,scope.has(k)?a[k]:keep[k]??Number(defaults[k]??a[k])]));
      const ports=await rpc('port',{key:portKey,data:clear?null:data,previous:cfg.ports?.[portKey]??null});
      cfg.ports=ports;msg.textContent=clear?'Rota silindi.':'Kaydedildi. Yeni taleplerde otomatik uygulanır.'
     }catch(e){msg.textContent=e.message}
@@ -224,6 +289,7 @@ window.PVLog=(()=>{
   card.addEventListener('input',e=>{if(e.target.dataset?.k!=='sort')invalidate()},true);
   function check(){
    recalcQuote(card);
+   if(editor.hidden){editor.hidden=false;head.setAttribute('aria-expanded','true')}
    if(plan.error)throw Error(plan.error);
    if([...p.querySelectorAll('input')].some(el=>!el.closest('[hidden]')&&!el.reportValidity()))throw Error('Teslimat alanlarını kontrol et.');
   }
@@ -264,17 +330,21 @@ window.PVLog=(()=>{
    why.parentElement.hidden=!alt;
    const w=Math.max(a.d3,a.d0*a.d1*a.d2/3000);
    const choices=[...active,9,6].map(i=>{
-    const n=names[i],t=cfg?.routes[i],h=i===selected&&!autoTime?a.hours:i===9?1:t?.hours,price=i===selected&&!auto?(val('actual')===''?null:a.actual):estimate(i,a,t,count,w);
+    const saved=drafts.get(i),activeNow=i===selected;
+    const entry=activeNow?a:{...a,...Object.fromEntries(Object.entries(saved?.fields||defaults).map(([k,v])=>[k,+v]))};
+    const n=names[i],t=i===5?{...cfg?.routes[i],fuel:a.fuel48,litres:a.litres48,wear:a.wear48}:cfg?.routes[i];
+    const h=(activeNow?!autoTime:saved&&!saved.autoTime)?entry.hours:i===9?1:t?.hours;
+    const price=(activeNow?!auto:saved&&!saved.auto)?((activeNow?val('actual'):saved.fields.actual)===''?null:entry.actual):estimate(i,entry,t,count,w);
     const late=(a.speed===1&&!Number.isFinite(finish(.000001)))||remaining<=0||!!h&&(!Number.isFinite(finish(h))||finish(h)>=end),heavy=i===8?a.d3*count>Math.min(t?.cap||20,20):t?.cap&&(i===4||i===5?a.d3*count:w)>t.cap;
-    const blocked=heavy||i===8&&a.city!==1||[4,5].includes(i)&&![1,2].includes(a.city);
+    const blocked=heavy||i===8&&entry.city!==1||[4,5].includes(i)&&![1,2].includes(entry.city);
     const stale=i<2&&(Date.now()-Date.parse(t?.at)>30*864e5||cfg?.checks?.[i]?.changed||cfg?.checks?.[i]?.ok===false);
-    const unavailable=!!(late||heavy||i===8&&a.city>1||[4,5].includes(i)&&a.city===3);
-    const note=heavy?'Taşıma kapasitesi aşıldı':late?(!Number.isFinite(finish(h))?'Mesai dışı':'Süre yetersiz'):blocked?(a.city?'Rota uygun değil':'Bölgeyi seç'):i===7&&!a.bir?'Kargo fiyatını gir':i===0&&a.zone===2?'Rotayı seç':i===1&&!a.dzone?'Bölgeyi seç':i===8&&!a.marti?'Güncel Martı fiyatını gir':price==null||!h?'Tutar veya süre gir':stale?'Tarifeyi doğrula':a.risk&&!t?.safe?'Güvenceyi doğrula':'';
+    const unavailable=!!(late||heavy||i===8&&entry.city>1||[4,5].includes(i)&&entry.city===3);
+    const note=heavy?'Taşıma kapasitesi aşıldı':late?(!Number.isFinite(finish(h))?'Mesai dışı':'Süre yetersiz'):blocked?(entry.city?'Rota uygun değil':'Bölgeyi seç'):i===7&&!a.bir?'Kargo fiyatını gir':i===0&&a.zone===2?'Rotayı seç':i===1&&!a.dzone?'Bölgeyi seç':i===8&&!a.marti?'Güncel Martı fiyatını gir':price==null||!h?'Tutar veya süre gir':stale?'Tarifeyi doğrula':a.risk&&!t?.safe?'Güvenceyi doğrula':'';
     return {n,i,h,price,blocked,note,rank:unavailable?2:note?1:0,eligible:!note&&price>0}
    });
    const best=choices.filter(v=>v.eligible&&remaining>0&&Number.isFinite(remaining)).sort((x,y)=>(a.speed===2?x.h-y.h:0)||x.price-y.price||x.h-y.h||Number(cfg.stats?.[y.i]?.count||0)-Number(cfg.stats?.[x.i]?.count||0))[0];
    choices.sort((x,y)=>((a.speed===1||a.sort===3)?x.rank-y.rank:0)||(a.sort===3?+(y===best)-+(x===best):0)||+(y.i===selected)-+(x.i===selected)||+(x.price==null)-+(y.price==null)||(a.sort===2?(x.h||Infinity)-(y.h||Infinity):a.sort===1?y.price-x.price:x.price-y.price));
-   const root=p.querySelector('.routes');
+
    const current=choices.find(v=>v.i===selected);
    p.querySelector('.v4price').hidden=!current;
    if(current){
@@ -283,21 +353,26 @@ window.PVLog=(()=>{
     if(autoCharge)get(p,'charge').value=val('actual');
     for(const k of ['actual','charge','hours'])a[k]=+val(k)
    }
-   const markup=choices.map(v=>'<button type="button" class="route" data-rank="'+v.rank+'" data-i="'+v.i+'" aria-pressed="'+(selected===v.i)+'"><span>'+(selected===v.i?'✓ ':'')+v.n+(v===best?' <span class="tag">(Önerilen)</span>':'')+'<small>'+(v.h?v.h+' sa. · ':'')+(v.note||'Uygun')+'</small></span><b>'+(v.price==null?'Tutar gir':money(v.price))+'</b></button>').join('');
-   if(root._markup!==markup){root.innerHTML=markup;root._markup=markup}
-   root.onclick=e=>{
-    const b=e.target.closest('button');if(!b)return;
-    if(selected===+b.dataset.i){showSettings(selected);return}
-    selected=+b.dataset.i;auto=autoCharge=autoTime=true;
-    showSettings(selected);
-    invalidate();card.liveDirty=true;recalcQuote(card)
-   };
+   const caption=v=>'<span>'+v.n+(v===best?' <span class="tag">Önerilen</span>':'')+'<small>'+(v.h?v.h+' sa. · ':'')+(v.note||'Uygun')+'</small></span><b>'+(v.price==null?'Tutar gir':money(v.price))+'</b>';
+   const markup=choices.filter(v=>v!==current).map(v=>'<button type="button" class="route" data-rank="'+v.rank+'" data-i="'+v.i+'" aria-pressed="false">'+caption(v)+'</button>').join('');
+   if(rail._markup!==markup){rail.innerHTML=markup;rail._markup=markup}
+   focus.hidden=!current;root.classList.toggle('picked48',!!current);
+   reset.hidden=auto&&autoCharge&&autoTime;
+   if(current){
+    head.innerHTML=caption(current);
+    const road=selected===5&&a.km&&a.fuel48&&a.litres48?cents(2*a.km*(a.fuel48*a.litres48/100+a.wear48)):null;
+    const fare=rides.reduce((sum,_,j)=>sum+a['fare'+j]*a['rides'+j],a.other);
+    formula.textContent=!auto?'Gideri elle belirledin.':road!=null?'Gidiş dönüş '+cents(a.km*2)+' km · Yol '+money(road)+' + geçiş '+money(a.toll)+' + emek '+money(a.labor):selected===4?'Ulaşım '+money(fare)+' + emek '+money(a.labor):selected===8&&!a.marti?'Mesafe tahmini · Güncel Martı tutarını onayla.':selected===6?'Gideri, müşteriye yansıtılacak tutarı ve süreyi gir.':'';
+    if(formula.textContent)formula.textContent+=' ';
+    formula.textContent+='Paketleme '+money(a.pack)+' · Kazançtan düşülür.';
+    if(!autoCharge)formula.textContent+=' Müşteri bedeli elle belirlendi.';
+   }
    p.querySelector('.v4sub').textContent=current?current.n+' · '+(Number.isFinite(finish(a.hours))?'Tahmini teslim '+format(finish(a.hours))+' · '+(a.speed===2?'Ekspres 7/24':'Pzt–Cmt '+hours):a.hours?'Uygun saat yok':'Taşıma süresini gir')+([4,5,9].includes(selected)?' · Paket ölçülerinin taşımaya uygunluğunu doğrula.':''):'Süre ve fiyatlar tahminidir. Ayrıntılar için bir yöntem seç.';
-   const commission=(cfg?.card||0)/100,service=fee(cost,rates(),commission),total=Math.round((product+service+a.charge)*100)/100,profit=total*(1-commission)-cost-a.actual-a.pack,coins=Math.floor(total/100);
-   const error=selected<0?'Teslimat yöntemini seç.':a.hours&&a.speed===1&&!Number.isFinite(finish(a.hours))?conflict:!cfg||version!==cfg.version?'Ayarları ve siparişi yeniden yükle.':cost<1000?'Asgari toplam alış 1.000 TL.':!Number.isInteger(count)||count<1||!weight||!a.d0||!a.d1||!a.d2||!a.d3?'Paket ölçülerini kontrol et.':selected<0?'Teslimat yöntemini seç.':(!r.eta_date||!/^ETA \d\d:\d\d/.test(r.delivery_note||''))?'Geminin varış tarihi ve saati gerekli.':!Number.isFinite(remaining)||!eta?'Önce geminin kalkış saatini teyit et.':alt&&why.value.trim().length<8?'Müşteriye teslimatın neden değiştiğini açıkla.':selected===8&&(!a.marti||cents(a.actual)!==cents(a.marti))?'Martı uygulamasındaki güncel fiyatı gir.':selected===7&&(!a.bir||cents(a.actual)!==cents(a.bir+a.port))?'Bir Günde ücretini ve liman giderini doğrula.':selected===4&&rides.some((_,j)=>a['rides'+j]&&!a['fare'+j])?'Biniş tutarını gir.':selected===1&&!a.dzone?'DHL bölgesini seç.':selected===0&&a.zone===2?'İl içi / il dışı rotayı doğrula.':current.blocked?current.note+' · Seçili yöntemin bölge ve paket bilgilerini kontrol et.':finish(a.hours)>=end?'Teslimat süresi liman güvenlik payına giriyor.':val('charge')===''||val('actual')===''||!a.hours?'Tahmini gideri, teslimat bedelini ve taşıma süresini doldur.':'';
+   const commission=(cfg?.card||0)/100,service48=quoteFee(cost,commission),service=service48.amount,total=cents(product+service+a.charge),profit=total*(1-commission)-cost-a.actual-a.pack,coins=Math.floor(total/100);
+   const error=selected===5&&auto&&(!a.fuel48||!a.litres48||!a.km)?'Motorlu kurye için mesafeyi, yakıtı ve tüketimi gir.':!service48.valid?'Geçerli bir hizmet bedeli gir.':selected<0?'Teslimat yöntemini seç.':a.hours&&a.speed===1&&!Number.isFinite(finish(a.hours))?conflict:!cfg||version!==cfg.version?'Ayarları ve siparişi yeniden yükle.':cost<1000?'Asgari toplam alış 1.000 TL.':!Number.isInteger(count)||count<1||!weight||!a.d0||!a.d1||!a.d2||!a.d3?'Paket ölçülerini kontrol et.':selected<0?'Teslimat yöntemini seç.':(!r.eta_date||!/^ETA \d\d:\d\d/.test(r.delivery_note||''))?'Geminin varış tarihi ve saati gerekli.':!Number.isFinite(remaining)||!eta?'Önce geminin kalkış saatini teyit et.':alt&&why.value.trim().length<8?'Müşteriye teslimatın neden değiştiğini açıkla.':selected===8&&(!a.marti||cents(a.actual)!==cents(a.marti))?'Martı uygulamasındaki güncel fiyatı gir.':selected===7&&(!a.bir||cents(a.actual)!==cents(a.bir+a.port))?'Bir Günde ücretini ve liman giderini doğrula.':selected===4&&rides.some((_,j)=>a['rides'+j]&&!a['fare'+j])?'Biniş tutarını gir.':selected===1&&!a.dzone?'DHL bölgesini seç.':selected===0&&a.zone===2?'İl içi / il dışı rotayı doğrula.':current.blocked?current.note+' · Seçili yöntemin bölge ve paket bilgilerini kontrol et.':finish(a.hours)>=end?'Teslimat süresi liman güvenlik payına giriyor.':val('charge')===''||val('actual')===''||!a.hours?'Tahmini gideri, teslimat bedelini ve taşıma süresini doldur.':'';
    p.querySelector('.tilesBox').hidden=!current;p.querySelector('.tilesBox').innerHTML=tiles([['Ürün bedeli',product],['Hizmet',service],['Teslimat',a.charge],['Teklif',total],['Tahmini kazanç',profit],['Coin karşılığı sonrası',profit-coins]])+'<small>+ '+coins+' P · Kupon, vergi ve diğer giderler hariç</small>';
    p.querySelector('.warn').textContent=error||(profit<coins?'Dikkat, Coin karşılığı sonrası zarar riski var.':'');
-   plan={...a,v3:true,v4:true,v41:true,etaDate:r.eta_date??null,etaStamp:eta||null,portName:r.delivery_port,departure:r.pv_departure,reason:alt?why.value.trim():'',selected,weight,version,total,service,revision:r.quote_revision??0,method:names[selected],error,profit};
+   plan={...a,v3:true,v4:true,v41:true,etaDate:r.eta_date??null,etaStamp:eta||null,portName:r.delivery_port,departure:r.pv_departure,reason:alt?why.value.trim():'',selected,weight,version,total,service,serviceManual:manualFee,serviceSuggested:service48.suggested,revision:r.quote_revision??0,method:names[selected],error,profit};
    if(approved!==null&&approved!==fingerprint())invalidate();
    return total
   }
@@ -305,10 +380,14 @@ window.PVLog=(()=>{
    const k=e.target.dataset.k;if(!k)return;card.liveDirty=true;
    if(k==='mode'){for(let j=2;j<4;j++)get(p,'d'+j).value=size[j]*(+val('mode')?1:q)}
    if(!['sort','verified'].includes(k))invalidate();
+   if(k==='km'&&selected===8){
+    get(p,'marti').value='';
+    autoCharge=true;
+   }
    if(k==='actual')auto=false;
    if(k==='charge')autoCharge=false;
    if(k==='hours')autoTime=false;
-   if(!['sort','verified','actual','charge','hours','pack','speed','prep','risk'].includes(k))auto=true;
+   if(selected!==6&&!['sort','verified','actual','charge','hours','pack','speed','prep','risk'].includes(k))auto=true;
    recalcQuote(card)
   };
   return {draw,submit(){

@@ -471,7 +471,7 @@ button.pv-research:focus-visible{outline:3px solid #ff743f;outline-offset:3px}
 .flow44 .settings-grid label{font-size:13px;font-weight:600;color:#38516b}
 .flow44 .settings-grid input,.flow44 .settings-grid select{width:100%;margin-top:6px;border:1px solid #cbd8e4;border-radius:9px;padding:10px;font:14px system-ui;background:white}
 .flow44 .delivery-save{background:#0b2943;min-height:46px}
-</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"><link rel="stylesheet" href="assets/portiva-plus.css?v=p1"><link rel="stylesheet" href="assets/voyage-fix.css?v=3"><link rel="stylesheet" href="assets/pv-value.css"><script src="js/pv-value.js"></script><script src="js/pv-logistics.js"></script><script src="js/quote-diff.js?v=9"></script><link rel="stylesheet" href="assets/pv-product.css?v=3"><link rel="stylesheet" href="assets/pv47-admin.css?v=47"></head>
+</style><link rel="stylesheet" href="./assets/admin-center.css?v=26d"><link rel="stylesheet" href="./assets/pv-ops.css?v=case3"><link rel="stylesheet" href="assets/portiva-plus.css?v=p1"><link rel="stylesheet" href="assets/voyage-fix.css?v=3"><link rel="stylesheet" href="assets/pv-value.css"><script src="js/pv-value.js"></script><script src="js/pv-logistics.js?v=48"></script><script src="js/quote-diff.js?v=9"></script><link rel="stylesheet" href="assets/pv-product.css?v=3"><link rel="stylesheet" href="assets/pv47-admin.css?v=47"><link rel="stylesheet" href="assets/quote48.css?v=48"></head>
 
 <body>
 
@@ -969,7 +969,7 @@ function recalcQuote(card){
  });
  if(card.plan)total=card.plan.draw(cost,total);
  const summaryBox=card.querySelector(".mainQuote")||card;
- summaryBox.querySelector(".quote-total").textContent=complete?fmtMoney(total):"Tüm satış fiyatlarını gir";
+ summaryBox.querySelector(".quote-total").textContent=complete?fmtMoney(total):"Ürün fiyatlarını tamamla";
  summaryBox.querySelector(".quote-profit").textContent=!card.plan&&complete?`Tahmini brüt fark: ${fmtMoney(total-cost)} (diğer giderler hariç)`:"";
  return {total,complete};
 }
@@ -1472,15 +1472,28 @@ async function renderRequests(live=false){
     row.querySelector('.item-title').append(btn);
    }
    pvEditor.mount(row,item,r);grid.appendChild(row);
-   if(item.photo_path){const {data:photo,error}=await db.storage.from("product-photos").createSignedUrl(item.photo_path,3600);if(!error&&photo?.signedUrl){const img=document.createElement("img");img.src=photo.signedUrl;img.className="photo";img.alt="Ürün fotoğrafı";row.querySelector(".item-photo").appendChild(img);}}
-   row.querySelector('.buy-price').addEventListener('input',()=>{updatePriceSuggestion(row);const sale=row.querySelector('.sale-price');if(!sale.value||sale.dataset.auto){sale.value=row.querySelector('.buy-price').value;sale.dataset.auto='1'}recalcQuote(card);});
-   row.querySelector('.sale-price').addEventListener('input',e=>{delete e.target.dataset.auto;recalcQuote(card)});
-   row.querySelector('.apply-suggestion').addEventListener('click',()=>{
-    if(row.dataset.suggestedSale===undefined)return;card.liveDirty=true;
-    row.querySelector('.sale-price').value=row.dataset.suggestedSale;
+   if(item.photo_path){
+    void db.storage.from('product-photos').createSignedUrl(item.photo_path,3600).then(({data:photo,error})=>{
+     if(error||!photo?.signedUrl)return;
+     const img=document.createElement('img');img.src=photo.signedUrl;img.className='photo';img.alt='Ürün fotoğrafı';row.querySelector('.item-photo').appendChild(img)
+    }).catch(()=>{row.querySelector('.item-photo').textContent='Fotoğraf yüklenemedi.'})
+   }
+   const buy48=row.querySelector('.buy-price'),sale48=row.querySelector('.sale-price');
+   const legacy48=Number(sale48.value)>0&&Number(buy48.value)>0&&Number(sale48.value)!==Number(buy48.value);
+   if(!legacy48){
+    sale48.type='hidden';sale48.closest('label').hidden=true;
+    sale48.closest('label').style.display='none';
+    sale48.value=buy48.value;
+    row.querySelector('.price-grid').classList.add('compact48');
+   }else{
+    sale48.closest('label').firstChild.nodeValue='Kayıtlı ürün bedeli / adet (₺)';
+    sale48.addEventListener('input',()=>recalcQuote(card));
+   }
+   row.querySelector('.price-suggestion').remove();
+   buy48.addEventListener('input',()=>{
+    if(!legacy48)sale48.value=buy48.value;
     recalcQuote(card);
    });
-   updatePriceSuggestion(row);
   }
   if(['Yeni','İnceleniyor','Fiyatlandırıldı','Teklif Reddedildi'].includes(r.status)&&!r.demo)card.plan=PVLog.mount(card,r,items);
   else {card.querySelector('.quote-save').disabled=true;card.querySelector('.mainQuote').insertAdjacentHTML('afterbegin',PVValue.breakdown(r.quote_note,r.quote_total,false))}
@@ -1489,23 +1502,25 @@ async function renderRequests(live=false){
   card.querySelector(".quote-save").addEventListener("click",async()=>{
    if(!card.plan)return;
    const result=recalcQuote(card);const feedback=card.querySelector(".quote-save").closest(".quote-panel").querySelector(".inline-feedback");
-   if(!result.complete){feedback.textContent="Tüm ürünlerin alış ve ürün bedellerini gir.";feedback.className="inline-feedback error";return;}
+   if(!result.complete){feedback.textContent="Her ürün için geçerli bir alış fiyatı gir.";feedback.className="inline-feedback error";return;}
    const btn=card.querySelector(".quote-save");if(btn.disabled)return;
    btn.disabled=true;btn.textContent="Kaydediliyor...";
    const entries=[];
    try{
    const plan=card.plan.submit();
+   const note48=card.querySelector('.mainQuote .quote-note').value.trim();
    if(!plan)throw Error('Teslimat planı eksik.');
    for(const row of grid.querySelectorAll('.item-card')){
      const {image:imageUrl,link,description}=await row.pxPublish();
      entries.push({item_id:row.dataset.itemId||null,cost_price:numMoney(row.querySelector('.buy-price').value),sale_price:numMoney(row.querySelector('.sale-price').value),offer_image_url:imageUrl||null,offer_product_url:link||null,offer_description:description||null});
    }
    if(entries.some(x=>!x.item_id)){feedback.textContent="Bu talebin ürün kaydı request_items tablosunda bulunamadı. Eski tek ürünlü talepler için ayrı geçiş gerekir.";feedback.className="inline-feedback error";return;}
-    const {error}=await db.rpc("pv9_quote",{p_plan:plan,p_request_id:r.id,p_items:entries,p_note:card.querySelector(".quote-note").value.trim()});
+    if(JSON.stringify(card.plan.submit())!==JSON.stringify(plan))throw Error('Teklif değişti. Yeniden kontrol et.');
+    const {error}=await db.rpc("pv9_quote",{p_plan:plan,p_request_id:r.id,p_items:entries,p_note:note48});
     if(error)throw error;
     const crewOK=await window.crewAdmin?.sync();
     feedback.textContent=!crewOK?"Teklif kaydedildi. Puan hesabı eşitlenemedi. Sayfayı yenileyin.":"Teklif kaydedildi. Fiyatlar sayfa yenilendiğinde de görüntülenecek ve müşteri sorgulamasında satış fiyatları gösterilecek.";feedback.className="inline-feedback success";
-    r.quote_total=plan.total;r.quote_note='PV9 '+plan.service.toFixed(2)+' '+plan.charge.toFixed(2)+'\n'+card.querySelector(".quote-note").value.trim();
+    r.quote_total=plan.total;r.quote_note='PV9 '+plan.service.toFixed(2)+' '+plan.charge.toFixed(2)+'\n'+note48;
     card.querySelectorAll('.item-title .pv-research,.decision-box.rejected').forEach(el=>el.remove());
     delete quoteDecisions[r.id];
     ++adminVersion;card.liveDirty=false;r.quote_revision=Number(r.quote_revision||0)+1;r.quote_decision=null;r.status="Fiyatlandırıldı";refreshNavigation();renderNotificationPanel();card.querySelector(".pill").textContent=stage47(r);updateStats();
