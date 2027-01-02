@@ -1,0 +1,72 @@
+.cards49,.wallet49,.chosen49,.receipt49{font:400 14px/1.45 system-ui,sans-serif;color:#102c45;text-align:left;letter-spacing:normal;overflow-wrap:anywhere}
+.wallet49 *,.cards49 *{box-sizing:border-box}
+.cards49{margin:12px 0}
+.cards49 button,.wallet49 button{font:600 14px/1.35 system-ui,sans-serif;background:none;border:0;color:#a5380a;cursor:pointer;margin:0;padding:9px 0;min-height:40px}
+.wallet49 button:focus-visible,.cards49 :focus-visible{outline:2px solid #e75721;outline-offset:2px}
+.bar49,.facts49,.ops49,.opt49{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.bar49{flex-wrap:wrap;color:#4b6274}
+.bar49 b{font-size:13px;font-weight:550}
+.cards49 .opt49{margin:6px 0;padding:12px;border-radius:12px;background:white;border:1px solid #dce4ed;cursor:pointer;gap:13px}
+.opt49:has(input:checked){border-color:#153956;background:#f4f8fc;box-shadow:inset 0 0 0 .5px #153956}
+.cards49 .opt49 input,.wallet49 .keep49 input{appearance:auto;display:inline-block;accent-color:#e95014;flex:0 0 18px;width:18px;height:18px;margin:0;padding:0;box-shadow:none}
+.face49{isolation:isolate;background:linear-gradient(128deg,var(--cardA),var(--cardB));color:white;position:relative;display:block;overflow:hidden;flex:none;width:56px;aspect-ratio:1.55;border-radius:7px;box-shadow:0 3px 8px #0d203220;text-align:left}
+.face49:before,.face49:after{content:'';position:absolute;width:86%;aspect-ratio:1;border:1px solid #ffffff38;border-radius:50%;bottom:-72%;right:-28%;box-shadow:0 0 0 1.1em #ffffff0b,0 0 0 2.2em #ffffff09;z-index:-1}
+.face49:after{bottom:46%;right:-58%}
+.face49 i{position:absolute;top:30%;left:9%;width:14%;height:16%;background:linear-gradient(140deg,#d4b26b,#ffecbb,#e3bf7d);border-radius:20%}
+.face49 strong{position:absolute;bottom:8%;right:8%;font:italic 700 7px system-ui;color:white}
+.id49{display:grid;flex:1;gap:2px;min-width:0}
+.id49 b{font-size:15px}
+.id49 small,.wallet49 p{color:#53697d;font-size:13px;line-height:1.5;margin:0}
+.opt49 em,.ops49 em{font:600 11px system-ui;color:#156b53;background:#e4f4ed;padding:5px 7px;border-radius:6px}
+.cards49 .other49{width:100%;background:white;border:1px dashed #b1c4d3;color:#163855;border-radius:10px;padding:12px}
+.cards49 button:hover,.wallet49 button:hover{text-decoration:underline}
+.fail49,.wallet49 .red49{color:#a33218!important}
+.error49,.alert49:not(:empty){margin:10px 0;padding:12px 14px;border-radius:10px;background:#fff2e9;color:#883010;font-size:14px}
+.chosen49{padding:10px 0 0;color:#4a657b;font-size:13px}
+.chosen49:empty{display:none}
+@media(min-width:881px){.total45 .chosen49{padding:12px 26px 0}}
+html:has(dialog.wallet49[open]){overflow:hidden}
+dialog.wallet49{box-sizing:border-box;width:min(710px,94vw);max-width:none;max-height:90dvh;border:0;padding:0;border-radius:20px;background:white;box-shadow:0 30px 80px #071d3240;margin:auto;overscroll-behavior:contain}
+dialog.wallet49::backdrop{background:#04172caa}
+dialog.wallet49>header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;width:100%;padding:12px 22px;background:#0a223a;color:white;z-index:3;box-shadow:none}
+.wallet49 header h2{margin:0;font-size:19px;color:white;font-weight:650}
+.wallet49 header button{color:white;font-size:24px;width:40px;height:40px;padding:0;border-radius:50%;background:#ffffff13}
+.inner49{padding:18px 24px 24px}
+.wallet49 .prime49{padding:12px 18px;color:white;background:#0b2944;border-radius:10px}
+.wallet49 .danger49{background:#a73519}
+.wallet49 .deck49,.wallet49 .add49{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-top:16px}
+.wallet49 article{padding-bottom:10px;border-bottom:1px solid #e7ecf1}
+.wallet49 .large49{width:100%;max-width:350px;border-radius:16px;margin:0 auto 15px;container-type:inline-size}
+.large49 b,.large49 small,.large49 em,.large49 span{position:absolute;left:8%;color:#fff}
+.large49 b{top:9%;font-size:6cqw}
+.large49 small{top:12%;left:auto;right:8%;font-size:3.6cqw;letter-spacing:1px}
+.large49 em{bottom:11%;font:500 3.8cqw system-ui;letter-spacing:1px}
+.large49 span{top:55%;font:500 5.4cqw monospace;white-space:nowrap}
+.large49 strong{font-size:5cqw;bottom:10%}
+.wallet49 .ops49{flex-wrap:wrap;gap:4px 10px}
+.wallet49 .ops49 button{font-size:13px;color:#234e70}
+.wallet49 .facts49{font-size:13px;color:#566e81;margin:10px 0}
+.wallet49 p{margin:10px 0 18px}
+.wallet49 label:not([hidden]){display:block;color:#254563;font-weight:600;margin:12px 0}
+.wallet49 [hidden]{display:none!important}
+.wallet49 input[type=text],.wallet49 select{padding:12px 10px;margin:5px 0 0;display:block;width:100%;border:1px solid #cbd7e1;font:400 15px system-ui;color:#0e2b43;border-radius:10px;background:white}
+.wallet49 label.keep49{display:flex;gap:10px;align-items:center;font-size:13px}
+.add49 .prime49{width:100%;margin-top:10px}
+.receipt49{display:grid;gap:4px;padding:12px;margin:10px 0;border-radius:10px;background:#f0f6fc;font-size:13px;white-space:normal;min-width:145px}
+.receipt49 small{font-size:12px;color:#486379}
+@media(max-width:620px){
+ dialog.wallet49{width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:93dvh}
+ .inner49{padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+ .wallet49 .deck49,.wallet49 .add49{grid-template-columns:minmax(0,1fr);gap:12px}
+ .wallet49 .sample49 .large49{max-width:255px}
+ .wallet49 input[type=text],.wallet49 select{font-size:16px}
+ .cards49 .opt49{gap:8px;flex-wrap:wrap;padding:10px}
+ .cards49 .opt49 .face49{width:43px}
+ .cards49 .id49{min-width:116px}
+ .cards49 .id49 b{font-size:14px}
+ .cards49 .id49 small{font-size:12px}
+ .cards49 em{margin-left:auto;font-size:10px}
+ .pvx-foot button[data-demo-submit]{font-size:14px;white-space:normal}
+}
+@media(prefers-reduced-motion:no-preference){.pvx-done span{animation:done49 .38s ease-out}@keyframes done49{from{transform:scale(.68);opacity:.25}to{transform:scale(1);opacity:1}}}
+@media(max-width:410px){#shipDemoPayOverlay .pvx-foot button[data-demo-submit]{font-size:13px;line-height:1.25;white-space:normal;padding-inline:8px;min-width:0}}

@@ -7,7 +7,7 @@ const pvPayFlow=(()=>{
  async function rpc(p,op){
   const a={no:p.args.p_request_no,phone:p.args.p_phone,rev:p.offer.revision,coupon:p.id,points:p.points,
    gifts:p.gifts,token:p.token,expected:p.net,earned:p.earned,giftpts:p.giftpts};
-  const req=supabaseClient.rpc('pv_secure_pay',{op,a});
+  const req=op==='finish'?supabaseClient.rpc('pv49_cards',{op,a:{id:p.card49,pay:a}}):supabaseClient.rpc('pv_secure_pay',{op,a});
   const {data,error}=await (req.abortSignal&&AbortSignal.timeout?req.abortSignal(AbortSignal.timeout(22000)):req);
   if(error||!data)throw error||Error();return data
  }
@@ -42,7 +42,7 @@ const pvPayFlow=(()=>{
   if(typeof result?.done==='boolean'){p.token=null;save(p)}
   if(result?.done){
    try{sessionStorage.removeItem(p.key)}catch{}
-   if(el){el.innerHTML=`<div class="pvx-done" role="status"><span>✓</span><strong>${t('Demo ödeme tamamlandı','Demo payment complete')}</strong>${t('Sipariş takibine dönüyorsun.','Returning to your order.')}</div>`;await new Promise(r=>setTimeout(r,850))}
+   if(el){el.innerHTML=`<div class="pvx-done" role="status"><span>✓</span><strong>${t('Demo ödeme tamamlandı','Demo payment complete')}</strong>${t('Sipariş takibine dönüyorsun.','Returning to your order.')}</div>`;await new Promise(r=>setTimeout(r,1150))}
    if(!p.current()||p!==prPayment)return;
    close();p.action.inert=true;await window.pvLookup();window.pvMember?.sync(true);return
   }
@@ -202,7 +202,7 @@ const pvPayFlow=(()=>{
    @media(min-width:881px) and (max-height:580px){.pay45 .total45{position:static}}
    </style>
    <div class="pvx-grid pay45">
-   <div class="pvx-box method45"><strong><svg class="mark46" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3z M3 10h18 M7 15h3"/></svg>${t('Ödeme yöntemi','Payment method')}</strong><div class="pvx-card"><i></i><div>PORTIVA ${t('test kartı','test card')}<small>••••   ••••   ••••   4242</small></div><b>✓</b></div>
+   <div class="pvx-box method45"><strong><svg class="mark46" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3z M3 10h18 M7 15h3"/></svg>${t('Ödeme yöntemi','Payment method')}</strong><div class="cards49" data-no-translate></div>
    <small>${t('Bu bir demo işlemidir. Gerçek ödeme alınmaz.','Simulation only. No real payment is taken.')}</small></div>
 
    <section class="pvx-box benefit45">
@@ -210,7 +210,7 @@ const pvPayFlow=(()=>{
     <div class="pvx-ticket"><label for="pvxCoupon">${t('İndirim kuponu','Coupon')}</label><span id="no45">…</span><select hidden id="pvxCoupon" disabled></select></div>
     <div class="crewPay" aria-live="polite"></div>
    </section>
-   <div class="pvx-box total45"><strong><svg class="mark46" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h14v18l-3.5-2L12 21l-3.5-2L5 21z M9 8h6m-6 5h6"/></svg>${t('Ödeme özeti','Payment summary')}</strong><div class="prBill"><div class="pvx-skel"></div></div></div>
+   <div class="pvx-box total45"><strong><svg class="mark46" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h14v18l-3.5-2L12 21l-3.5-2L5 21z M9 8h6m-6 5h6"/></svg>${t('Ödeme özeti','Payment summary')}</strong><div class="prBill"><div class="pvx-skel"></div></div><div class="chosen49"></div></div>
 
    <details class="pvx-box pay43"><summary><span>${t('Sipariş detayları','Order details')}<small>${esc([count45+t(' ürün',' items'),d.vessel_name,d.delivery_port].filter(Boolean).join(' · '))}</small></span></summary>
     ${(d.items||[]).map((i,j)=>renderTrackItem(i,j,d.request_no,d.delivery_port)).join('')}
@@ -224,11 +224,12 @@ const pvPayFlow=(()=>{
    </details>
   </div></div>
   <dialog class="sheet45" aria-labelledby="sheetTitle45"><div class="head45"><strong id="sheetTitle45">${t('Ödeme özeti','Payment summary')}</strong><button type="button" aria-label="${t('Kapat','Close')}">×</button></div><div class="prBill summary45"></div></dialog>
-  <div class="pvx-foot"><div><button class="pvx-price" aria-haspopup="dialog"><small>${t('Ödenecek tutar','Total due')} ⌃</small><strong>…</strong></button><button type="button" class="track-accept" data-demo-submit disabled>${t('Demoyu tamamla','Complete demo')} →</button></div></div>`;
+  <div class="pvx-foot"><div><button class="pvx-price" aria-haspopup="dialog"><small>${t('Ödenecek tutar','Total due')} ⌃</small><strong>…</strong></button><button type="button" class="track-accept" data-demo-submit disabled>${t('Ödemeyi tamamla','Complete payment')} →</button></div></div>`;
   el.locked=[...document.body.children].filter(x=>!x.inert&&x!==el&&!x.contains(el)&&x.matches('header,main,footer'));
   for(const child of el.locked)child.inert=true;
   document.body.classList.add('pvx-checkout');el.style.display='flex';window.pvRoute?.schedule();
   const q=s=>el.querySelector(s),pick=q('#pvxCoupon'),bill=q('.prBill');
+  const cards=PV49.checkout(el,p);
   const wide=matchMedia('(min-width: 881px)'),foot=q('.pvx-foot'),summary=q('.total45');
   const arrange=()=>{
    if(wide.matches){
@@ -240,7 +241,7 @@ const pvPayFlow=(()=>{
   el.release46=()=>wide.removeEventListener('change',arrange);
   q('.pvx-back').onclick=()=>close();q('.pvx-back').focus();q('.pvx-content').scrollTop=0;
   const sheet=q('.sheet45');
-  q('.pvx-price').onclick=()=>{if(!p.busy){q('.summary45').innerHTML=bill.innerHTML;sheet.showModal()}};
+  q('.pvx-price').onclick=()=>{if(!p.busy){q('.summary45').innerHTML=bill.innerHTML+q('.chosen49').outerHTML;sheet.showModal()}};
   sheet.querySelector('button').onclick=()=>sheet.close();
   sheet.onclick=e=>{if(e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top)sheet.close()};
   el.onkeydown=e=>{if(sheet.open)return;if(e.key==='Escape')close();if(e.key==='Tab'){
@@ -280,13 +281,14 @@ const pvPayFlow=(()=>{
    const delivery=bill.querySelector('section');
    q('.ship43').replaceChildren(...(delivery?[delivery]:[]));
    if(delivery?.querySelector('small'))q('.pay43').open=true;
-   if(sheet.open)q('.summary45').innerHTML=bill.innerHTML;
+   if(sheet.open)q('.summary45').innerHTML=bill.innerHTML+q('.chosen49').outerHTML;cards.sync();
    q('.pvx-price strong').innerHTML=trackMoney(p.net)
   };
   q('[data-demo-submit]').onclick=()=>{
    if(!p.ready||p.busy||p.token||!p.current())return;
    if(!navigator.onLine){close();message(p,t('Çevrimdışısın. Seçimlerin korundu.','Offline. Choices saved.'));return}
-   p.token=crypto.randomUUID();
+   const chosen=cards.choose();if(!chosen)return;
+   p.card49=chosen;p.token=crypto.randomUUID();
    if(!save(p)){p.token=null;close();message(p,t('Devam etmek için tarayıcı depolamasına izin ver.','Allow browser storage to continue.'));return}
    void settle(p,true)
   };
